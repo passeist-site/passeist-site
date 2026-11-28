@@ -1366,6 +1366,16 @@ module.exports = {
 
     SIM_CTX = { products, soldIds };
     UNIQUE_NAMES = buildUniqueNames(products);
+    { // Contrôle : jamais deux pièces en vente avec le même nom pour Google
+      const seenN = new Map();
+      for (const p of products) {
+        if (!p.id || soldIds.has(p.id) || p.sold === true) continue;
+        const n = uniqueName(p);
+        if (seenN.has(n)) console.warn('[generate-product-pages] NOM EN DOUBLE pour Google : ' + n + ' (' + seenN.get(n) + ', ' + p.id + ')');
+        seenN.set(n, p.id);
+      }
+      console.log('[generate-product-pages] Noms Google : ' + seenN.size + ' pièces en vente, tous uniques ou signalés ci-dessus');
+    }
     let count = 0;
     for (const p of products) {
       if (!p.id) continue;
