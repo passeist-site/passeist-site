@@ -415,6 +415,9 @@ const STATIC_ROUTES = [
   ].map(slug => ({ loc: 'https://passeist.com/marques/' + slug, changefreq: 'weekly', priority: '0.7' })),
 ];
 
+// À changer seulement quand le nom Google de toutes les fiches change.
+const SEO_NAMES_DATE = '2026-11-28';
+
 function buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir) {
   // Pas de <lastmod> : la date du build n'est pas une vraie date de
   // modification (Google finit par ignorer des dates toujours "aujourd'hui").
@@ -438,8 +441,14 @@ function buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, 
         if (u) imgs.push(u.startsWith('/') ? 'https://passeist.com' + u : u);
       }
       const imgXml = imgs.map(u => `\n    <image:image><image:loc>${xmlesc(u)}</image:loc></image:image>`).join('');
+      // Vraie date de modification : mise en ligne de la pièce, ou dernier
+      // changement du nom Google de toutes les fiches (SEO_NAMES_DATE).
+      // Google repasse ainsi sur les fiches modifiées sans rien demander.
+      const added = /^\d{4}-\d{2}-\d{2}$/.test(String(p.added || '')) ? String(p.added) : '';
+      const lastmod = added > SEO_NAMES_DATE ? added : SEO_NAMES_DATE;
       return `  <url>
     <loc>https://passeist.com/product/${productSlug(p)}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>${imgXml}
   </url>`;
