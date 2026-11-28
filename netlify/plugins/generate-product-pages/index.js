@@ -581,7 +581,7 @@ function buildFeed(products, soldIds, imgReorder, imgSuffix, validatedLocal, pub
     if (gender) parts.push(gender);
     if (sy)     parts.push(sy.fr);
     const lineF = lineOf(p);
-    const title = xmlesc(p.brand + (lineF ? ' ' + lineF : '') + ' — ' + parts.join(' '));
+    const title = xmlesc(uniqueName(p));
 
     const desc        = xmlesc((p.desc || '').replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 5000) || title);
     const price       = (parseFloat(p.price) || 0).toFixed(2) + ' EUR';
@@ -967,6 +967,38 @@ function seoTitle(p, brandTC, line, sy) {
     + ', vintage' + (g && !lineHasG ? ' ' + g : '') + (sy ? ' ' + sy.fr : '') + (p.styleRef ? ' ' + p.styleRef : '') + ' · passéist';
 }
 
+// Nom unique par pièce. Avant, 471 fiches partageaient leur nom produit
+// (14 « 45RPM — Sweat ») : Google les fusionnait en un seul produit et
+// mélangeait photos et pages dans Google Images (Tom, nov. 2026). Même nom
+// pour <title>, JSON-LD et feed.xml ; si deux pièces restent identiques,
+// on ajoute la taille, puis la référence.
+let UNIQUE_NAMES = new Map();
+function baseNameOf(p) {
+  return seoTitle(p, titleCaseBrand(p.brand), lineOf(p), seasonYear(p.desc || '')).replace(/ · passéist$/, '');
+}
+function buildUniqueNames(products) {
+  const groups = new Map();
+  for (const p of products) {
+    if (!p.id || !p.type) continue;
+    const b = baseNameOf(p);
+    if (!groups.has(b)) groups.set(b, []);
+    groups.get(b).push(p);
+  }
+  const out = new Map();
+  for (const [b, list] of groups) {
+    if (list.length === 1) { out.set(list[0].id, b); continue; }
+    const bySize = new Map();
+    for (const p of list) {
+      const n = b + (p.size ? ', taille ' + sizeFR(p.size) : '');
+      if (!bySize.has(n)) bySize.set(n, []);
+      bySize.get(n).push(p);
+    }
+    for (const [n, l2] of bySize) for (const p of l2) out.set(p.id, l2.length === 1 ? n : n + ', réf. ' + p.id);
+  }
+  return out;
+}
+function uniqueName(p) { return UNIQUE_NAMES.get(p.id) || baseNameOf(p); }
+
 // ── Apply product-specific SEO to the full HTML string ────────────────────
 
 function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, publishDir) {
@@ -991,7 +1023,7 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   // Titre : les mots que les gens tapent (marque lisible + type + vintage)
   const brandTC = titleCaseBrand(p.brand);
   const line  = lineOf(p);
-  const title = seoTitle(p, brandTC, line, sy);
+  const title = uniqueName(p) + ' · passéist';
 
   // English og:title: BRAND — Material Type Gender Fall-Winter 2003 — passéist
   // Use p.type_en if available (already translated), else fall back to dictionary
@@ -1023,7 +1055,7 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type':    'Product',
-    name:       p.brand + (line ? ' ' + line : '') + ' — ' + p.type,
+    name:       uniqueName(p),
     brand:      { '@type': 'Brand', name: p.brand },
     image:      imgAbs ? [imgAbs] : undefined,
     description: descLong,
@@ -1324,6 +1356,7 @@ module.exports = {
     fs.mkdirSync(productDir, { recursive: true });
 
     SIM_CTX = { products, soldIds };
+    UNIQUE_NAMES = buildUniqueNames(products);
     let count = 0;
     for (const p of products) {
       if (!p.id) continue;
