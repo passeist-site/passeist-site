@@ -138,7 +138,13 @@
     '.topbar-icon-acct{position:relative}',
     '.topbar-icon-acct i{position:absolute;right:6px;top:7px;width:7px;height:7px;border-radius:50%;background:#5984B0;display:none}',
     '.topbar-icon-acct.on i{display:block}',
-    '@media(max-width:900px){.topbar .topbar-icon-acct{display:none!important}}',
+    /* iPhone : icône compte dans la barre du haut (Tom, déc. 2026), 3 colonnes de
+       chaque côté pour garder le logo au centre : [menu][bulle][ ] logo [compte][panier][favoris] */
+    '@media(max-width:900px){.topbar{grid-template-columns:36px 36px 36px 1fr 36px 36px 36px!important;padding:0 4px!important}' +
+      '.topbar .logo{grid-column:4!important}.topbar .topbar-icon-acct{display:flex!important;grid-column:5!important;width:36px!important}' +
+      '.topbar .cart-btn{grid-column:6!important;width:36px!important}.topbar .topbar-icon-fav{grid-column:7!important;width:36px!important}' +
+      '.topbar .nav-toggle,.topbar .topbar-icon-chat{width:36px!important}.topbar .topbar-icon-acct svg{width:22px!important;height:22px!important}' +
+      '.topbar-icon-acct i{right:4px;top:8px}}',
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
