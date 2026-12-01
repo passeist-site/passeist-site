@@ -146,6 +146,19 @@
       '.topbar .nav-toggle,.topbar .topbar-icon-chat{width:36px!important}.topbar .topbar-icon-acct svg{width:22px!important;height:22px!important}' +
       '.topbar-icon-acct i{right:4px;top:8px}}',
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
+    /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
+    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:46px 24px 40px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
+    'body[data-page="home"] .acct-band{display:block}',
+    '.acct-band .eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a8a6a1}',
+    '.acct-band .big{font-weight:200;font-size:clamp(32px,4.2vw,54px);letter-spacing:-.02em;line-height:1.08;margin:12px auto 12px;max-width:640px}',
+    '.acct-band .big i{font-weight:300}',
+    '.acct-band .big b{color:#5984B0;font-weight:400}',
+    '.acct-band .sub{font-size:14.5px;line-height:1.6;color:#d6d2cc;max-width:440px;margin:0 auto}',
+    '.acct-band .cta{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px;margin-top:22px;border:1px solid rgba(244,241,236,.4);border-radius:4px;background:none;color:#f4f1ec;font:inherit;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-band .alt{display:block;margin:14px auto 0;background:none;border:0;color:#a8a6a1;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+    '.acct-band.in{padding:30px 24px}',
+    '.acct-band.in .big{font-size:clamp(28px,3.4vw,40px);margin:8px auto 0}',
+    '.acct-band.in .cta{margin-top:16px}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -635,6 +648,7 @@
     var m = document.getElementById('mnav-acct');
     if (m) { var s = m.querySelector('.t'); if (s) s.textContent = token ? T('Mon compte', 'My account') : T('Se connecter', 'Sign in'); }
     var ic = document.getElementById('topbar-acct');
+    paintHomeBand();
     if (ic) { ic.classList.toggle('on', !!token); ic.setAttribute('aria-label', token ? T('Mon compte', 'My account') : T('Se connecter', 'Sign in')); ic.title = ic.getAttribute('aria-label'); }
   }
   var favbar = null;
@@ -667,6 +681,34 @@
       : '<div>' + T('Favoris synchronisés avec votre compte', 'Favourites synced with your account') + '<small>' + esc(me ? me.email : '') + '</small></div><button class="acct-btn2 lite" type="button" data-f="account">' + T('Mon compte', 'My account') + '</button>';
   }
   window.acctPaintFavBar = paintFavBar;
+
+  var band = null;
+  function paintHomeBand() {
+    var hb = document.querySelector('.home-brands-strip');
+    if (!hb) return;
+    if (!band) {
+      band = document.createElement('section'); band.className = 'acct-band'; band.id = 'acct-band';
+      band.setAttribute('aria-label', T('Compte client', 'Customer account'));
+      hb.parentNode.insertBefore(band, hb);
+      band.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-b]'); if (!t) return;
+        if (t.getAttribute('data-b') === 'open') window.openAccount();
+      });
+    }
+    if (token && me) {
+      band.className = 'acct-band in';
+      band.innerHTML = '<div class="eb">' + T('Mon compte', 'My account') + '</div>' +
+        '<div class="big">' + (me.name ? T('bonjour ', 'hello ') + esc(me.name) : T('bon retour', 'welcome back')) + '<b>.</b></div>' +
+        '<button class="cta" type="button" data-b="open">' + T('Mon compte', 'My account') + ' <span>→</span></button>';
+    } else {
+      band.className = 'acct-band';
+      band.innerHTML = '<div class="eb">' + T('Votre compte passéist', 'Your passéist account') + '</div>' +
+        '<div class="big">' + T('<i>vos favoris</i> et votre panier, partout<b>.</b>', '<i>your favourites</i> and your bag, everywhere<b>.</b>') + '</div>' +
+        '<p class="sub">' + T('Sur votre téléphone comme sur votre ordinateur, avec le suivi de vos commandes et votre discussion avec passéist. Sans mot de passe.', 'On your phone as on your computer, with your order tracking and your conversation with passéist. No password.') + '</p>' +
+        '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + ' <span>→</span></button>' +
+        '<button class="alt" type="button" data-b="open">' + T('Déjà un compte ? Se connecter', 'Already have an account? Sign in') + '</button>';
+    }
+  }
 
   function addEntries() {
     // Menu mobile : « Se connecter » / « Mon compte »
