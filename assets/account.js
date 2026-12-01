@@ -527,7 +527,6 @@
           (otherAlerts.length ? '<div class="acct-row" style="display:block"><small>' + T('Autres alertes', 'Other alerts') + '</small>' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
           '<div class="acct-row"><div>' + T('Nouvelles pièces chaque semaine', 'New pieces every week') + '<small>' + T('La sélection de la semaine par e-mail', 'The week’s selection by email') + '</small></div>' +
             '<button class="acct-sw" type="button" role="switch" aria-checked="' + (newsletter ? 'true' : 'false') + '" data-p="newsletter"' + (newsletter === null ? ' disabled' : '') + ' aria-label="' + T('Newsletter', 'Newsletter') + '"></button></div>' +
-          '<p class="acct-muted" style="margin-top:6px">' + T('Uniquement des pièces. Jamais de promotions.', 'Only pieces. Never any promotions.') + '</p>' +
         '</div></details>' +
         '<details id="acct-d-sizes"><summary><div>' + T('Mes tailles', 'My sizes') + '<small>' + ([sizes.top && T('Hauts ', 'Tops ') + sizes.top, sizes.bottom && T('Bas ', 'Bottoms ') + sizes.bottom, sizes.shoes && T('Chaussures ', 'Shoes ') + sizes.shoes].filter(Boolean).join(' · ') || T('Pour des conseils plus justes', 'For more accurate advice')) + '</small></div></summary><div class="acct-body">' +
           '<div class="acct-row"><div>' + T('Hauts', 'Tops') + '</div>' + sel('acct-s-top', TOPS, sizes.top) + '</div>' +
