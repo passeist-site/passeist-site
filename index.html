@@ -9166,6 +9166,7 @@ function renderCart() {
   // Panier gardé dans le navigateur : il survit au retour arrière, au
   // rechargement et à la fermeture de l'onglet (Tom)
   try { localStorage.setItem('passeist_cart', JSON.stringify(cart.map(c => String(c.id)))); } catch (e) {}
+  if (window.acctCartChanged) window.acctCartChanged();   // compte client : panier sur tous les appareils
   const cc = document.getElementById('cart-count');
   cc.textContent = cart.length;
   cc.dataset.zero = cart.length === 0 ? 'true' : 'false';

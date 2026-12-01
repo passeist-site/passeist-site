@@ -389,5 +389,6 @@ Maquettes et scripts de capture : docs/maquettes/bijoux/ (les photos ne sont pas
 - « Mon compte » (/compte) : commande en cours avec étapes et suivi, reçus Stripe, alertes, tailles, prénom, export des données, suppression du compte, déconnexion. E-mail rempli d'avance au paiement Stripe. Bouton « Suivre ma commande » dans l'e-mail de confirmation.
 - Ménage chaque semaine (account-cleanup) : sessions et codes périmés, comptes sans connexion depuis 3 ans. Page Confidentialité complétée (FR/EN).
 - Stockage : Netlify Blobs « passeist-accounts » (empreintes des sessions et codes seulement). Aucune nouvelle variable d'environnement.
-- Pas fait (à décider) : filtre « Ma taille » dans la boutique (tailles japonaises trop hétérogènes pour être fiable), panier synchronisé, alerte « pièce de vos favoris bientôt vendue ».
+- Panier synchronisé entre appareils (fusion à la connexion, pièces vendues retirées, vidé partout après paiement via success.html).
+- Refusé par Tom : filtre « Ma taille » (tailles trop compliquées), alerte « une pièce de vos favoris va bientôt partir » (« putassière »).
 - Check global du site planifié le 1er et le 15 de chaque mois (session automatique, propositions sur branche, rien sur main).

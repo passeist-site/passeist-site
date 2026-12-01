@@ -7,7 +7,7 @@
 //   POST ?action=code        {email, lang}                       → envoie le code
 //   POST ?action=verify      {email|uid, code, favorites, conv}  → {token, me}
 //   GET  ?action=whoami | me                                     → profil (me : + commandes, alertes)
-//   POST ?action=save        {favorites?, sizes?, name?, lang?}
+//   POST ?action=save        {favorites?, cart?, sizes?, name?, lang?}
 //   POST ?action=view        {id}                                → pièce regardée (pour la messagerie)
 //   POST ?action=alert       {on, brands} | {off: jeton}         → alertes « nouvelles pièces »
 //   POST ?action=logout | delete | export
@@ -60,7 +60,7 @@ function siteOrigin(event) {
 function publicMe(user) {
   return {
     email: user.email, name: user.name || '', lang: user.lang || 'fr', since: user.createdAt,
-    favorites: user.favorites || [], sizes: user.sizes || {}, conv: user.conv || '',
+    favorites: user.favorites || [], cart: user.cart || [], sizes: user.sizes || {}, conv: user.conv || '',
     passkeys: (user.passkeys || []).map(p => ({ id: p.id.slice(0, 10), added: p.added, name: p.name || '' })),
   };
 }
@@ -231,6 +231,7 @@ exports.handler = async (event) => {
       // Favoris déjà mis sur ce téléphone : ajoutés au compte
       const local = Array.isArray(body.favorites) ? body.favorites.map(String).filter(x => /^\d{4,12}$/.test(x)) : [];
       user.favorites = [...new Set([...(user.favorites || []), ...local])].slice(-MAX_FAVS);
+      user.cart = mergeCart(user.cart, body.cart);
       const nm = clean(body.name, 60);
       if (nm && !user.name && !/[?!.,:]/.test(nm)) user.name = nm;
       // Discussion de ce téléphone : rattachée au compte (ou fusionnée avec la sienne)
@@ -312,6 +313,7 @@ exports.handler = async (event) => {
       user.lastSeen = Date.now();
       const local = Array.isArray(body.favorites) ? body.favorites.map(String).filter(x => /^\d{4,12}$/.test(x)) : [];
       user.favorites = [...new Set([...(user.favorites || []), ...local])].slice(-MAX_FAVS);
+      user.cart = mergeCart(user.cart, body.cart);
       await linkConv(user, uid, String(body.conv || ''));
       await st.setJSON('u/' + uid, user);
       const token = await A.newSession(st, uid, (event.headers || {})['user-agent']);
@@ -342,6 +344,7 @@ exports.handler = async (event) => {
     }
 
     if (action === 'save' && event.httpMethod === 'POST') {
+      if (Array.isArray(body.cart)) user.cart = mergeCart([], body.cart);
       if (Array.isArray(body.favorites)) user.favorites = [...new Set(body.favorites.map(String).filter(x => /^\d{4,12}$/.test(x)))].slice(-MAX_FAVS);
       if (body.sizes && typeof body.sizes === 'object') {
         user.sizes = {};
@@ -422,6 +425,12 @@ exports.handler = async (event) => {
     return json(500, { error: 'server' });
   }
 };
+
+// Panier du compte : identifiants de pièces, sans doublon, 20 au plus
+function mergeCart(a, b) {
+  const ok = x => /^\d{4,12}$/.test(x);
+  return [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].map(String).filter(ok))].slice(-20);
+}
 
 // Rattache la discussion du navigateur au compte. Si le compte en a déjà une,
 // les messages du navigateur y sont ajoutés (une seule discussion par client).

@@ -191,7 +191,7 @@
       return api('pk-login', {
         wid: o.wid, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData),
         signature: b64u(r.signature), userHandle: r.userHandle ? b64u(r.userHandle) : '',
-        favorites: localFavs(), conv: lsGet('passeist_chat_conv')
+        favorites: localFavs(), cart: localCart(), conv: lsGet('passeist_chat_conv')
       }).then(function (d) {
         if (d.token) { loggedIn(d); }
         else { showErr(T('Face ID n’a pas fonctionné. Recevez plutôt un code par e-mail.', 'Face ID did not work. Get a code by email instead.')); prepPkLogin(); }
@@ -320,7 +320,7 @@
     if (code.length !== 6) { showErr(T('Le code a 6 chiffres.', 'The code has 6 digits.')); return; }
     verifying = true;
     var btn = document.getElementById('acct-ok'); if (btn) btn.disabled = true;
-    var body = { code: code, favorites: localFavs(), conv: lsGet('passeist_chat_conv'), name: lsGet('passeist_chat_name') };
+    var body = { code: code, favorites: localFavs(), cart: localCart(), conv: lsGet('passeist_chat_conv'), name: lsGet('passeist_chat_name') };
     if (uid) body.uid = uid; else body.email = pendingEmail;
     return api('verify', body).then(function (d) {
       verifying = false;
@@ -337,6 +337,7 @@
     token = d.token; lsSet(LS_T, token);
     keepMe(d.me);
     applyServerFavs(d.me.favorites);
+    applyServerCart(d.me.cart);
     if (d.me.conv) lsSet('passeist_chat_conv', d.me.conv);
     if (d.me.name) lsSet('passeist_chat_name', d.me.name);
     lsSet('passeist_chat_email', d.me.email);
@@ -384,6 +385,31 @@
     }, 700);
   }
   window.acctFavChanged = function () { if (!applying) pushFavs(); paintFavBar(); };
+
+  // ───────────── Panier synchronisé (pièces vendues retirées) ─────────────
+  function localCart() { try { return (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart.map(function (c) { return String(c.id); }) : []; } catch (e) { return []; } }
+  var applyingCart = false, cartTimer = null;
+  function applyServerCart(list) {
+    if (!Array.isArray(list) || typeof cart === 'undefined' || typeof PRODUCTS === 'undefined') return;
+    applyingCart = true;
+    try {
+      cart = list.map(function (id) { return PRODUCTS.find(function (p) { return String(p.id) === String(id); }); })
+        .filter(function (p) { return p && !(typeof isSold === 'function' && isSold(p)); });
+      if (typeof renderCart === 'function') renderCart();
+    } catch (e) {}
+    applyingCart = false;
+    pushCart();
+  }
+  function pushCart() {
+    if (!token) return;
+    clearTimeout(cartTimer);
+    cartTimer = setTimeout(function () {
+      var list = localCart();
+      if (me && JSON.stringify(me.cart || []) === JSON.stringify(list)) return;
+      api('save', { cart: list }).then(function (d) { if (d.me) keepMe(Object.assign({}, me, { cart: d.me.cart })); });
+    }, 700);
+  }
+  window.acctCartChanged = function () { if (!applyingCart) pushCart(); };
 
   // Pièce regardée (pour la messagerie de passéist) : client connecté seulement
   var lastView = '', lastViewAt = 0;
@@ -676,7 +702,7 @@
     }
     if (token) {
       api('whoami').then(function (d) {
-        if (d.me) { keepMe(d.me); applyServerFavs(d.me.favorites); paintFavBar(); }
+        if (d.me) { keepMe(d.me); applyServerFavs(d.me.favorites); applyServerCart(d.me.cart); paintFavBar(); }
       }).catch(function () {});
     }
     if (location.pathname === '/compte') { try { history.replaceState({ t: 'acct' }, '', '/compte'); } catch (e) {} setTimeout(window.openAccount, 0); }

@@ -83,6 +83,11 @@
   var sid = new URLSearchParams(location.search).get('session_id');
   if (sid) document.getElementById('ref').textContent = 'Réf. ' + sid.slice(-12);
   try { localStorage.removeItem('passeist_cart'); } catch (e) {}
+  // Compte client : panier du compte vidé aussi (sinon il reviendrait sur les autres appareils)
+  try {
+    var tk = localStorage.getItem('passeist_acct');
+    if (tk) fetch('/.netlify/functions/account?action=save', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ cart: [] }) }).catch(function () {});
+  } catch (e) {}
   // Déjà inscrit : on ne propose pas
   try { if (localStorage.getItem('passeist_newsletter') === '1') document.getElementById('nl').hidden = true; } catch (e) {}
   document.getElementById('nl-form').addEventListener('submit', function (e) {
