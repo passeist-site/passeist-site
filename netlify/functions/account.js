@@ -10,6 +10,7 @@
 //   POST ?action=save        {favorites?, cart?, sizes?, name?, lang?}
 //   POST ?action=view        {id}                                → pièce regardée (pour la messagerie)
 //   POST ?action=alert       {on, brands} | {off: jeton}         → alertes « nouvelles pièces »
+//   POST ?action=newsletter  {on}                               → nouvelles pièces chaque semaine
 //   POST ?action=logout | delete | export
 //   POST ?action=pk-options  {mode: 'register'|'login'}          → défi Face ID
 //   POST ?action=pk-register {...}  /  ?action=pk-login {...}
@@ -238,6 +239,7 @@ exports.handler = async (event) => {
       await linkConv(user, uid, String(body.conv || ''));
       user.lastSeen = Date.now();
       await st.setJSON('u/' + uid, user);
+      if (body.newsletter === true) { try { await setNewsletter(user.email, user.lang || lang, true); } catch (e) { console.error('newsletter :', e.message); } }
       const token = await A.newSession(st, uid, (event.headers || {})['user-agent']);
       return json(200, { ok: true, token, isNew, me: publicMe(user) });
     }
@@ -341,11 +343,12 @@ exports.handler = async (event) => {
 
     if (action === 'me') {
       const out = { me: publicMe(user) };
-      const [orders, alerts] = await Promise.all([
+      const [orders, alerts, nl] = await Promise.all([
         ordersOf(user.email).catch(e => { console.error('commandes :', e.message); return null; }),
         alertsOf(user.email).catch(() => []),
+        newsletterOf(user.email).catch(() => null),
       ]);
-      out.orders = orders; out.alerts = alerts;
+      out.orders = orders; out.alerts = alerts; out.newsletter = nl;
       if (Date.now() - (user.lastSeen || 0) > 3600e3) { user.lastSeen = Date.now(); await st.setJSON('u/' + uid, user); }
       return json(200, out);
     }
@@ -386,6 +389,11 @@ exports.handler = async (event) => {
         await ast.setJSON('a/' + crypto.randomBytes(16).toString('hex'), { email: user.email, eh, lang: user.lang || 'fr', brands, cats: [], gender: '', acct: uid, created: new Date().toISOString() });
       }
       return json(200, { ok: true, alerts: await alertsOf(user.email) });
+    }
+
+    if (action === 'newsletter' && event.httpMethod === 'POST') {
+      const on = await setNewsletter(user.email, user.lang || 'fr', body.on === true);
+      return json(200, { ok: true, newsletter: on });
     }
 
     if (action === 'pk-remove' && event.httpMethod === 'POST') {
@@ -432,6 +440,32 @@ exports.handler = async (event) => {
     return json(500, { error: 'server' });
   }
 };
+
+// Newsletter « nouvelles pièces » : uniquement si le client l'a choisi (case décochée par
+// défaut, interrupteur dans « Mon compte »). Même liste que l'inscription du site (newsletter.js).
+async function setNewsletter(email, lang, on) {
+  const brevo = require('../lib/brevo');
+  const nst = getStore('passeist-newsletter');
+  const key = 'sub/' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 32);
+  if (on) {
+    const already = await nst.get(key, { type: 'json' });
+    const sub = { email, lang, at: new Date().toISOString(), synced: false, from: 'compte' };
+    try { sub.synced = await brevo.addToBrevo(email, lang); } catch (e) { console.error('brevo :', e.message); }
+    await nst.setJSON(key, sub);
+    if (!already) {
+      try { await require('../lib/admin-push').notifyAdmin({ title: 'passéist · nouvel abonné', body: email + ' (compte)', url: '/messagerie/#newsletter', tag: 'newsletter-sub-' + key.slice(4, 12) }); } catch (e) {}
+    }
+  } else {
+    await nst.delete(key);
+    try { await brevo.removeFromBrevo(email); } catch (e) { console.error('brevo retrait :', e.message); }
+  }
+  return on;
+}
+async function newsletterOf(email) {
+  try { const v = await require('../lib/brevo').inBrevo(email); if (v !== null) return v; } catch (e) { console.error('brevo :', e.message); }
+  const key = 'sub/' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 32);
+  return !!(await getStore('passeist-newsletter').get(key, { type: 'json' }));
+}
 
 // Panier du compte : identifiants de pièces, sans doublon, 20 au plus
 function mergeCart(a, b) {

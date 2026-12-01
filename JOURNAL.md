@@ -392,3 +392,5 @@ Maquettes et scripts de capture : docs/maquettes/bijoux/ (les photos ne sont pas
 - Panier synchronisé entre appareils (fusion à la connexion, pièces vendues retirées, vidé partout après paiement via success.html).
 - Refusé par Tom : filtre « Ma taille » (tailles trop compliquées), alerte « une pièce de vos favoris va bientôt partir » (« putassière »).
 - Check global du site planifié le 1er et le 15 de chaque mois (session automatique, propositions sur branche, rien sur main).
+- Newsletter depuis le compte : case « Recevoir les nouvelles pièces chaque semaine » décochée par défaut à la connexion, interrupteur dans « Mon compte » (Mes alertes). Même liste Brevo que l'inscription du site ; coupure = retrait des listes Brevo. Tom : « je préfère toujours que ce soit le client qui décide ».
+- Accueil : bandeau Compte entre « les auteurs » et « nouveautés » ; client connecté : ses favoris, son panier et ses commandes en route. Icône compte dans la barre du haut sur iPhone.

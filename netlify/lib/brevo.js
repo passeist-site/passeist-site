@@ -116,4 +116,24 @@ async function sendCampaignTo({ email, subject, html, name }) {
   return lang;
 }
 
-module.exports = { enabled, listFor, listInfo, addToBrevo, sendCampaign, sendCampaignTo, sendOne, ping };
+// Compte client : retire l'adresse des listes de la newsletter (le client a coupé l'interrupteur)
+async function removeFromBrevo(email) {
+  if (!enabled()) return false;
+  const ids = [...new Set([listFor('fr'), listFor('en')].filter(Boolean))];
+  for (const id of ids) {
+    try { await call('/contacts/lists/' + id + '/contacts/remove', 'POST', { emails: [email] }); }
+    catch (e) { if (!/ 400 /.test(e.message)) throw e; }          // déjà absente de la liste
+  }
+  return true;
+}
+// Compte client : l'adresse reçoit-elle la newsletter ? (null si Brevo n'est pas branché)
+async function inBrevo(email) {
+  if (!enabled()) return null;
+  try {
+    const c = await call('/contacts/' + encodeURIComponent(email), 'GET');
+    const ids = [listFor('fr'), listFor('en')];
+    return !c.emailBlacklisted && (c.listIds || []).some(i => ids.includes(i));
+  } catch (e) { if (/ 404 /.test(e.message)) return false; throw e; }
+}
+
+module.exports = { enabled, listFor, listInfo, addToBrevo, removeFromBrevo, inBrevo, sendCampaign, sendCampaignTo, sendOne, ping };

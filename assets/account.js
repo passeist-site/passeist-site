@@ -15,7 +15,7 @@
 
   var token = lsGet(LS_T);
   var me = null; try { me = JSON.parse(lsGet(LS_ME) || 'null'); } catch (e) {}
-  var orders = null, alerts = null;
+  var orders = null, alerts = null, newsletter = null, nlOpt = false;
 
   function auth() { return token ? { Authorization: 'Bearer ' + token } : {}; }
   window.acctAuth = auth;
@@ -68,6 +68,9 @@
     '.acct-or:before,.acct-or:after{content:"";flex:1;height:1px;background:rgba(244,241,236,.15)}',
     '.acct-lead{font-size:14px;line-height:1.6;color:#d6d2cc;margin:0 0 16px}',
     '.acct-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}',
+    '.acct-opt{display:flex;gap:10px;align-items:flex-start;margin:2px 0 14px;font-size:13px;line-height:1.45;color:#d6d2cc;cursor:pointer;text-align:left}',
+    '.acct-opt input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#5984B0}',
+    '.acct-opt small{display:block;color:#a8a6a1;font-size:11.5px}',
     /* page Mon compte */
     '.acct-page{position:fixed;left:0;right:0;bottom:0;top:var(--topbar-h-mobile,54px);z-index:9000;background:#eeeeee;color:#1C2230;overflow:auto;-webkit-overflow-scrolling:touch;display:none;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     '@media(min-width:901px){.acct-page{top:var(--topbar-h,64px)}}',
@@ -273,6 +276,7 @@
         '<form id="acct-f-mail" novalidate>' +
           '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email webauthn" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir les nouvelles pièces chaque semaine', 'Get the new pieces every week') + '<small>' + T('Facultatif · désinscription en un clic', 'Optional · unsubscribe in one click') + '</small></span></label>' +
           '<p class="acct-err" id="acct-err" hidden></p>' +
           '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
         '</form>' +
@@ -317,6 +321,7 @@
   }
   function sendCode(resend) {
     var inp = document.getElementById('acct-mail');
+    var nlBox = document.getElementById('acct-nl'); if (nlBox) nlOpt = !!nlBox.checked;
     var email = resend ? pendingEmail : (inp ? inp.value.trim() : '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showErr(T('Adresse e-mail incorrecte.', 'Invalid email address.')); if (inp) inp.focus(); return; }
     var btn = document.getElementById('acct-send'); if (btn) { btn.disabled = true; btn.textContent = T('Envoi…', 'Sending…'); }
@@ -341,7 +346,7 @@
     if (code.length !== 6) { showErr(T('Le code a 6 chiffres.', 'The code has 6 digits.')); return; }
     verifying = true;
     var btn = document.getElementById('acct-ok'); if (btn) btn.disabled = true;
-    var body = { code: code, favorites: localFavs(), cart: localCart(), conv: lsGet('passeist_chat_conv'), name: lsGet('passeist_chat_name') };
+    var body = { code: code, newsletter: nlOpt === true, favorites: localFavs(), cart: localCart(), conv: lsGet('passeist_chat_conv'), name: lsGet('passeist_chat_name') };
     if (uid) body.uid = uid; else body.email = pendingEmail;
     return api('verify', body).then(function (d) {
       verifying = false;
@@ -520,7 +525,9 @@
           '<div class="acct-row"><div>' + T('Nouvelles pièces de mes auteurs', 'New pieces from my authors') + '<small>' + (brands.length ? esc(brands.map(titleCase).join(', ')) : T('Ajoutez des favoris pour choisir vos auteurs', 'Add favourites to pick your authors')) + '</small></div>' +
             '<button class="acct-sw" type="button" role="switch" aria-checked="' + (authorAlert ? 'true' : 'false') + '" data-p="authors"' + (brands.length || authorAlert ? '' : ' disabled') + ' aria-label="' + T('Alerte auteurs', 'Authors alert') + '"></button></div>' +
           (otherAlerts.length ? '<div class="acct-row" style="display:block"><small>' + T('Autres alertes', 'Other alerts') + '</small>' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
-          '<p class="acct-muted" style="margin-top:6px">' + T('Un e-mail dès qu’une pièce arrive. Jamais de promotions.', 'An email as soon as a piece arrives. Never any promotions.') + '</p>' +
+          '<div class="acct-row"><div>' + T('Nouvelles pièces chaque semaine', 'New pieces every week') + '<small>' + T('La sélection de la semaine par e-mail', 'The week’s selection by email') + '</small></div>' +
+            '<button class="acct-sw" type="button" role="switch" aria-checked="' + (newsletter ? 'true' : 'false') + '" data-p="newsletter"' + (newsletter === null ? ' disabled' : '') + ' aria-label="' + T('Newsletter', 'Newsletter') + '"></button></div>' +
+          '<p class="acct-muted" style="margin-top:6px">' + T('Uniquement des pièces. Jamais de promotions.', 'Only pieces. Never any promotions.') + '</p>' +
         '</div></details>' +
         '<details id="acct-d-sizes"><summary><div>' + T('Mes tailles', 'My sizes') + '<small>' + ([sizes.top && T('Hauts ', 'Tops ') + sizes.top, sizes.bottom && T('Bas ', 'Bottoms ') + sizes.bottom, sizes.shoes && T('Chaussures ', 'Shoes ') + sizes.shoes].filter(Boolean).join(' · ') || T('Pour des conseils plus justes', 'For more accurate advice')) + '</small></div></summary><div class="acct-body">' +
           '<div class="acct-row"><div>' + T('Hauts', 'Tops') + '</div>' + sel('acct-s-top', TOPS, sizes.top) + '</div>' +
@@ -580,6 +587,11 @@
       b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = true;
       setAuthorsAlert(on).then(function () { renderPage(); keepOpen('acct-d-alerts'); });
     }
+    else if (a === 'newsletter') {
+      var on2 = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', on2 ? 'true' : 'false'); b.disabled = true;
+      api('newsletter', { on: on2 }).then(function (d) { if (d.ok) newsletter = d.newsletter; renderPage(); keepOpen('acct-d-alerts'); });
+    }
     else if (a === 'name') {
       var n = val('acct-name').trim();
       api('save', { name: n }).then(function (d) { if (d.me) { keepMe(Object.assign({}, me, { name: d.me.name })); lsSet('passeist_chat_name', d.me.name); renderPage(); } });
@@ -595,7 +607,7 @@
     }
     else if (a === 'logout') { api('logout', {}).finally(function () { forget(); closePage(); }); }
     else if (a === 'delete') {
-      if (!confirm(T('Supprimer votre compte ? Vos favoris, votre discussion avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité.', 'Delete your account? Your favourites, your conversation with passéist and your alerts will be erased. Your orders stay recorded for accounting.'))) return;
+      if (!confirm(T('Supprimer votre compte ? Vos favoris, votre discussion avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité. La newsletter, si vous la recevez, se coupe en un clic depuis ses e-mails.', 'Delete your account? Your favourites, your conversation with passéist and your alerts will be erased. Your orders stay recorded for accounting. The newsletter, if you get it, stops in one click from its emails.'))) return;
       api('delete', {}).then(function (d) {
         if (d.ok) { lsSet('passeist_chat_conv', ''); forget(); closePage(); alert(T('Votre compte a été supprimé.', 'Your account has been deleted.')); }
       });
@@ -626,7 +638,7 @@
     api('me').then(function (d) {
       if (d._status !== 200) { if (d._status === 401) { closePage(); openSheet(); } return; }
       keepMe(Object.assign({}, d.me, { authorsAlert: me && me.authorsAlert }));
-      orders = d.orders || []; alerts = d.alerts || [];
+      orders = d.orders || []; alerts = d.alerts || []; newsletter = d.newsletter === undefined ? null : d.newsletter;
       var auto = alerts.find(function (x) { return x.auto; });
       me.authorsAlert = auto ? auto.brands : null;
       if (page.classList.contains('open')) renderPage();
