@@ -56,6 +56,8 @@ http://www.passeist.fr/*     https://passeist.com/:splat  301!
 /product/monitaly-sweat-73093028  /product/monitaly-surchemise-73093028  301
 /product/todo-blouse-73092249  /product/todo-top-73092249  301
 /product/todo-blouse-73093105  /product/todo-top-73093105  301
+# Pièce corrigée (déc. 2026) : costume Comme des Garçons importé avec le texte d'une jupe Issey Miyake
+/product/issey-miyake-jupe-longue-71309200  /product/comme-des-garcons-costume-71309200  301
 /product/todo-blouse-73093140  /product/todo-top-73093140  301
 /product/todo-blouse-73092210  /product/todo-top-73092210  301
 /product/yohji-yamamoto-wool-pull-73092488  /product/yohji-yamamoto-pull-en-laine-73092488  301
