@@ -219,7 +219,7 @@
         signature: b64u(r.signature), userHandle: r.userHandle ? b64u(r.userHandle) : '',
         favorites: localFavs(), cart: localCart(), conv: lsGet('passeist_chat_conv')
       }).then(function (d) {
-        if (d.token) { loggedIn(d); }
+        if (d.token) { lsSet('passeist_pk', '1'); loggedIn(d); }
         else { showErr(T('Face ID n’a pas fonctionné. Recevez plutôt un code par e-mail.', 'Face ID did not work. Get a code by email instead.')); prepPkLogin(); }
       });
     }).catch(function (e) {
@@ -228,6 +228,7 @@
       prepPkLogin();
     });
   }
+  function pkHere() { return lsGet('passeist_pk') === '1'; }
   var pkRegOpts = null;
   function prepPkRegister() {
     pkRegOpts = null;
@@ -241,9 +242,11 @@
     navigator.credentials.create({ publicKey: pkPublic(o) }).then(function (cred) {
       return api('pk-register', { wid: o.wid, clientDataJSON: b64u(cred.response.clientDataJSON), attestationObject: b64u(cred.response.attestationObject), device: deviceName() });
     }).then(function (d) {
-      if (d && d.ok) { return api('whoami').then(function (w) { keepMe(w.me); renderPage(); }); }
+      if (d && d.ok) { lsSet('passeist_pk', '1'); return api('whoami').then(function (w) { keepMe(w.me); renderPage(); }); }
       throw new Error('pk');
-    }).catch(function () {
+    }).catch(function (e) {
+      // Clé déjà créée pour ce compte (synchronisée par iCloud / Google) : rien à refaire
+      if (e && e.name === 'InvalidStateError') { lsSet('passeist_pk', '1'); renderPage(); return; }
       if (btn) { btn.disabled = false; }
       var n = document.getElementById('acct-face-msg'); if (n) n.textContent = T('Pas activé. Vous pourrez réessayer à tout moment.', 'Not enabled. You can try again any time.');
       prepPkRegister();
@@ -276,24 +279,21 @@
           '<div>' + I_BOX + T('Vos commandes, leur suivi et vos reçus', 'Your orders, tracking and receipts') + '</div>' +
         '</div>' +
         '<form id="acct-f-mail" novalidate>' +
-          '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email webauthn" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
+          '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir chaque semaine la sélection des nouvelles pièces', 'Get the weekly selection of new pieces') + '<small>' + T('Facultatif · désinscription en un clic', 'Optional · unsubscribe in one click') + '</small></span></label>' +
           '<p class="acct-err" id="acct-err" hidden></p>' +
           '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
         '</form>' +
         '<p class="acct-small">' + T('Pas de mot de passe : un code à 6 chiffres arrive par e-mail.', 'No password: a 6-digit code arrives by email.') + '</p>' +
-        (pkOK ? '<div class="acct-or">' + T('ou', 'or') + '</div><button class="acct-btn ghost" type="button" data-a="pk">' + I_FACE + T('Face ID / empreinte', 'Face ID / fingerprint') + '</button>' : '') +
+        (pkOK && pkHere() ? '<div class="acct-or">' + T('ou', 'or') + '</div><button class="acct-btn ghost" type="button" data-a="pk">' + I_FACE + T('Face ID / empreinte', 'Face ID / fingerprint') + '</button>' : '') +
         '<p class="acct-small"><button type="button" data-a="close">' + T('Continuer sans compte', 'Continue without an account') + '</button></p>';
       var f = document.getElementById('acct-f-mail');
       f.addEventListener('submit', function (e) { e.preventDefault(); sendCode(); });
-      if (pkOK) {
-        prepPkLogin().then(function () {
-          if (window.PublicKeyCredential && PublicKeyCredential.isConditionalMediationAvailable) {
-            PublicKeyCredential.isConditionalMediationAvailable().then(function (ok) { if (ok && ov.classList.contains('open') && step === 'email') pkLogin(true); }).catch(function () {});
-          }
-        });
-      }
+      // Bouton Face ID seulement sur un appareil où Face ID a déjà été activé : sinon
+      // iPhone ouvre « Aucune clé d'accès… » (Tom, 2026-12-01). Plus de remplissage
+      // automatique du champ e-mail : il ouvrait une 2e fenêtre Face ID par-dessus.
+      if (pkOK && pkHere()) prepPkLogin();
     } else if (step === 'code') {
       sh.innerHTML = head +
         '<div class="acct-eb">' + T('Code envoyé', 'Code sent') + '</div>' +
@@ -508,7 +508,7 @@
     var authorAlert = (alerts || []).find(function (a) { return a.auto; });
     var otherAlerts = (alerts || []).filter(function (a) { return !a.auto; });
     var brands = favBrands();
-    var canFace = pkOK && !(me.passkeys && me.passkeys.length);
+    var canFace = pkOK && !pkHere();
     var unread = 0;
     w.innerHTML =
       '<button class="acct-close" type="button" data-p="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' +
@@ -583,7 +583,7 @@
     else if (a === 'chat') { closePage(); if (typeof openChat === 'function') openChat(); }
     else if (a === 'orders') { keepOpen('acct-d-orders'); var d = document.getElementById('acct-d-orders'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'face') pkRegister(b);
-    else if (a === 'face-off') { if (confirm(T('Retirer Face ID ? Vous vous reconnecterez avec un code par e-mail.', 'Remove Face ID? You will sign in with an email code.'))) api('pk-remove', {}).then(function (d) { if (d.me) keepMe(d.me); renderPage(); }); }
+    else if (a === 'face-off') { if (confirm(T('Retirer Face ID ? Vous vous reconnecterez avec un code par e-mail.', 'Remove Face ID? You will sign in with an email code.'))) api('pk-remove', {}).then(function (d) { lsSet('passeist_pk', ''); if (d.me) keepMe(d.me); renderPage(); }); }
     else if (a === 'authors') {
       var on = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = true;
@@ -617,7 +617,7 @@
     else if (a === 'delete') {
       if (!confirm(T('Supprimer votre compte ? Vos favoris, votre discussion avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité. La newsletter, si vous la recevez, se coupe en un clic depuis ses e-mails.', 'Delete your account? Your favourites, your conversation with passéist and your alerts will be erased. Your orders stay recorded for accounting. The newsletter, if you get it, stops in one click from its emails.'))) return;
       api('delete', {}).then(function (d) {
-        if (d.ok) { lsSet('passeist_chat_conv', ''); forget(); closePage(); alert(T('Votre compte a été supprimé.', 'Your account has been deleted.')); }
+        if (d.ok) { lsSet('passeist_chat_conv', ''); lsSet('passeist_pk', ''); forget(); closePage(); alert(T('Votre compte a été supprimé.', 'Your account has been deleted.')); }
       });
     }
   }
