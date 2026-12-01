@@ -450,7 +450,7 @@
   };
 
   // ───────────── Page « Mon compte » ─────────────
-  var page = null;
+  var page = null, prevUrl = '', prevState = null;
   function byId(id) { try { return (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (p) { return String(p.id) === String(id); }); } catch (e) { return null; } }
   function fmtDate(t) { try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
   function money(n) { return (Math.round(n * 100) / 100).toLocaleString(en() ? 'en-GB' : 'fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
@@ -515,11 +515,6 @@
       '<div class="acct-eb">' + T('Mon compte', 'My account') + '</div>' +
       '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '<b>.</b></div>' +
       '<div class="acct-mail">' + esc(me.email) + '</div>' +
-      '<div class="acct-tiles">' +
-        '<button class="acct-tile" type="button" data-p="favs"><b>' + favN + '</b><span>' + T('Favoris', 'Favourites') + '</span></button>' +
-        '<button class="acct-tile" type="button" data-p="chat"><b>' + I_CHAT.replace('<svg', '<svg style="width:26px;height:26px;stroke:#1C2230;fill:none;stroke-width:1.4"') + '</b><span>' + T('Messages', 'Messages') + '</span></button>' +
-        '<button class="acct-tile" type="button" data-p="orders"><b>' + (orders ? orders.length : '…') + '</b><span>' + T('Commandes', 'Orders') + '</span></button>' +
-      '</div>' +
       (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
       (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" style="color:#5c6270">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
       (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, aussi sur vos autres appareils Apple ou Google.', 'Sign in again without a code, also on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
@@ -571,7 +566,7 @@
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function askAbout(text) {
-    closePage();
+    closePage(false, true);
     if (typeof openChat === 'function') {
       openChat();
       setTimeout(function () { var ta = document.getElementById('chat-text'); if (ta && !ta.value) { ta.value = text; try { ta.focus(); ta.setSelectionRange(text.length, text.length); } catch (e) {} } }, 120);
@@ -579,8 +574,8 @@
   }
   function pageAction(a, b) {
     if (a === 'close') closePage();
-    else if (a === 'favs') { closePage(); if (typeof openFavorites === 'function') openFavorites(); }
-    else if (a === 'chat') { closePage(); if (typeof openChat === 'function') openChat(); }
+    else if (a === 'favs') { closePage(false, true); if (typeof openFavorites === 'function') openFavorites(); }
+    else if (a === 'chat') { closePage(false, true); if (typeof openChat === 'function') openChat(); }
     else if (a === 'orders') { keepOpen('acct-d-orders'); var d = document.getElementById('acct-d-orders'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'face') pkRegister(b);
     else if (a === 'face-off') { if (confirm(T('Retirer Face ID ? Vous vous reconnecterez avec un code par e-mail.', 'Remove Face ID? You will sign in with an email code.'))) api('pk-remove', {}).then(function (d) { lsSet('passeist_pk', ''); if (d.me) keepMe(d.me); renderPage(); }); }
@@ -641,7 +636,7 @@
     if (typeof closeMobileNav === 'function') { try { closeMobileNav(); } catch (e) {} }
     var nav = document.getElementById('mobile-nav'); if (nav && nav.classList.contains('open')) { var c = document.getElementById('mobile-nav-close'); if (c) c.click(); }
     page.classList.add('open'); page.scrollTop = 0; document.body.classList.add('acct-open');
-    if (location.pathname !== '/compte') { try { history.pushState({ t: 'acct' }, '', '/compte'); } catch (e) {} }
+    if (location.pathname !== '/compte') { prevUrl = location.pathname + location.search + location.hash; prevState = history.state; try { history.pushState({ t: 'acct' }, '', '/compte'); } catch (e) {} }
     renderPage();
     api('me').then(function (d) {
       if (d._status !== 200) { if (d._status === 401) { closePage(); openSheet(); } return; }
@@ -652,9 +647,13 @@
       if (page.classList.contains('open')) renderPage();
     }).catch(function () {});
   }
-  function closePage(fromPop) {
+  // leaving : on quitte le compte pour une autre page (discussion…) : l'adresse redevient
+  // celle d'avant SANS retour arrière, sinon le retour arrivait après et changeait de page
+  // (bug « Favoris → Boutique », Tom, 2026-12-01)
+  function closePage(fromPop, leaving) {
     if (!page || !page.classList.contains('open')) return;
     page.classList.remove('open'); document.body.classList.remove('acct-open');
+    if (leaving && location.pathname === '/compte') { try { history.replaceState(prevState, '', prevUrl || '/'); } catch (e) {} return; }
     if (!fromPop && location.pathname === '/compte') {
       if (history.state && history.state.t === 'acct') history.back();
       else { try { history.replaceState(null, '', '/'); } catch (e) {} }
