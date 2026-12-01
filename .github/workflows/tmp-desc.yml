@@ -29,3 +29,4 @@ jobs:
           print('en vente', len(fs))
           PY
           python -u tools/refresh_descriptions.py --dry-run /tmp/sr/descriptions.json
+          cp /tmp/sr/descriptions.json /tmp/sr/d.json

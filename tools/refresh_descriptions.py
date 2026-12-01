@@ -14,26 +14,39 @@ lecture), rien n'est appliqué et la liste est affichée.
     python tools/refresh_descriptions.py [--dry-run] [chemin/descriptions.json]
 Sortie GitHub : count=<nombre de fiches mises à jour>
 """
-import json, os, re, sys
+import json, os, re, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from brand_detector import clean_desc_after_brand_extraction
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 INDEX = os.path.join(ROOT, 'index.html')
-MAX = 30
+MAX = 15          # fiches relues en entier par nuit (le reste suit les nuits suivantes)
 
 
 def norm(t):
     return re.sub(r'\s+', ' ', str(t or '')).strip().lower()
 
 
-def body(t):
-    """Texte sans la première ligne si elle ne fait qu'annoncer la marque (comparaison)."""
-    lines = [l for l in str(t or '').strip().split('\n')]
-    if len(lines) > 1 and len(lines[0].strip()) <= 40 and not re.search(r'[.:!?]', lines[0]):
-        return norm('\n'.join(lines[1:]))
-    return norm(t)
+def key(t, brand=''):
+    """Empreinte de comparaison : sans accents, ponctuation, espaces ni marque en tête.
+    La liste rapide de Vestiaire perd des accents (« tres », « debut ») : elle sert
+    seulement à repérer une vraie correction, jamais de texte publié."""
+    t = unicodedata.normalize('NFKD', str(t or '').lower())
+    t = re.sub(r'[^a-z0-9]', '', ''.join(c for c in t if not unicodedata.combining(c)))
+    for b in {brand, brand.split(' BY ')[0], brand.split(' ')[0] if len(brand.split(' ')[0]) > 4 else ''}:
+        bk = re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', b.lower()).encode('ascii', 'ignore').decode())
+        if bk and t.startswith(bk):
+            t = t[len(bk):]
+            break
+    return t
+
+
+def full_text(path):
+    """Texte complet, avec ses accents, lu sur la page de l'annonce (même outil que l'import)."""
+    from import_vestiaire import fetch_meta
+    m = fetch_meta('https://fr.vestiairecollective.com' + path) or {}
+    return (m.get('originalDescription') or '').strip()
 
 
 def output(count):
@@ -66,26 +79,34 @@ def main():
         new = (vc.get(str(p.get('id'))) or '').strip()
         if not new:
             continue
-        old = p.get('desc') or ''
-        # Identique (aux espaces près, avec ou sans la ligne de la marque) : rien à faire
-        if norm(old) in (norm(new), body(new)) or body(old) == body(new):
+        brand = p.get('brand', '')
+        if key(p.get('desc'), brand) == key(new, brand):
             continue
         # Annonce rédigée en anglais sur Vestiaire, traduite en français sur le site
-        if norm(p.get('desc_en')) in (norm(new), body(new)):
+        if key(p.get('desc_en'), brand) == key(new, brand):
             continue
-        clean = clean_desc_after_brand_extraction(new, p.get('brand', '')).strip() or new
-        changes.append((i, raw, p, clean))
+        changes.append((i, raw, p, new))
 
-    print(f'{len(vc)} descriptions Vestiaire lues · {len(changes)} fiche(s) à mettre à jour')
-    for _, _, p, clean in changes[:40]:
-        print(f'  {p["id"]}  {p.get("brand", "")} · {p.get("type", "")}')
-        print(f'     avant : {norm(p.get("desc"))[:110]}')
-        print(f'     après : {norm(clean)[:110]}')
-    if len(changes) > MAX:
-        print(f'!! {len(changes)} changements d\'un coup (> {MAX}) : rien n\'est appliqué, à vérifier')
-        output(0); return
+    print(f'{len(vc)} descriptions Vestiaire lues · {len(changes)} fiche(s) corrigée(s) sur Vestiaire')
+    for _, _, p, new in changes[:40]:
+        a, b = key(p.get('desc'), p.get('brand', '')), key(new, p.get('brand', ''))
+        k = next((j for j in range(min(len(a), len(b))) if a[j] != b[j]), min(len(a), len(b)))
+        print(f'  {p["id"]}  {p.get("brand", "")} · {p.get("type", "")}   site « …{a[max(0,k-25):k+35]}… »  /  Vestiaire « …{b[max(0,k-25):k+35]}… »')
     if dry or not changes:
         output(0); return
+
+    done = []
+    for i, raw, p, new in changes[:MAX]:
+        try:
+            text = full_text(p.get('path') or '')
+        except Exception as e:
+            print(f'  {p["id"]} : page illisible ({e})'); continue
+        # Le texte complet doit bien être celui repéré (sinon : rien)
+        if not text or key(text, p.get('brand', '')) != key(new, p.get('brand', '')):
+            print(f'  {p["id"]} : texte complet différent de la liste, ignoré'); continue
+        clean = clean_desc_after_brand_extraction(text, p.get('brand', '')).strip() or text
+        done.append((i, raw, p, clean))
+    changes = done
 
     for i, raw, p, clean in changes:
         p['desc'] = clean
