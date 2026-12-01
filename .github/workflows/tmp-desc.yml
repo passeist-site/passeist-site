@@ -1,4 +1,4 @@
-# TEMPORAIRE : lit la description d'une annonce Vestiaire (à supprimer après usage)
+# TEMPORAIRE (essai 2) : lit la description d'une annonce Vestiaire (à supprimer après usage)
 name: tmp-desc
 on:
   push:
@@ -20,7 +20,9 @@ jobs:
       - run: |
           pip install -r requirements.txt
           playwright install --with-deps chromium
-      - run: |
+      - env:
+          SCRAPINGBEE_API_KEY: ${{ secrets.SCRAPINGBEE_API_KEY }}
+        run: |
           python - <<'PY'
           import sys, json
           sys.path.insert(0, 'tools')
