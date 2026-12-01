@@ -328,8 +328,15 @@ exports.handler = async (event) => {
     // Au chargement du site : profil seul (sans les commandes, plus rapide)
     if (action === 'whoami') {
       const auto = (await alertsOf(user.email).catch(() => [])).find(a => a.auto);
-      if (Date.now() - (user.lastSeen || 0) > 864e5) { user.lastSeen = Date.now(); await st.setJSON('u/' + uid, user); }
-      return json(200, { me: { ...publicMe(user), authorsAlert: auto ? auto.brands : null } });
+      // Résumé des commandes pour le bandeau de l'accueil, recalculé au plus toutes les 10 minutes
+      let dirty = false;
+      if (!user.osum || Date.now() - user.osum.at > 10 * 60e3) {
+        const list = await ordersOf(user.email).catch(() => null);
+        if (list) { user.osum = { at: Date.now(), total: list.length, active: list.filter(o => o.stage !== 'delivered' && Date.now() - o.at < 45 * 864e5).length }; dirty = true; }
+      }
+      if (Date.now() - (user.lastSeen || 0) > 864e5) { user.lastSeen = Date.now(); dirty = true; }
+      if (dirty) await st.setJSON('u/' + uid, user);
+      return json(200, { me: { ...publicMe(user), authorsAlert: auto ? auto.brands : null, orders: user.osum ? { total: user.osum.total, active: user.osum.active } : null } });
     }
 
     if (action === 'me') {

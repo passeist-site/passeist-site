@@ -150,14 +150,16 @@
     '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:46px 24px 40px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     'body[data-page="home"] .acct-band{display:block}',
     '.acct-band .eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a8a6a1}',
-    '.acct-band .big{font-weight:200;font-size:clamp(32px,4.2vw,54px);letter-spacing:-.02em;line-height:1.08;margin:12px auto 12px;max-width:640px}',
+    '.acct-band .big{font-weight:200;font-size:clamp(32px,4.2vw,54px);text-wrap:balance;letter-spacing:-.02em;line-height:1.08;margin:12px auto 12px;max-width:640px}',
     '.acct-band .big i{font-weight:300}',
     '.acct-band .big b{color:#5984B0;font-weight:400}',
     '.acct-band .sub{font-size:14.5px;line-height:1.6;color:#d6d2cc;max-width:440px;margin:0 auto}',
     '.acct-band .cta{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px;margin-top:22px;border:1px solid rgba(244,241,236,.4);border-radius:4px;background:none;color:#f4f1ec;font:inherit;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
     '.acct-band .alt{display:block;margin:14px auto 0;background:none;border:0;color:#a8a6a1;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
     '.acct-band.in{padding:30px 24px}',
-    '.acct-band.in .big{font-size:clamp(28px,3.4vw,40px);margin:8px auto 0}',
+    '.acct-band.in .big{font-size:clamp(24px,3.2vw,38px);margin:10px auto 0;line-height:1.25}',
+    '.acct-band.in .big span{white-space:nowrap}',
+    'body[data-page="home"] .acct-band{margin-bottom:56px}',
     '.acct-band.in .cta{margin-top:16px}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
@@ -403,7 +405,7 @@
       api('save', { favorites: list }).then(function (d) { if (d.me) keepMe(Object.assign({}, me, { favorites: d.me.favorites })); });
     }, 700);
   }
-  window.acctFavChanged = function () { if (!applying) pushFavs(); paintFavBar(); };
+  window.acctFavChanged = function () { if (!applying) pushFavs(); paintFavBar(); if (band && token) paintHomeBand(); };
 
   // ───────────── Panier synchronisé (pièces vendues retirées) ─────────────
   function localCart() { try { return (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart.map(function (c) { return String(c.id); }) : []; } catch (e) { return []; } }
@@ -428,7 +430,7 @@
       api('save', { cart: list }).then(function (d) { if (d.me) keepMe(Object.assign({}, me, { cart: d.me.cart })); });
     }, 700);
   }
-  window.acctCartChanged = function () { if (!applyingCart) pushCart(); };
+  window.acctCartChanged = function () { if (!applyingCart) pushCart(); if (band && token) paintHomeBand(); };
 
   // Pièce regardée (pour la messagerie de passéist) : client connecté seulement
   var lastView = '', lastViewAt = 0;
@@ -684,7 +686,8 @@
 
   var band = null;
   function paintHomeBand() {
-    var hb = document.querySelector('.home-brands-strip');
+    // Après « les auteurs », avant les nouveautés : on découvre d'abord ce que vend passéist
+    var hb = document.getElementById('home-arrivals') || document.querySelector('.home-brands-strip');
     if (!hb) return;
     if (!band) {
       band = document.createElement('section'); band.className = 'acct-band'; band.id = 'acct-band';
@@ -697,14 +700,18 @@
     }
     if (token && me) {
       band.className = 'acct-band in';
-      band.innerHTML = '<div class="eb">' + T('Mon compte', 'My account') + '</div>' +
-        '<div class="big">' + (me.name ? T('bonjour ', 'hello ') + esc(me.name) : T('bon retour', 'welcome back')) + '<b>.</b></div>' +
+      var nf = localFavs().length, nc = localCart().length, act = me.orders ? me.orders.active : 0, parts = [];
+      if (nf) parts.push(nf + ' ' + (nf > 1 ? T('favoris', 'favourites') : T('favori', 'favourite')));
+      if (nc) parts.push(nc + ' ' + (nc > 1 ? T('pièces au panier', 'pieces in your bag') : T('pièce au panier', 'piece in your bag')));
+      if (act) parts.push(act + ' ' + (act > 1 ? T('commandes en route', 'orders on the way') : T('commande en route', 'order on the way')));
+      band.innerHTML = '<div class="eb">' + (me.name ? T('Bonjour ', 'Hello ') + esc(me.name) : T('Mon compte', 'My account')) + '</div>' +
+        '<div class="big">' + (parts.length ? parts.map(function (p, i) { return '<span>' + p + (i < parts.length - 1 ? ' ·' : '') + '</span>'; }).join(' ') : T('tout est gardé dans votre compte', 'everything is kept in your account')) + '<b>.</b></div>' +
         '<button class="cta" type="button" data-b="open">' + T('Mon compte', 'My account') + ' <span>→</span></button>';
     } else {
       band.className = 'acct-band';
       band.innerHTML = '<div class="eb">' + T('Votre compte passéist', 'Your passéist account') + '</div>' +
         '<div class="big">' + T('<i>vos favoris</i> et votre panier, partout<b>.</b>', '<i>your favourites</i> and your bag, everywhere<b>.</b>') + '</div>' +
-        '<p class="sub">' + T('Sur votre téléphone comme sur votre ordinateur, avec le suivi de vos commandes et votre discussion avec passéist. Sans mot de passe.', 'On your phone as on your computer, with your order tracking and your conversation with passéist. No password.') + '</p>' +
+        '<p class="sub">' + T('Suivi de commande, discussion avec passéist. Sans mot de passe.', 'Order tracking, chat with passéist. No password.') + '</p>' +
         '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + ' <span>→</span></button>' +
         '<button class="alt" type="button" data-b="open">' + T('Déjà un compte ? Se connecter', 'Already have an account? Sign in') + '</button>';
     }
