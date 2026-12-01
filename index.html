@@ -3364,6 +3364,18 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 10px 20px -8px rgba(0,0,0,0.7);
 }
 .chat-send svg { width: 18px; height: 18px; fill: #1C2230; }
+/* Compte client (déc. 2026) : photo jointe, pièce citée, lien de connexion */
+.chat-cam { flex: 0 0 40px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.chat-cam svg { width: 24px; height: 24px; fill: none; stroke: #f4f1ec; stroke-width: 1.5; opacity: .85; }
+.chat-msg.photo { padding: 4px; background: rgba(244,241,236,0.08); }
+.chat-msg.photo img { display: block; width: 180px; max-width: 100%; border-radius: 9px; cursor: zoom-in; }
+.chat-pc { display: flex; gap: 10px; align-items: center; max-width: 84%; padding: 7px; border-radius: 12px; background: rgba(244,241,236,0.08); color: var(--ink); text-decoration: none; font-size: 12.5px; line-height: 1.35; }
+.chat-pc.client { align-self: flex-end; }
+.chat-pc img { width: 46px; height: 60px; object-fit: contain; background: #eeeeee; border-radius: 6px; flex: none; }
+.chat-pc b { display: block; font-weight: 600; font-size: 11.5px; letter-spacing: .04em; }
+.chat-pc span { color: var(--text-dim); }
+.chat-acct { background: none; border: 0; color: var(--text-dim); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-top: 2px; }
+#chat-overlay.chat-ready .chat-acct { display: none; }
 /* Au plus la moitié de l'écran, ancrée en bas : on continue de voir la
    pièce au-dessus (voile léger, sans flou) (Tom). */
 #chat-overlay { background: rgba(10,12,18,0.18); backdrop-filter: none; -webkit-backdrop-filter: none; align-items: flex-end; }
@@ -4188,7 +4200,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   <details class="legal-item"><summary>Durée de conservation</summary><div class="legal-body">Les données liées à une commande sont conservées 3 ans à des fins de gestion commerciale et 10 ans pour les documents comptables (obligation légale).</div></details>
   <details class="legal-item"><summary>Cookies</summary><div class="legal-body">Le site utilise des cookies strictement nécessaires à son fonctionnement (session, panier), ainsi que des outils de mesure d'audience (Cloudflare Web Analytics, sans cookie ni donnée personnelle) et de mesure d'audience (Google Analytics) soumis à votre consentement via le bandeau affiché lors de votre première visite. Vous pouvez à tout moment refuser ces derniers ; cela n'affecte pas votre navigation ni vos commandes.</div></details>
   <details class="legal-item"><summary>Alertes « nouvelles pièces »</summary><div class="legal-body">Si vous créez une alerte (une marque, une catégorie), votre adresse e-mail est utilisée uniquement pour vous prévenir quand une pièce correspondante arrive, sur la base de votre demande. Elle n'est pas ajoutée à la newsletter. L'envoi est assuré par notre prestataire Brevo (Sendinblue SAS, France). Chaque e-mail contient un lien pour supprimer l'alerte ; l'adresse est alors effacée.</div></details>
-  <details class="legal-item"><summary>Newsletter</summary><div class="legal-body">Si vous vous inscrivez aux « nouvelles pièces », votre adresse e-mail est utilisée uniquement pour vous envoyer ces e-mails, sur la base de votre consentement. Si vous achetez sur passeist.com, votre adresse reçoit aussi nos nouveautés, sur la base de notre intérêt légitime à vous présenter des pièces semblables (vous en êtes informé au paiement) ; un seul clic suffit pour ne plus les recevoir. L'envoi est assuré par notre prestataire Brevo (Sendinblue SAS, France), qui ne l'utilise pour rien d'autre. Vous pouvez vous désinscrire à tout moment grâce au lien présent dans chaque e-mail, ou en écrivant à <a href="mailto:info@passeist.com">info@passeist.com</a>. L'adresse est supprimée à la désinscription, ou 3 ans après notre dernier échange.</div></details><details class="legal-item"><summary>Notifications</summary><div class="legal-body">Si vous les activez, votre navigateur nous transmet une adresse technique d'abonnement (sans nom ni e-mail), utilisée uniquement pour vous prévenir de notre réponse dans la messagerie. Vous pouvez les couper à tout moment dans les réglages de votre téléphone ou navigateur.</div></details><details class="legal-item"><summary>Messagerie du site</summary><div class="legal-body">Lorsque vous nous écrivez via la messagerie du site, nous conservons votre prénom, vos messages et, si vous la donnez, votre adresse e-mail, uniquement pour vous répondre. Ces échanges sont hébergés par Netlify et supprimés sur simple demande, ou au plus tard 3 ans après notre dernier échange.</div></details><details class="legal-item"><summary>Vos droits</summary><div class="legal-body">Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, de limitation et de portabilité de vos données. Pour exercer ces droits, écrivez à&nbsp;: <a href="mailto:info@passeist.com">info@passeist.com</a>. Vous pouvez également saisir la CNIL&nbsp;: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</div></details>
+  <details class="legal-item"><summary>Newsletter</summary><div class="legal-body">Si vous vous inscrivez aux « nouvelles pièces », votre adresse e-mail est utilisée uniquement pour vous envoyer ces e-mails, sur la base de votre consentement. Si vous achetez sur passeist.com, votre adresse reçoit aussi nos nouveautés, sur la base de notre intérêt légitime à vous présenter des pièces semblables (vous en êtes informé au paiement) ; un seul clic suffit pour ne plus les recevoir. L'envoi est assuré par notre prestataire Brevo (Sendinblue SAS, France), qui ne l'utilise pour rien d'autre. Vous pouvez vous désinscrire à tout moment grâce au lien présent dans chaque e-mail, ou en écrivant à <a href="mailto:info@passeist.com">info@passeist.com</a>. L'adresse est supprimée à la désinscription, ou 3 ans après notre dernier échange.</div></details><details class="legal-item"><summary>Notifications</summary><div class="legal-body">Si vous les activez, votre navigateur nous transmet une adresse technique d'abonnement (sans nom ni e-mail), utilisée uniquement pour vous prévenir de notre réponse dans la messagerie. Vous pouvez les couper à tout moment dans les réglages de votre téléphone ou navigateur.</div></details><details class="legal-item"><summary>Messagerie du site</summary><div class="legal-body">Lorsque vous nous écrivez via la messagerie du site, nous conservons votre prénom, vos messages et, si vous la donnez, votre adresse e-mail, uniquement pour vous répondre. Ces échanges sont hébergés par Netlify et supprimés sur simple demande, ou au plus tard 3 ans après notre dernier échange.</div></details><details class="legal-item"><summary>Compte client</summary><div class="legal-body">Le compte est facultatif. Si vous en créez un, nous conservons votre adresse e-mail, votre prénom si vous le donnez, vos favoris, vos tailles si vous les indiquez et votre discussion avec nous (photos comprises), pour les retrouver sur tous vos appareils et vous conseiller. Vos commandes y sont affichées à partir des données du prestataire de paiement. Lorsque vous êtes connecté, la dernière pièce que vous regardez est visible par passeist pendant 15 minutes, uniquement pour vous répondre au mieux. La connexion se fait par un code envoyé par e-mail (via Brevo) ou par une clé d'accès (Face ID, empreinte) : votre visage ou votre empreinte ne quittent jamais votre appareil, nous ne gardons qu'une clé publique. Ces données sont hébergées par Netlify. Depuis « Mon compte », vous pouvez télécharger vos données ou supprimer votre compte à tout moment : favoris, discussion, photos et alertes sont alors effacés (les commandes restent conservées pour la comptabilité). Sans connexion pendant 3 ans, le compte est supprimé.</div></details><details class="legal-item"><summary>Vos droits</summary><div class="legal-body">Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, de limitation et de portabilité de vos données. Pour exercer ces droits, écrivez à&nbsp;: <a href="mailto:info@passeist.com">info@passeist.com</a>. Vous pouvez également saisir la CNIL&nbsp;: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</div></details>
   <details class="legal-item"><summary>Sécurité</summary><div class="legal-body">Paiements chiffrés SSL. Les données bancaires sont gérées exclusivement par le prestataire de paiement et ne sont jamais stockées par passeist.</div></details>
 </section>
 
@@ -4203,7 +4215,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   <details class="legal-item"><summary>Retention period</summary><div class="legal-body">Order-related data is retained 3 years for commercial management and 10 years for accounting documents (legal obligation).</div></details>
   <details class="legal-item"><summary>Cookies</summary><div class="legal-body">The site uses strictly necessary cookies (session, cart), as well as audience measurement (Cloudflare Web Analytics, cookie-free and anonymous) and audience measurement (Google Analytics) subject to your consent via the banner shown on your first visit. You may decline these at any time; this does not affect browsing or ordering.</div></details>
   <details class="legal-item"><summary>"New pieces" alerts</summary><div class="legal-body">If you create an alert (a brand, a category), your email address is used only to let you know when a matching piece arrives, at your request. It is not added to the newsletter. Emails are sent by our provider Brevo (Sendinblue SAS, France). Each email contains a link to remove the alert; the address is then deleted.</div></details>
-  <details class="legal-item"><summary>Newsletter</summary><div class="legal-body">If you subscribe to "new pieces", your email address is used only to send you these emails, based on your consent. If you buy on passeist.com, your address also receives our new pieces, based on our legitimate interest in showing you similar pieces (you are told at checkout); one click is enough to stop them. Emails are sent by our provider Brevo (Sendinblue SAS, France), which does not use it for anything else. You can unsubscribe at any time with the link in every email, or by writing to <a href="mailto:info@passeist.com">info@passeist.com</a>. Your address is deleted when you unsubscribe, or 3 years after our last exchange.</div></details><details class="legal-item"><summary>Notifications</summary><div class="legal-body">If you turn them on, your browser gives us a technical subscription address (no name or email), used only to tell you about our reply in the chat. You can turn them off at any time in your phone or browser settings.</div></details><details class="legal-item"><summary>Site messaging</summary><div class="legal-body">When you write to us through the site's chat, we keep your first name, your messages and, if you provide it, your email address, only to reply to you. These exchanges are hosted by Netlify and deleted on request, or at the latest 3 years after our last exchange.</div></details><details class="legal-item"><summary>Your rights</summary><div class="legal-body">Under GDPR, you have rights of access, rectification, erasure, restriction and portability. To exercise these rights: <a href="mailto:info@passeist.com">info@passeist.com</a>. You may also contact the CNIL: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</div></details>
+  <details class="legal-item"><summary>Newsletter</summary><div class="legal-body">If you subscribe to "new pieces", your email address is used only to send you these emails, based on your consent. If you buy on passeist.com, your address also receives our new pieces, based on our legitimate interest in showing you similar pieces (you are told at checkout); one click is enough to stop them. Emails are sent by our provider Brevo (Sendinblue SAS, France), which does not use it for anything else. You can unsubscribe at any time with the link in every email, or by writing to <a href="mailto:info@passeist.com">info@passeist.com</a>. Your address is deleted when you unsubscribe, or 3 years after our last exchange.</div></details><details class="legal-item"><summary>Notifications</summary><div class="legal-body">If you turn them on, your browser gives us a technical subscription address (no name or email), used only to tell you about our reply in the chat. You can turn them off at any time in your phone or browser settings.</div></details><details class="legal-item"><summary>Site messaging</summary><div class="legal-body">When you write to us through the site's chat, we keep your first name, your messages and, if you provide it, your email address, only to reply to you. These exchanges are hosted by Netlify and deleted on request, or at the latest 3 years after our last exchange.</div></details><details class="legal-item"><summary>Customer account</summary><div class="legal-body">The account is optional. If you create one, we keep your email address, your first name if you give it, your favourites, your sizes if you enter them and your conversation with us (photos included), so you find them on all your devices and we can advise you. Your orders are shown from the payment provider's data. While you are signed in, the last piece you look at is visible to passéist for 15 minutes, only to answer you better. You sign in with a code sent by email (via Brevo) or with a passkey (Face ID, fingerprint): your face or fingerprint never leaves your device, we only keep a public key. This data is hosted by Netlify. From "My account" you can download your data or delete your account at any time: favourites, conversation, photos and alerts are then erased (orders are kept for accounting). After 3 years without signing in, the account is deleted.</div></details><details class="legal-item"><summary>Your rights</summary><div class="legal-body">Under GDPR, you have rights of access, rectification, erasure, restriction and portability. To exercise these rights: <a href="mailto:info@passeist.com">info@passeist.com</a>. You may also contact the CNIL: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</div></details>
   <details class="legal-item"><summary>Security</summary><div class="legal-body">SSL-encrypted payments. Banking data is handled exclusively by the payment provider and never stored by passéist.</div></details>
 </section>
 
@@ -4618,9 +4630,11 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
       <input type="text" id="chat-name" class="chat-name" placeholder="Votre prénom" autocomplete="given-name" maxlength="60" required enterkeyhint="next">
       <input type="email" id="chat-mail" class="chat-name" placeholder="Votre e-mail" autocomplete="email" maxlength="200" required enterkeyhint="go">
       <button type="submit" class="chat-start-go" id="chat-start-btn">Commencer</button>
+      <button type="button" class="chat-acct" id="chat-acct" onclick="if(window.acctLogin) acctLogin(openChat)">Déjà un compte ? Se connecter</button>
     </form>
     <form class="chat-form" id="chat-form">
       <div class="chat-row">
+        <label class="chat-cam" id="chat-cam" aria-label="Envoyer une photo" title="Photo"><input type="file" id="chat-photo" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
         <textarea id="chat-text" rows="1" placeholder="Votre message…" required></textarea>
         <button type="submit" class="chat-send" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
       </div>
@@ -7838,9 +7852,9 @@ function renderGrid() {
   if (activeView === 'favorites' && filtered.length === 0) {
     grid.innerHTML = `<div class="empty-state">
       <div class="empty-icon"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 5.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z"/></svg></div>
-      <h3>Aucun favori pour l'instant</h3>
-      <p>Cliquez sur le cœur à côté d'un produit pour l'ajouter à vos favoris.<br>Ils restent sauvegardés dans ce navigateur.</p>
-      <button class="btn btn-secondary" onclick="goPage('shop')">Parcourir la boutique</button>
+      <h3>${window.__lang === 'en' ? 'No favourites yet' : 'Aucun favori pour l\'instant'}</h3>
+      <p>${window.__lang === 'en' ? 'Tap the heart on a piece to add it to your favourites.' : 'Touchez le cœur d\'une pièce pour l\'ajouter à vos favoris.'}<br>${window.acctLogged && window.acctLogged() ? (window.__lang === 'en' ? 'They are saved in your account, on all your devices.' : 'Ils sont gardés dans votre compte, sur tous vos appareils.') : (window.__lang === 'en' ? 'Sign in to find them on all your devices.' : 'Connectez-vous pour les retrouver sur tous vos appareils.')}</p>
+      <button class="btn btn-secondary" onclick="goPage('shop')">${window.__lang === 'en' ? 'Browse the shop' : 'Parcourir la boutique'}</button>
     </div>`;
     // Pas de « Voir plus » resté de la page précédente
     window.__grid = null;
@@ -8271,6 +8285,7 @@ function openDetail(id) {
   if (!p) return;
   currentProduct = p;
   if (window.rememberViewed) window.rememberViewed(p.id);
+  if (window.acctView) window.acctView(p.id);
   const sold = isSold(p);
   const detailEl = document.getElementById('detail');
   // Fiche déjà affichée par la page elle-même (arrivée directe) : on garde
@@ -9044,6 +9059,8 @@ try {
 function saveFavorites() {
   try { localStorage.setItem('passeist_favorites', JSON.stringify(favorites)); } catch(e) {}
   renderFavCount();
+  // Compte client : favoris envoyés au compte (assets/account.js)
+  if (window.acctFavChanged) window.acctFavChanged();
 }
 function isFavorite(id) { return favorites.includes(String(id)); }
 // Retire des favoris les pièces vendues ou retirées du catalogue (Tom).
@@ -9429,7 +9446,7 @@ async function checkoutWithStripe() {
     const res = await fetch('/.netlify/functions/create-checkout-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items, locale: lang, country, cancelUrl, ...shipping }),
+      body: JSON.stringify({ items, locale: lang, country, cancelUrl, ...shipping, email: (window.acctEmail && window.acctEmail()) || undefined }),
     });
     if (res.status === 409) {
       // Pièce(s) vendue(s) entre-temps : on les retire du panier et on prévient
@@ -9653,6 +9670,12 @@ swipeToClose(document.getElementById('cart-panel'), 1, () => { if (document.getE
 // identifiée par un jeton aléatoire gardé dans ce navigateur.
 const CHAT_API = '/.netlify/functions/chat';
 let chatConv = '', chatSince = 0, chatTimer = null, chatShown = new Set();
+function chatAdopt(id) {   // le serveur renvoie la discussion du compte (client connecté)
+  if (!id || !/^[a-z0-9]{16,40}$/i.test(id) || id === chatConv) return;
+  chatConv = id;
+  try { localStorage.setItem('passeist_chat_conv', id); } catch (e) {}
+}
+function chatHeaders(extra) { return Object.assign({ 'Content-Type': 'application/json' }, window.acctAuth ? window.acctAuth() : {}, extra || {}); }
 function chatId() {
   if (chatConv) return chatConv;
   try { chatConv = localStorage.getItem('passeist_chat_conv') || ''; } catch (e) {}
@@ -9676,9 +9699,28 @@ function chatAdd(m) {
     box.appendChild(who);
     box.dataset.last = m.from;
   }
+  // Pièce citée : petite carte cliquable
+  if (m.pid && typeof PRODUCTS !== 'undefined') {
+    const p = PRODUCTS.find(x => String(x.id) === String(m.pid));
+    if (p) {
+      const a = document.createElement('a');
+      a.className = 'chat-pc ' + m.from; a.href = '/product/' + (typeof productSlug === 'function' ? productSlug(p) : p.id);
+      a.innerHTML = '<img alt="" src="/img/' + p.id + '-0-sm.webp">' + '<div><b></b><span></span></div>';
+      a.querySelector('b').textContent = p.brand; a.querySelector('span').textContent = (window.__lang === 'en' && p.type_en ? p.type_en : p.type) + ' · ' + p.price + ' €';
+      a.addEventListener('click', e => { e.preventDefault(); closeChat(); openDetail(p.id); });
+      box.appendChild(a);
+    }
+  }
   const el = document.createElement('div');
   el.className = 'chat-msg ' + m.from;
-  el.textContent = m.text;
+  if (m.img || m.local) {
+    el.classList.add('photo');
+    const im = document.createElement('img');
+    im.alt = ''; im.src = m.local || (CHAT_API + '?action=media&conv=' + encodeURIComponent(chatId()) + '&k=' + encodeURIComponent(m.img));
+    im.addEventListener('click', () => window.open(im.src, '_blank'));
+    im.addEventListener('load', () => { box.scrollTop = box.scrollHeight; });
+    el.appendChild(im);
+  } else el.textContent = m.text;
   box.appendChild(el);
   box.scrollTop = box.scrollHeight;
   if (m.at > chatSince) chatSince = m.at;
@@ -9686,8 +9728,8 @@ function chatAdd(m) {
 function chatPoll() {
   let saved = ''; try { saved = localStorage.getItem('passeist_chat_conv') || ''; } catch (e) {}
   if (!saved) return Promise.resolve();  // pas encore de conversation
-  return fetch(CHAT_API + '?action=poll&conv=' + saved + '&since=' + chatSince)
-    .then(r => r.json()).then(d => (d.messages || []).forEach(chatAdd)).catch(() => {});
+  return fetch(CHAT_API + '?action=poll&conv=' + saved + '&since=' + chatSince, { headers: chatHeaders() })
+    .then(r => r.json()).then(d => { chatAdopt(d.conv); (d.messages || []).forEach(chatAdd); }).catch(() => {});
 }
 function openChat() {
   const en = window.__lang === 'en';
@@ -9704,6 +9746,12 @@ function openChat() {
     const m = localStorage.getItem('passeist_chat_email');
     if (m && !document.getElementById('chat-mail').value) document.getElementById('chat-mail').value = m;
   } catch (e) {}
+  if (window.acctLogged && window.acctLogged()) {
+    document.getElementById('chat-mail').value = window.acctEmail();
+    if (window.acctName() && !document.getElementById('chat-name').value) document.getElementById('chat-name').value = window.acctName();
+  }
+  document.getElementById('chat-acct').hidden = !!(window.acctLogged && window.acctLogged()) || !window.acctLogin;
+  document.getElementById('chat-acct').textContent = en ? 'Already have an account? Sign in' : 'Déjà un compte ? Se connecter';
   const ov = document.getElementById('chat-overlay');
   // Discussion ouverte seulement avec prénom ET e-mail (Tom, 2026-11-18 : réponse par e-mail si absent)
   ov.classList.toggle('chat-ready', !!document.getElementById('chat-name').value.trim() && document.getElementById('chat-mail').checkValidity() && !!document.getElementById('chat-mail').value.trim());
@@ -9767,20 +9815,21 @@ document.getElementById('chat-form').addEventListener('submit', e => {
   const product = detailOpen ? currentProduct.brand + ', ' + currentProduct.type + ' (réf. ' + currentProduct.id + ')' : '';
   ta.value = ''; ta.style.height = '';
   fetch(CHAT_API + '?action=send', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ conv, text, product,
+    method: 'POST', headers: chatHeaders(),
+    body: JSON.stringify({ conv, text, product, pid: detailOpen ? currentProduct.id : undefined,
       name: document.getElementById('chat-name').value.trim(),
       email: document.getElementById('chat-mail').value.trim(), lang: window.__lang === 'en' ? 'en' : 'fr',
     }),
   }).then(r => r.json()).then(d => {
     if (!d.ok) throw new Error(d.error || 'send');
+    chatAdopt(d.conv);
     try {
-      localStorage.setItem('passeist_chat_conv', conv);
+      localStorage.setItem('passeist_chat_conv', chatConv || conv);
       localStorage.setItem('passeist_chat_name', document.getElementById('chat-name').value.trim());
     } catch (err) {}
     if (chatSkipEcho) { chatSkipEcho = false; chatShown.add('client' + d.at); }
-    else chatAdd({ from: 'client', text, at: d.at });
-    if (window.offerChatPush) offerChatPush(conv);
+    else chatAdd({ from: 'client', text, at: d.at, pid: detailOpen ? currentProduct.id : undefined });
+    if (window.offerChatPush) offerChatPush(chatConv || conv);
   }).catch(() => {
     chatSkipEcho = false;
     ta.value = text;
@@ -9788,6 +9837,32 @@ document.getElementById('chat-form').addEventListener('submit', e => {
       ? 'Message not sent. Please try again or write to info@passeist.com.'
       : 'Message non envoyé. Réessayez ou écrivez à info@passeist.com.' });
   });
+});
+document.getElementById('chat-photo').addEventListener('change', function () {
+  const file = this.files && this.files[0]; this.value = '';
+  if (!file || !/^image\//.test(file.type)) return;
+  const EN = window.__lang === 'en';
+  const fail = () => chatAdd({ from: 'note', at: Date.now(), text: EN ? 'Photo not sent. Please try again.' : 'Photo non envoyée. Réessayez.' });
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    const data = c.toDataURL('image/jpeg', 0.85);
+    const conv = chatId();
+    fetch(CHAT_API + '?action=photo', { method: 'POST', headers: chatHeaders(), body: JSON.stringify({ conv, data }) })
+      .then(r => r.json()).then(d => {
+        if (!d.ok) throw new Error('photo');
+        chatAdopt(d.conv);
+        try { localStorage.setItem('passeist_chat_conv', chatConv || conv); } catch (e) {}
+        chatAdd({ from: 'client', at: d.at, img: d.img, local: data });
+      }).catch(fail);
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); fail(); };
+  im.src = url;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
 
@@ -12005,5 +12080,6 @@ window.subscribeNewsletter = function (e) {
   });
 })();
 </script>
+<script defer src="/assets/account.js"></script>
 </body>
 </html>

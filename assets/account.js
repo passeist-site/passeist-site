@@ -1,0 +1,685 @@
+/* Comptes clients passéist (Tom, déc. 2026).
+   Connexion sans mot de passe (code par e-mail, puis Face ID / empreinte),
+   favoris sur tous les appareils, discussion rattachée au compte, commandes et
+   suivi, alertes « nouvelles pièces » de ses auteurs, tailles.
+   Serveur : netlify/functions/account.js. Le compte reste facultatif. */
+(function () {
+  'use strict';
+  var API = '/.netlify/functions/account';
+  var LS_T = 'passeist_acct', LS_ME = 'passeist_acct_me';
+  function en() { return window.__lang === 'en'; }
+  function T(fr, e) { return en() ? e : fr; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+
+  var token = lsGet(LS_T);
+  var me = null; try { me = JSON.parse(lsGet(LS_ME) || 'null'); } catch (e) {}
+  var orders = null, alerts = null;
+
+  function auth() { return token ? { Authorization: 'Bearer ' + token } : {}; }
+  window.acctAuth = auth;
+  window.acctEmail = function () { return token && me ? me.email : ''; };
+  window.acctName = function () { return token && me ? (me.name || '') : ''; };
+  window.acctLogged = function () { return !!token; };
+
+  function api(action, body) {
+    var o = { method: body ? 'POST' : 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()) };
+    if (body) o.body = JSON.stringify(body);
+    return fetch(API + '?action=' + action, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && token && action !== 'pk-login') { forget(); }
+        d._status = r.status; return d;
+      });
+    });
+  }
+  function keepMe(m) { if (!m) return; me = m; lsSet(LS_ME, JSON.stringify(m)); paintEntry(); }
+  function forget() { token = ''; me = null; orders = null; alerts = null; lsSet(LS_T, ''); lsSet(LS_ME, ''); paintEntry(); paintFavBar(); }
+
+  // ───────────── Styles ─────────────
+  var css = [
+    '.acct-ov{position:fixed;inset:0;z-index:10050;background:rgba(19,24,38,.5);display:none;align-items:flex-end;justify-content:center}',
+    '.acct-ov.open{display:flex}',
+    '@media(min-width:701px){.acct-ov{align-items:center}}',
+    '.acct-sheet{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#262D3C 0%,#1C2230 45%,#131826 100%);color:#f4f1ec;border-radius:18px 18px 0 0;padding:14px 22px calc(28px + env(safe-area-inset-bottom));font-family:var(--font-sans,Inter,sans-serif);font-weight:300;-webkit-font-smoothing:antialiased}',
+    '@media(min-width:701px){.acct-sheet{border-radius:14px;padding:30px 32px 32px}}',
+    '.acct-grab{width:38px;height:4px;border-radius:2px;background:rgba(244,241,236,.3);margin:0 auto 20px}',
+    '@media(min-width:701px){.acct-grab{display:none}}',
+    '.acct-x{position:absolute;right:12px;top:10px;width:40px;height:40px;border:0;background:none;color:#a8a6a1;font-size:18px;cursor:pointer}',
+    '.acct-eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a8a6a1}',
+    '.acct-sheet h2{font-weight:200;font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:12px 0 14px;color:#f4f1ec}',
+    '.acct-sheet h2 i{font-weight:300}',
+    '.acct-perks{display:grid;gap:9px;margin:0 0 20px}',
+    '.acct-perks div{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:#d6d2cc;line-height:1.45}',
+    '.acct-perks svg{flex:none;width:18px;height:18px;stroke:#5984B0;fill:none;stroke-width:1.6;margin-top:1px}',
+    '.acct-in{display:block;width:100%;height:50px;border:1px solid rgba(244,241,236,.28);border-radius:4px;background:rgba(244,241,236,.06);padding:0 14px;font:inherit;font-size:16px;color:#f4f1ec;margin:0 0 12px;outline:none}',
+    '.acct-in:focus{border-color:#f4f1ec}',
+    '.acct-in::placeholder{color:rgba(244,241,236,.45)}',
+    '.acct-code{text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em;height:62px;font-weight:300}',
+    '.acct-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:4px;border:0;font:inherit;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-btn.cream{background:#f4f1ec;color:#1C2230}',
+    '.acct-btn.ghost{background:transparent;border:1px solid rgba(244,241,236,.35);color:#f4f1ec}',
+    '.acct-btn[disabled]{opacity:.55;cursor:default}',
+    '.acct-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}',
+    '.acct-small{font-size:12px;line-height:1.55;color:#a8a6a1;text-align:center;margin-top:12px}',
+    '.acct-small button,.acct-link{background:none;border:0;padding:0;font:inherit;color:#d6d2cc;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+    '.acct-err{font-size:13px;color:#f0b4a8;text-align:center;margin:-4px 0 12px;min-height:0}',
+    '.acct-or{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:#a8a6a1;font-size:12px}',
+    '.acct-or:before,.acct-or:after{content:"";flex:1;height:1px;background:rgba(244,241,236,.15)}',
+    '.acct-lead{font-size:14px;line-height:1.6;color:#d6d2cc;margin:0 0 16px}',
+    '.acct-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}',
+    /* page Mon compte */
+    '.acct-page{position:fixed;left:0;right:0;bottom:0;top:var(--topbar-h-mobile,54px);z-index:9000;background:#eeeeee;color:#1C2230;overflow:auto;-webkit-overflow-scrolling:touch;display:none;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
+    '@media(min-width:901px){.acct-page{top:var(--topbar-h,64px)}}',
+    '.acct-page.open{display:block}',
+    'body.acct-open{overflow:hidden}',
+    '.acct-wrap{max-width:560px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom));position:relative}',
+    '.acct-page .acct-eb{color:#8a8e97}',
+    '.acct-close{position:absolute;right:8px;top:12px;width:44px;height:44px;border:0;background:none;color:#5c6270;font-size:20px;cursor:pointer}',
+    '.acct-hello{font-weight:200;font-size:38px;letter-spacing:-.02em;line-height:1.05;margin:8px 0 4px;color:#1C2230}',
+    '.acct-hello b{color:#5984B0;font-weight:400}',
+    '.acct-mail{font-size:13px;color:#5c6270}',
+    '.acct-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 14px}',
+    '.acct-tile{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;padding:14px 12px;position:relative;text-align:left;font:inherit;color:#1C2230;cursor:pointer}',
+    '.acct-tile b{display:block;font-size:24px;font-weight:300}',
+    '.acct-tile span{font-size:12px;color:#5c6270}',
+    '.acct-card{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;padding:14px;margin-bottom:14px}',
+    '.acct-order{display:flex;gap:12px;align-items:center}',
+    '.acct-order img{width:58px;height:76px;object-fit:contain;background:#eeeeee;border-radius:4px;flex:none}',
+    '.acct-order .t{font-size:14px;font-weight:500}',
+    '.acct-order .d{font-size:12.5px;color:#5c6270;margin-top:2px;line-height:1.45}',
+    '.acct-steps{display:flex;align-items:center;margin-top:14px}',
+    '.acct-steps i{flex:1;height:3px;background:rgba(28,34,48,.12)}',
+    '.acct-steps i.on{background:#1C2230}',
+    '.acct-steps em{width:9px;height:9px;border-radius:50%;background:rgba(28,34,48,.15);flex:none}',
+    '.acct-steps em.on{background:#1C2230}',
+    '.acct-stepl{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:#8a8e97}',
+    '.acct-stepl b{color:#1C2230;font-weight:500}',
+    '.acct-acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px}',
+    '.acct-acts a,.acct-acts button{color:#5984B0;font-weight:500;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-size:12.5px;cursor:pointer}',
+    '.acct-list{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;margin-bottom:14px}',
+    '.acct-list details{border-bottom:1px solid rgba(28,34,48,.12)}',
+    '.acct-list details:last-child{border-bottom:0}',
+    '.acct-list summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;font-size:14px;cursor:pointer;list-style:none}',
+    '.acct-list summary::-webkit-details-marker{display:none}',
+    '.acct-list summary:after{content:"›";color:#8a8e97;font-size:20px;font-weight:300;transition:transform .2s}',
+    '.acct-list details[open] summary:after{transform:rotate(90deg)}',
+    '.acct-list summary small{display:block;font-size:12px;color:#5c6270;margin-top:2px}',
+    '.acct-body{padding:0 14px 16px;font-size:13.5px;line-height:1.55}',
+    '.acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}',
+    '.acct-row+.acct-row{border-top:1px solid rgba(28,34,48,.08)}',
+    '.acct-row small{display:block;color:#5c6270;font-size:12px}',
+    '.acct-sel{height:40px;border:1px solid rgba(28,34,48,.2);border-radius:4px;background:#fff;padding:0 10px;font:inherit;font-size:14px;color:#1C2230;min-width:96px}',
+    '.acct-inl{height:40px;border:1px solid rgba(28,34,48,.2);border-radius:4px;background:#fff;padding:0 12px;font:inherit;font-size:14px;color:#1C2230;flex:1;min-width:0}',
+    '.acct-btn2{height:40px;padding:0 16px;border-radius:4px;border:0;background:#1C2230;color:#f4f1ec;font:inherit;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;flex:none}',
+    '.acct-btn2.lite{background:transparent;color:#1C2230;border:1px solid rgba(28,34,48,.25)}',
+    '.acct-sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;border:0;background:rgba(28,34,48,.18);cursor:pointer;padding:0;transition:background .2s}',
+    '.acct-sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}',
+    '.acct-sw[aria-checked="true"]{background:#5984B0}',
+    '.acct-sw[aria-checked="true"]:after{transform:translateX(18px)}',
+    '.acct-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(28,34,48,.18);border-radius:999px;padding:5px 6px 5px 12px;font-size:12.5px;margin:3px 4px 3px 0}',
+    '.acct-chip button{border:0;background:none;color:#8a8e97;font-size:15px;cursor:pointer;width:22px;height:22px;line-height:1}',
+    '.acct-foot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:12.5px}',
+    '.acct-foot button{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#5c6270;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+    '.acct-face{display:flex;align-items:center;gap:14px}',
+    '.acct-face svg{width:30px;height:30px;stroke:#1C2230;fill:none;stroke-width:1.3;flex:none}',
+    '.acct-face div{flex:1;font-size:13.5px;line-height:1.45}',
+    '.acct-face small{display:block;color:#5c6270;font-size:12px}',
+    '.acct-muted{color:#5c6270;font-size:13px}',
+    '.acct-saved{color:#5984B0;font-size:12px;margin-left:8px}',
+    /* bandeau des favoris */
+    '.acct-favbar{display:none;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line,rgba(28,34,48,.12));border-radius:8px;padding:12px 14px;margin:0 0 18px;font-size:13px;line-height:1.4}',
+    'body[data-page="favorites"] .acct-favbar{display:flex}',
+    '.acct-favbar small{display:block;opacity:.7;font-size:11.5px;margin-top:2px}',
+    '.acct-favbar .acct-btn2{height:36px;padding:0 14px}',
+    '.acct-favbar .acct-sw{background:rgba(127,127,127,.35)}',
+    '.acct-favbar .acct-sw[aria-checked="true"]{background:#5984B0}',
+    /* menu et icône */
+    '.topbar-icon-acct{position:relative}',
+    '.topbar-icon-acct i{position:absolute;right:6px;top:7px;width:7px;height:7px;border-radius:50%;background:#5984B0;display:none}',
+    '.topbar-icon-acct.on i{display:block}',
+    '@media(max-width:900px){.topbar .topbar-icon-acct{display:none!important}}',
+    '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
+    '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
+  ].join('\n');
+  var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
+
+  var I_USER = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>';
+  var I_HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+  var I_CHAT = '<svg viewBox="0 0 24 24"><path d="M4 12a8 7 0 1 1 3 5.5L4 20l1-4"/></svg>';
+  var I_BOX = '<svg viewBox="0 0 24 24"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>';
+  var I_FACE = '<svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg>';
+
+  // ───────────── Clés d'accès (Face ID / empreinte) ─────────────
+  var pkOK = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get);
+  var pkPlatform = false;
+  if (pkOK && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (v) { pkPlatform = !!v; }).catch(function () {});
+  }
+  function b64u(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+  function deviceName() {
+    var ua = navigator.userAgent || '';
+    if (/iPhone/.test(ua)) return 'iPhone'; if (/iPad/.test(ua)) return 'iPad'; if (/Android/.test(ua)) return 'Android';
+    if (/Macintosh/.test(ua)) return 'Mac'; if (/Windows/.test(ua)) return 'Windows'; return T('Appareil', 'Device');
+  }
+  // Défi de connexion préparé à l'ouverture (le clic lance Face ID sans attente : Safari l'exige)
+  var pkLoginOpts = null, pkLoginAt = 0, condAbort = null;
+  function prepPkLogin() {
+    if (!pkOK) return Promise.resolve(null);
+    return api('pk-options', { mode: 'login' }).then(function (d) {
+      if (d && d.publicKey) { pkLoginOpts = d; pkLoginAt = Date.now(); }
+      return pkLoginOpts;
+    }).catch(function () { return null; });
+  }
+  function pkPublic(o) {
+    var p = Object.assign({}, o.publicKey);
+    p.challenge = unb64u(p.challenge);
+    if (p.user) p.user = Object.assign({}, p.user, { id: unb64u(p.user.id) });
+    if (p.excludeCredentials) p.excludeCredentials = p.excludeCredentials.map(function (c) { return { type: c.type, id: unb64u(c.id) }; });
+    return p;
+  }
+  function pkLogin(conditional) {
+    if (!pkLoginOpts || Date.now() - pkLoginAt > 100000) { return prepPkLogin().then(function (o) { if (o && !conditional) return pkLogin(false); }); }
+    var o = pkLoginOpts; pkLoginOpts = null;
+    if (condAbort) { try { condAbort.abort(); } catch (e) {} condAbort = null; }
+    var req = { publicKey: pkPublic(o) };
+    if (conditional) { condAbort = new AbortController(); req.mediation = 'conditional'; req.signal = condAbort.signal; }
+    return navigator.credentials.get(req).then(function (cred) {
+      if (!cred) return;
+      var r = cred.response;
+      return api('pk-login', {
+        wid: o.wid, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData),
+        signature: b64u(r.signature), userHandle: r.userHandle ? b64u(r.userHandle) : '',
+        favorites: localFavs(), conv: lsGet('passeist_chat_conv')
+      }).then(function (d) {
+        if (d.token) { loggedIn(d); }
+        else { showErr(T('Face ID n’a pas fonctionné. Recevez plutôt un code par e-mail.', 'Face ID did not work. Get a code by email instead.')); prepPkLogin(); }
+      });
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') return;
+      if (!conditional) showErr(T('Connexion par Face ID annulée.', 'Face ID sign-in cancelled.'));
+      prepPkLogin();
+    });
+  }
+  var pkRegOpts = null;
+  function prepPkRegister() {
+    pkRegOpts = null;
+    if (!pkOK || !token) return Promise.resolve(null);
+    return api('pk-options', { mode: 'register' }).then(function (d) { if (d && d.publicKey) pkRegOpts = d; return pkRegOpts; }).catch(function () { return null; });
+  }
+  function pkRegister(btn) {
+    var o = pkRegOpts; if (!o) { prepPkRegister(); return; }
+    pkRegOpts = null;
+    if (btn) btn.disabled = true;
+    navigator.credentials.create({ publicKey: pkPublic(o) }).then(function (cred) {
+      return api('pk-register', { wid: o.wid, clientDataJSON: b64u(cred.response.clientDataJSON), attestationObject: b64u(cred.response.attestationObject), device: deviceName() });
+    }).then(function (d) {
+      if (d && d.ok) { return api('whoami').then(function (w) { keepMe(w.me); renderPage(); }); }
+      throw new Error('pk');
+    }).catch(function () {
+      if (btn) { btn.disabled = false; }
+      var n = document.getElementById('acct-face-msg'); if (n) n.textContent = T('Pas activé. Vous pourrez réessayer à tout moment.', 'Not enabled. You can try again any time.');
+      prepPkRegister();
+    });
+  }
+
+  // ───────────── Feuille de connexion ─────────────
+  var ov = null, step = 'email', pendingEmail = '', after = null;
+  function localFavs() { try { return (typeof favorites !== 'undefined' && Array.isArray(favorites)) ? favorites.slice() : []; } catch (e) { return []; } }
+  function buildSheet() {
+    if (ov) return;
+    ov = document.createElement('div');
+    ov.className = 'acct-ov'; ov.id = 'acct-ov';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="acct-sheet" id="acct-sheet"></div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeSheet(); });
+    document.body.appendChild(ov);
+  }
+  function showErr(t) { var e = document.getElementById('acct-err'); if (e) { e.textContent = t || ''; e.hidden = !t; } }
+  function renderSheet() {
+    var sh = document.getElementById('acct-sheet');
+    var head = '<div class="acct-grab"></div><button class="acct-x" type="button" aria-label="' + T('Fermer', 'Close') + '" data-a="close">✕</button>';
+    if (step === 'email') {
+      sh.innerHTML = head +
+        '<div class="acct-eb">' + T('Mon compte', 'My account') + '</div>' +
+        '<h2>' + T('<i>vos favoris</i> et vos messages, sur tous vos appareils', '<i>your favourites</i> and messages, on all your devices') + '</h2>' +
+        '<div class="acct-perks">' +
+          '<div>' + I_HEART + T('Vos favoris gardés, même en changeant de téléphone', 'Your favourites kept, even on a new phone') + '</div>' +
+          '<div>' + I_CHAT + T('Votre conversation avec passéist, toujours là', 'Your conversation with passéist, always there') + '</div>' +
+          '<div>' + I_BOX + T('Vos commandes, leur suivi et vos reçus', 'Your orders, tracking and receipts') + '</div>' +
+        '</div>' +
+        '<form id="acct-f-mail" novalidate>' +
+          '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email webauthn" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
+          '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<p class="acct-err" id="acct-err" hidden></p>' +
+          '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
+        '</form>' +
+        '<p class="acct-small">' + T('Pas de mot de passe : un code à 6 chiffres arrive par e-mail.', 'No password: a 6-digit code arrives by email.') + '</p>' +
+        (pkOK ? '<div class="acct-or">' + T('ou', 'or') + '</div><button class="acct-btn ghost" type="button" data-a="pk">' + I_FACE + T('Face ID / empreinte', 'Face ID / fingerprint') + '</button>' : '') +
+        '<p class="acct-small"><button type="button" data-a="close">' + T('Continuer sans compte', 'Continue without an account') + '</button></p>';
+      var f = document.getElementById('acct-f-mail');
+      f.addEventListener('submit', function (e) { e.preventDefault(); sendCode(); });
+      if (pkOK) {
+        prepPkLogin().then(function () {
+          if (window.PublicKeyCredential && PublicKeyCredential.isConditionalMediationAvailable) {
+            PublicKeyCredential.isConditionalMediationAvailable().then(function (ok) { if (ok && ov.classList.contains('open') && step === 'email') pkLogin(true); }).catch(function () {});
+          }
+        });
+      }
+    } else if (step === 'code') {
+      sh.innerHTML = head +
+        '<div class="acct-eb">' + T('Code envoyé', 'Code sent') + '</div>' +
+        '<h2>' + T('Entrez le code reçu', 'Enter the code') + '</h2>' +
+        '<p class="acct-lead">' + T('Envoyé à ', 'Sent to ') + '<b style="font-weight:500">' + esc(pendingEmail) + '</b>. ' + T('Pensez à regarder les indésirables.', 'Check your spam folder too.') + '</p>' +
+        '<form id="acct-f-code" novalidate>' +
+          '<input class="acct-in acct-code" id="acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" aria-label="' + T('Code à 6 chiffres', '6-digit code') + '">' +
+          '<p class="acct-err" id="acct-err" hidden></p>' +
+          '<button class="acct-btn cream" type="submit" id="acct-ok">' + T('Valider', 'Confirm') + '</button>' +
+        '</form>' +
+        '<p class="acct-small">' + (localFavs().length ? T('Vos favoris de ce téléphone seront ajoutés à votre compte.', 'Your favourites from this device will be added to your account.') + '<br>' : '') +
+          '<button type="button" data-a="resend">' + T('Renvoyer le code', 'Resend the code') + '</button> · <button type="button" data-a="back">' + T('Changer d’adresse', 'Change email') + '</button></p>';
+      var c = document.getElementById('acct-code');
+      c.addEventListener('input', function () { c.value = c.value.replace(/\D/g, '').slice(0, 6); showErr(''); if (c.value.length === 6) verify(); });
+      document.getElementById('acct-f-code').addEventListener('submit', function (e) { e.preventDefault(); verify(); });
+      setTimeout(function () { try { c.focus(); } catch (e) {} }, 60);
+    }
+    sh.querySelectorAll('[data-a]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-a');
+        if (a === 'close') closeSheet();
+        else if (a === 'pk') { showErr(''); pkLogin(false); }
+        else if (a === 'resend') sendCode(true);
+        else if (a === 'back') { step = 'email'; renderSheet(); }
+      });
+    });
+  }
+  function sendCode(resend) {
+    var inp = document.getElementById('acct-mail');
+    var email = resend ? pendingEmail : (inp ? inp.value.trim() : '');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showErr(T('Adresse e-mail incorrecte.', 'Invalid email address.')); if (inp) inp.focus(); return; }
+    var btn = document.getElementById('acct-send'); if (btn) { btn.disabled = true; btn.textContent = T('Envoi…', 'Sending…'); }
+    api('code', { email: email, lang: en() ? 'en' : 'fr', website: (document.getElementById('acct-hp') || {}).value || '' }).then(function (d) {
+      if (d.ok) {
+        pendingEmail = email; step = 'code'; renderSheet();
+        if (resend) showErr(T('Nouveau code envoyé.', 'New code sent.'));
+      } else {
+        if (btn) { btn.disabled = false; btn.textContent = T('Recevoir mon code', 'Get my code'); }
+        showErr(d._status === 429 ? T('Trop de demandes. Réessayez dans un moment.', 'Too many requests. Please try again shortly.') : T('L’e-mail n’a pas pu partir. Réessayez.', 'The email could not be sent. Please try again.'));
+      }
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = T('Recevoir mon code', 'Get my code'); }
+      showErr(T('Pas de connexion. Réessayez.', 'No connection. Please try again.'));
+    });
+  }
+  var verifying = false;
+  function verify(uid, code) {
+    if (verifying) return;
+    var c = document.getElementById('acct-code');
+    code = code || (c ? c.value.replace(/\D/g, '') : '');
+    if (code.length !== 6) { showErr(T('Le code a 6 chiffres.', 'The code has 6 digits.')); return; }
+    verifying = true;
+    var btn = document.getElementById('acct-ok'); if (btn) btn.disabled = true;
+    var body = { code: code, favorites: localFavs(), conv: lsGet('passeist_chat_conv'), name: lsGet('passeist_chat_name') };
+    if (uid) body.uid = uid; else body.email = pendingEmail;
+    return api('verify', body).then(function (d) {
+      verifying = false;
+      if (d.token) { loggedIn(d); return true; }
+      if (btn) btn.disabled = false;
+      if (c) { c.value = ''; c.focus(); }
+      showErr(d.error === 'wrong' ? T('Code incorrect.', 'Wrong code.') + (d.left ? ' ' + T('Encore ', '') + d.left + T(' essai(s).', ' attempt(s) left.') : '')
+        : d.error === 'expired' ? T('Code expiré ou déjà utilisé : demandez-en un nouveau.', 'Code expired or already used: ask for a new one.')
+        : T('Ça n’a pas marché. Réessayez.', 'That did not work. Please try again.'));
+      return false;
+    }).catch(function () { verifying = false; if (btn) btn.disabled = false; showErr(T('Pas de connexion. Réessayez.', 'No connection. Please try again.')); return false; });
+  }
+  function loggedIn(d) {
+    token = d.token; lsSet(LS_T, token);
+    keepMe(d.me);
+    applyServerFavs(d.me.favorites);
+    if (d.me.conv) lsSet('passeist_chat_conv', d.me.conv);
+    if (d.me.name) lsSet('passeist_chat_name', d.me.name);
+    lsSet('passeist_chat_email', d.me.email);
+    closeSheet(true);
+    api('whoami').then(function (w) { if (w.me) { keepMe(w.me); paintFavBar(); } }).catch(function () {});
+    var cb = after; after = null;
+    if (cb) cb(); else openPage();
+    paintFavBar();
+  }
+  function openSheet(cb) {
+    buildSheet(); after = cb || null;
+    step = 'email'; renderSheet();
+    ov.classList.add('open'); document.body.classList.add('acct-open');
+    if (window.innerWidth > 700) setTimeout(function () { var i = document.getElementById('acct-mail'); if (i) i.focus(); }, 60);
+  }
+  function closeSheet(keepScroll) {
+    if (!ov) return;
+    if (condAbort) { try { condAbort.abort(); } catch (e) {} condAbort = null; }
+    ov.classList.remove('open');
+    if (!page || !page.classList.contains('open')) document.body.classList.remove('acct-open');
+  }
+
+  // ───────────── Favoris synchronisés ─────────────
+  var applying = false, favTimer = null;
+  function applyServerFavs(list) {
+    if (!Array.isArray(list) || typeof favorites === 'undefined') return;
+    applying = true;
+    try {
+      favorites = list.map(String);
+      if (typeof saveFavorites === 'function') saveFavorites();
+      if (typeof pruneFavorites === 'function') pruneFavorites();
+      document.querySelectorAll('.fav-btn[data-id]').forEach(function (b) { b.classList.toggle('is-fav', favorites.indexOf(String(b.dataset.id)) !== -1); });
+      if (typeof activeView !== 'undefined' && activeView === 'favorites' && typeof renderGrid === 'function') renderGrid();
+    } catch (e) {}
+    applying = false;
+    pushFavs();
+  }
+  function pushFavs() {
+    if (!token) return;
+    clearTimeout(favTimer);
+    favTimer = setTimeout(function () {
+      var list = localFavs();
+      if (me && JSON.stringify(me.favorites || []) === JSON.stringify(list)) return;
+      api('save', { favorites: list }).then(function (d) { if (d.me) keepMe(Object.assign({}, me, { favorites: d.me.favorites })); });
+    }, 700);
+  }
+  window.acctFavChanged = function () { if (!applying) pushFavs(); paintFavBar(); };
+
+  // Pièce regardée (pour la messagerie de passéist) : client connecté seulement
+  var lastView = '', lastViewAt = 0;
+  window.acctView = function (id) {
+    if (!token || !id) return;
+    id = String(id);
+    if (id === lastView && Date.now() - lastViewAt < 60000) return;
+    lastView = id; lastViewAt = Date.now();
+    api('view', { id: id }).catch(function () {});
+  };
+
+  // ───────────── Page « Mon compte » ─────────────
+  var page = null;
+  function byId(id) { try { return (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (p) { return String(p.id) === String(id); }); } catch (e) { return null; } }
+  function fmtDate(t) { try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  function money(n) { return (Math.round(n * 100) / 100).toLocaleString(en() ? 'en-GB' : 'fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
+  var STAGES = ['paid', 'ready', 'shipped', 'delivered'];
+  function stageLabel(k) {
+    return ({ paid: T('Payée', 'Paid'), ready: T('Préparée', 'Packed'), shipped: T('Expédiée', 'Shipped'), pickup: T('Au point relais', 'At pickup point'), delivered: T('Livrée', 'Delivered'), problem: T('Incident', 'Issue') })[k] || k;
+  }
+  function orderCard(o, full) {
+    var first = o.items[0] || {};
+    var p = byId(first.id);
+    var title = o.items.length > 1 ? o.items.length + T(' pièces', ' pieces') : (p ? (p.brand + ' · ' + (en() && p.type_en ? p.type_en : p.type)) : (first.label || o.what || T('Commande', 'Order')));
+    var stage = o.stage === 'pickup' ? 'shipped' : o.stage === 'problem' ? 'shipped' : o.stage;
+    var idx = STAGES.indexOf(stage);
+    var steps = '';
+    for (var i = 0; i < STAGES.length; i++) {
+      steps += '<em class="' + (i <= idx ? 'on' : '') + '"></em>';
+      if (i < STAGES.length - 1) steps += '<i class="' + (i < idx ? 'on' : '') + '"></i>';
+    }
+    var labels = STAGES.map(function (s, i) { var l = (s === 'shipped' && (o.stage === 'pickup' || o.stage === 'problem')) ? stageLabel(o.stage) : stageLabel(s); return i === idx ? '<b>' + l + '</b>' : '<span>' + l + '</span>'; }).join('');
+    var img = first.id ? '<img src="/img/' + esc(first.id) + '-0-md.webp" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '';
+    return '<div class="acct-card"><div class="acct-order">' + img + '<div><div class="t">' + esc(title) + ' · ' + money(o.amount) + '</div>' +
+      '<div class="d">' + T('Commande du ', 'Ordered on ') + fmtDate(o.at) + (o.relay ? '<br>' + T('Retrait : ', 'Pickup: ') + esc(o.relay) : '') + '</div></div></div>' +
+      (full ? '<div class="acct-steps">' + steps + '</div><div class="acct-stepl">' + labels + '</div>' : '') +
+      '<div class="acct-acts">' +
+        (o.track ? '<a href="' + esc(o.track) + '" target="_blank" rel="noopener">' + T('Suivre le colis →', 'Track the parcel →') + '</a>' : '') +
+        (o.receipt ? '<a href="' + esc(o.receipt) + '" target="_blank" rel="noopener">' + T('Reçu', 'Receipt') + '</a>' : '') +
+        '<button type="button" data-ask="' + esc(fmtDate(o.at)) + '">' + T('Une question ?', 'A question?') + '</button>' +
+      '</div></div>';
+  }
+  var TOPS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  var BOTTOMS = ['XS', 'S', 'M', 'L', 'XL', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '36', '38', '40'];
+  var SHOES = ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47'];
+  function sel(id, list, v) { return '<select class="acct-sel" id="' + id + '"><option value="">—</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'; }
+  function favBrands() {
+    var set = {};
+    localFavs().forEach(function (id) { var p = byId(id); if (p && p.brand) set[String(p.brand).toUpperCase()] = 1; });
+    return Object.keys(set).sort();
+  }
+  function titleCase(b) { return String(b).toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); }); }
+  function alertLabel(a) {
+    var parts = [];
+    if (a.brands && a.brands.length) parts.push(a.brands.map(titleCase).join(', '));
+    if (a.cats && a.cats.length) parts.push(a.cats.join(', '));
+    if (a.gender) parts.push(a.gender);
+    return parts.join(' · ') || T('Toutes les nouvelles pièces', 'All new pieces');
+  }
+  function renderPage() {
+    if (!page) return;
+    var w = page.querySelector('.acct-wrap');
+    if (!me) { w.innerHTML = ''; return; }
+    var nm = me.name ? esc(me.name) : '';
+    var favN = localFavs().length;
+    var current = (orders || []).filter(function (o) { return o.stage !== 'delivered' && Date.now() - o.at < 45 * 864e5; });
+    var sizes = me.sizes || {};
+    var authorAlert = (alerts || []).find(function (a) { return a.auto; });
+    var otherAlerts = (alerts || []).filter(function (a) { return !a.auto; });
+    var brands = favBrands();
+    var canFace = pkOK && !(me.passkeys && me.passkeys.length);
+    var unread = 0;
+    w.innerHTML =
+      '<button class="acct-close" type="button" data-p="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' +
+      '<div class="acct-eb">' + T('Mon compte', 'My account') + '</div>' +
+      '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '<b>.</b></div>' +
+      '<div class="acct-mail">' + esc(me.email) + '</div>' +
+      '<div class="acct-tiles">' +
+        '<button class="acct-tile" type="button" data-p="favs"><b>' + favN + '</b><span>' + T('Favoris', 'Favourites') + '</span></button>' +
+        '<button class="acct-tile" type="button" data-p="chat"><b>' + I_CHAT.replace('<svg', '<svg style="width:26px;height:26px;stroke:#1C2230;fill:none;stroke-width:1.4"') + '</b><span>' + T('Messages', 'Messages') + '</span></button>' +
+        '<button class="acct-tile" type="button" data-p="orders"><b>' + (orders ? orders.length : '…') + '</b><span>' + T('Commandes', 'Orders') + '</span></button>' +
+      '</div>' +
+      (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
+      (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, aussi sur vos autres appareils Apple ou Google.', 'Sign in again without a code, also on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
+      '<div class="acct-list">' +
+        '<details id="acct-d-alerts"><summary><div>' + T('Mes alertes', 'My alerts') + '<small>' + (authorAlert ? esc(alertLabel(authorAlert)) : otherAlerts.length ? esc(alertLabel(otherAlerts[0])) : T('Nouvelles pièces de vos auteurs', 'New pieces from your authors')) + '</small></div></summary><div class="acct-body">' +
+          '<div class="acct-row"><div>' + T('Nouvelles pièces de mes auteurs', 'New pieces from my authors') + '<small>' + (brands.length ? esc(brands.map(titleCase).join(', ')) : T('Ajoutez des favoris pour choisir vos auteurs', 'Add favourites to pick your authors')) + '</small></div>' +
+            '<button class="acct-sw" type="button" role="switch" aria-checked="' + (authorAlert ? 'true' : 'false') + '" data-p="authors"' + (brands.length || authorAlert ? '' : ' disabled') + ' aria-label="' + T('Alerte auteurs', 'Authors alert') + '"></button></div>' +
+          (otherAlerts.length ? '<div class="acct-row" style="display:block"><small>' + T('Autres alertes', 'Other alerts') + '</small>' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
+          '<p class="acct-muted" style="margin-top:6px">' + T('Un e-mail dès qu’une pièce arrive. Jamais de promotions.', 'An email as soon as a piece arrives. Never any promotions.') + '</p>' +
+        '</div></details>' +
+        '<details id="acct-d-sizes"><summary><div>' + T('Mes tailles', 'My sizes') + '<small>' + ([sizes.top && T('Hauts ', 'Tops ') + sizes.top, sizes.bottom && T('Bas ', 'Bottoms ') + sizes.bottom, sizes.shoes && T('Chaussures ', 'Shoes ') + sizes.shoes].filter(Boolean).join(' · ') || T('Pour des conseils plus justes', 'For more accurate advice')) + '</small></div></summary><div class="acct-body">' +
+          '<div class="acct-row"><div>' + T('Hauts', 'Tops') + '</div>' + sel('acct-s-top', TOPS, sizes.top) + '</div>' +
+          '<div class="acct-row"><div>' + T('Bas', 'Bottoms') + '</div>' + sel('acct-s-bottom', BOTTOMS, sizes.bottom) + '</div>' +
+          '<div class="acct-row"><div>' + T('Chaussures', 'Shoes') + '</div>' + sel('acct-s-shoes', SHOES, sizes.shoes) + '</div>' +
+          '<p class="acct-muted">' + T('passéist les voit quand vous écrivez, pour vous conseiller.', 'passéist sees them when you write, to advise you.') + '<span class="acct-saved" id="acct-s-ok"></span></p>' +
+        '</div></details>' +
+        '<details id="acct-d-orders"><summary><div>' + T('Commandes et reçus', 'Orders and receipts') + '<small>' + (orders === null ? '…' : orders.length ? orders.length + T(' commande(s)', ' order(s)') : T('Aucune commande avec cette adresse', 'No order with this email')) + '</small></div></summary><div class="acct-body">' +
+          ((orders || []).map(function (o) { return orderCard(o, false); }).join('') || '<p class="acct-muted">' + T('Vos prochaines commandes apparaîtront ici, avec leur suivi.', 'Your next orders will appear here, with tracking.') + '</p>') +
+        '</div></details>' +
+        '<details id="acct-d-me"><summary><div>' + T('Mon prénom', 'My first name') + '<small>' + (nm || T('Pour que passéist vous appelle par votre prénom', 'So passéist can call you by name')) + '</small></div></summary><div class="acct-body">' +
+          '<div class="acct-row"><input class="acct-inl" id="acct-name" maxlength="60" autocomplete="given-name" value="' + nm + '" placeholder="' + T('Prénom', 'First name') + '"><button class="acct-btn2" type="button" data-p="name">OK</button></div>' +
+        '</div></details>' +
+        '<details id="acct-d-data"><summary><div>' + T('Mes données', 'My data') + '<small>' + T('Face ID, export, confidentialité', 'Face ID, export, privacy') + '</small></div></summary><div class="acct-body">' +
+          (me.passkeys && me.passkeys.length ? '<div class="acct-row"><div>Face ID / ' + T('empreinte', 'fingerprint') + '<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
+          '<div class="acct-row"><div>' + T('Télécharger mes données', 'Download my data') + '<small>' + T('Compte, discussion, alertes, commandes', 'Account, conversation, alerts, orders') + '</small></div><button class="acct-btn2 lite" type="button" data-p="export">' + T('Télécharger', 'Download') + '</button></div>' +
+          '<div class="acct-row"><div><a href="/privacy" style="color:#1C2230">' + T('Confidentialité', 'Privacy') + '</a><small>' + T('Client depuis le ', 'Customer since ') + fmtDate(me.since) + '</small></div></div>' +
+        '</div></details>' +
+      '</div>' +
+      '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="delete">' + T('Supprimer mon compte', 'Delete my account') + '</button></div>';
+    void unread;
+    if (canFace) prepPkRegister();
+    w.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { pageAction(b.getAttribute('data-p'), b); }); });
+    w.querySelectorAll('[data-off]').forEach(function (b) {
+      b.addEventListener('click', function () { b.disabled = true; api('alert', { off: b.getAttribute('data-off') }).then(function (d) { if (d.alerts) alerts = d.alerts; renderPage(); keepOpen('acct-d-alerts'); }); });
+    });
+    w.querySelectorAll('[data-ask]').forEach(function (b) {
+      b.addEventListener('click', function () { askAbout(T('Bonjour, une question sur ma commande du ', 'Hello, a question about my order of ') + b.getAttribute('data-ask') + ' : '); });
+    });
+    ['top', 'bottom', 'shoes'].forEach(function (k) {
+      var s = document.getElementById('acct-s-' + k);
+      if (s) s.addEventListener('change', saveSizes);
+    });
+  }
+  function keepOpen(id) { var d = document.getElementById(id); if (d) d.open = true; }
+  function saveSizes() {
+    var sz = { top: val('acct-s-top'), bottom: val('acct-s-bottom'), shoes: val('acct-s-shoes') };
+    api('save', { sizes: sz }).then(function (d) { if (d.me) { keepMe(Object.assign({}, me, { sizes: d.me.sizes })); var ok = document.getElementById('acct-s-ok'); if (ok) ok.textContent = T('Enregistré', 'Saved'); } });
+  }
+  function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  function askAbout(text) {
+    closePage();
+    if (typeof openChat === 'function') {
+      openChat();
+      setTimeout(function () { var ta = document.getElementById('chat-text'); if (ta && !ta.value) { ta.value = text; try { ta.focus(); ta.setSelectionRange(text.length, text.length); } catch (e) {} } }, 120);
+    }
+  }
+  function pageAction(a, b) {
+    if (a === 'close') closePage();
+    else if (a === 'favs') { closePage(); if (typeof openFavorites === 'function') openFavorites(); }
+    else if (a === 'chat') { closePage(); if (typeof openChat === 'function') openChat(); }
+    else if (a === 'orders') { keepOpen('acct-d-orders'); var d = document.getElementById('acct-d-orders'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (a === 'face') pkRegister(b);
+    else if (a === 'face-off') { if (confirm(T('Retirer Face ID ? Vous vous reconnecterez avec un code par e-mail.', 'Remove Face ID? You will sign in with an email code.'))) api('pk-remove', {}).then(function (d) { if (d.me) keepMe(d.me); renderPage(); }); }
+    else if (a === 'authors') {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = true;
+      setAuthorsAlert(on).then(function () { renderPage(); keepOpen('acct-d-alerts'); });
+    }
+    else if (a === 'name') {
+      var n = val('acct-name').trim();
+      api('save', { name: n }).then(function (d) { if (d.me) { keepMe(Object.assign({}, me, { name: d.me.name })); lsSet('passeist_chat_name', d.me.name); renderPage(); } });
+    }
+    else if (a === 'export') {
+      api('export').then(function (d) {
+        delete d._status;
+        var blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+        var u = URL.createObjectURL(blob), l = document.createElement('a');
+        l.href = u; l.download = 'passeist-mes-donnees.json'; document.body.appendChild(l); l.click(); l.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+      });
+    }
+    else if (a === 'logout') { api('logout', {}).finally(function () { forget(); closePage(); }); }
+    else if (a === 'delete') {
+      if (!confirm(T('Supprimer votre compte ? Vos favoris, votre discussion avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité.', 'Delete your account? Your favourites, your conversation with passéist and your alerts will be erased. Your orders stay recorded for accounting.'))) return;
+      api('delete', {}).then(function (d) {
+        if (d.ok) { lsSet('passeist_chat_conv', ''); forget(); closePage(); alert(T('Votre compte a été supprimé.', 'Your account has been deleted.')); }
+      });
+    }
+  }
+  function setAuthorsAlert(on) {
+    return api('alert', { on: on, brands: favBrands() }).then(function (d) {
+      if (d.alerts) alerts = d.alerts;
+      var auto = (alerts || []).find(function (x) { return x.auto; });
+      keepMe(Object.assign({}, me, { authorsAlert: auto ? auto.brands : null }));
+      paintFavBar();
+    });
+  }
+  function openPage() {
+    if (!token) { openSheet(); return; }
+    if (!page) {
+      page = document.createElement('div');
+      page.className = 'acct-page'; page.id = 'acct-page';
+      page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', T('Mon compte', 'My account'));
+      page.innerHTML = '<div class="acct-wrap"></div>';
+      document.body.appendChild(page);
+    }
+    if (typeof closeMobileNav === 'function') { try { closeMobileNav(); } catch (e) {} }
+    var nav = document.getElementById('mobile-nav'); if (nav && nav.classList.contains('open')) { var c = document.getElementById('mobile-nav-close'); if (c) c.click(); }
+    page.classList.add('open'); page.scrollTop = 0; document.body.classList.add('acct-open');
+    if (location.pathname !== '/compte') { try { history.pushState({ t: 'acct' }, '', '/compte'); } catch (e) {} }
+    renderPage();
+    api('me').then(function (d) {
+      if (d._status !== 200) { if (d._status === 401) { closePage(); openSheet(); } return; }
+      keepMe(Object.assign({}, d.me, { authorsAlert: me && me.authorsAlert }));
+      orders = d.orders || []; alerts = d.alerts || [];
+      var auto = alerts.find(function (x) { return x.auto; });
+      me.authorsAlert = auto ? auto.brands : null;
+      if (page.classList.contains('open')) renderPage();
+    }).catch(function () {});
+  }
+  function closePage(fromPop) {
+    if (!page || !page.classList.contains('open')) return;
+    page.classList.remove('open'); document.body.classList.remove('acct-open');
+    if (!fromPop && location.pathname === '/compte') {
+      if (history.state && history.state.t === 'acct') history.back();
+      else { try { history.replaceState(null, '', '/'); } catch (e) {} }
+    }
+  }
+  window.addEventListener('popstate', function () { if (page && page.classList.contains('open') && location.pathname !== '/compte') closePage(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (ov && ov.classList.contains('open')) closeSheet(); else closePage(); } });
+  window.openAccount = function () { if (token) openPage(); else openSheet(); };
+  window.acctLogin = function (cb) { if (token) { if (cb) cb(); return; } openSheet(cb); };
+
+  // ───────────── Entrées : menu, icône, bandeau des favoris ─────────────
+  function paintEntry() {
+    var m = document.getElementById('mnav-acct');
+    if (m) { var s = m.querySelector('.t'); if (s) s.textContent = token ? T('Mon compte', 'My account') : T('Se connecter', 'Sign in'); }
+    var ic = document.getElementById('topbar-acct');
+    if (ic) { ic.classList.toggle('on', !!token); ic.setAttribute('aria-label', token ? T('Mon compte', 'My account') : T('Se connecter', 'Sign in')); ic.title = ic.getAttribute('aria-label'); }
+  }
+  var favbar = null;
+  function paintFavBar() {
+    var head = document.querySelector('#shop-page .shop-header') || document.querySelector('.shop-header');
+    if (!head) return;
+    if (!favbar) {
+      favbar = document.createElement('div'); favbar.className = 'acct-favbar'; favbar.id = 'acct-favbar';
+      head.parentNode.insertBefore(favbar, head.nextSibling);
+      favbar.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-f]'); if (!t) return;
+        var a = t.getAttribute('data-f');
+        if (a === 'login') openSheet(function () { if (typeof openFavorites === 'function') openFavorites(); });
+        else if (a === 'account') openPage();
+        else if (a === 'alert') {
+          var on = t.getAttribute('aria-checked') !== 'true';
+          t.setAttribute('aria-checked', on ? 'true' : 'false'); t.disabled = true;
+          setAuthorsAlert(on).finally(function () { t.disabled = false; });
+        }
+      });
+    }
+    if (!token) {
+      favbar.innerHTML = '<div>' + T('Retrouvez vos favoris sur tous vos appareils', 'Find your favourites on all your devices') + '<small>' + T('Sans mot de passe, en 20 secondes', 'No password, in 20 seconds') + '</small></div><button class="acct-btn2" type="button" data-f="login">' + T('Se connecter', 'Sign in') + '</button>';
+      return;
+    }
+    var brands = favBrands();
+    var on = !!(me && me.authorsAlert);
+    favbar.innerHTML = brands.length
+      ? '<div>' + T('Me prévenir des nouvelles pièces de ces auteurs', 'Tell me about new pieces from these authors') + '<small>' + esc(brands.map(titleCase).join(', ')) + '</small></div><button class="acct-sw" type="button" role="switch" aria-checked="' + on + '" data-f="alert" aria-label="' + T('Alerte auteurs', 'Authors alert') + '"></button>'
+      : '<div>' + T('Favoris synchronisés avec votre compte', 'Favourites synced with your account') + '<small>' + esc(me ? me.email : '') + '</small></div><button class="acct-btn2 lite" type="button" data-f="account">' + T('Mon compte', 'My account') + '</button>';
+  }
+  window.acctPaintFavBar = paintFavBar;
+
+  function addEntries() {
+    // Menu mobile : « Se connecter » / « Mon compte »
+    var nav = document.getElementById('mobile-nav');
+    if (nav && !document.getElementById('mnav-acct')) {
+      var a = document.createElement('a');
+      a.id = 'mnav-acct'; a.className = 'mnav-acct'; a.href = '/compte';
+      a.innerHTML = I_USER + '<span class="t"></span>';
+      a.addEventListener('click', function (e) { e.preventDefault(); var c = document.getElementById('mobile-nav-close'); if (c) c.click(); setTimeout(window.openAccount, 60); });
+      var foot = nav.querySelector('.mobile-nav-foot');
+      nav.insertBefore(a, foot || null);
+    }
+    // Ordinateur : icône dans la barre du haut, avant les favoris
+    var fav = document.querySelector('.topbar .topbar-icon-fav');
+    if (fav && !document.getElementById('topbar-acct')) {
+      var b = document.createElement('button');
+      b.className = 'topbar-icon topbar-icon-acct'; b.id = 'topbar-acct'; b.type = 'button';
+      b.innerHTML = I_USER.replace('<svg', '<svg fill="none"') + '<i></i>';
+      b.addEventListener('click', window.openAccount);
+      fav.parentNode.insertBefore(b, fav);
+    }
+    paintEntry(); paintFavBar();
+  }
+
+  // ───────────── Démarrage ─────────────
+  function start() {
+    addEntries();
+    var u; try { u = new URL(location.href); } catch (e) {}
+    // Lien de l'e-mail : /?login=<uid>-<code>
+    var lg = u && (u.searchParams.get('login') || new URLSearchParams(window.__qs0 || '').get('login'));
+    if (lg && /^[a-f0-9]{24}-\d{6}$/.test(lg)) {
+      u.searchParams.delete('login');
+      try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+      buildSheet(); step = 'code'; pendingEmail = ''; renderSheet();
+      ov.classList.add('open');
+      var c = document.getElementById('acct-code'); if (c) c.value = lg.slice(25);
+      verify(lg.slice(0, 24), lg.slice(25));
+      return;
+    }
+    if (token) {
+      api('whoami').then(function (d) {
+        if (d.me) { keepMe(d.me); applyServerFavs(d.me.favorites); paintFavBar(); }
+      }).catch(function () {});
+    }
+    if (location.pathname === '/compte') { try { history.replaceState({ t: 'acct' }, '', '/compte'); } catch (e) {} setTimeout(window.openAccount, 0); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

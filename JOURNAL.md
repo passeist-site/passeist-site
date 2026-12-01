@@ -381,3 +381,13 @@ Maquettes et scripts de capture : docs/maquettes/bijoux/ (les photos ne sont pas
 - image:title / image:caption du plan du site : non faits, Google ne les lit plus (abandonnés en 2022).
 - Portraits des pages Auteurs : texte « <Auteur>, portrait · passéist » ; portrait hébergé chez nous = image de partage. 5 portraits restent sur des sites tiers (CDG, Fumito Ganryu, Issey, Junko Koshino, Yohji) : Google les attribue à ces sites.
 - À suivre dans 3-4 semaines : clics sur ces requêtes.
+
+## 2026-12-01 · Comptes clients (sur branche, en attente du Push de Tom)
+- Connexion sans mot de passe : code à 6 chiffres par e-mail (Brevo) ou lien dans l'e-mail, puis Face ID / empreinte (clés d'accès WebAuthn, proposées en un bouton dans « Mon compte », et en remplissage automatique du champ e-mail). Compte facultatif : achat et discussion sans compte inchangés.
+- Favoris sur tous les appareils (ceux du téléphone sont repris à la connexion), bandeau sur la page Favoris : connexion, ou alerte « nouvelles pièces de mes auteurs » en un geste.
+- Discussion rattachée au compte (fusion si deux appareils), photos dans les deux sens (réduites à 1600 px), carte de la pièce citée. Messagerie : fiche client (compte, commandes, montant, tailles, favoris, pièce regardée depuis moins de 15 min) et mention « compte » dans la liste.
+- « Mon compte » (/compte) : commande en cours avec étapes et suivi, reçus Stripe, alertes, tailles, prénom, export des données, suppression du compte, déconnexion. E-mail rempli d'avance au paiement Stripe. Bouton « Suivre ma commande » dans l'e-mail de confirmation.
+- Ménage chaque semaine (account-cleanup) : sessions et codes périmés, comptes sans connexion depuis 3 ans. Page Confidentialité complétée (FR/EN).
+- Stockage : Netlify Blobs « passeist-accounts » (empreintes des sessions et codes seulement). Aucune nouvelle variable d'environnement.
+- Pas fait (à décider) : filtre « Ma taille » dans la boutique (tailles japonaises trop hétérogènes pour être fiable), panier synchronisé, alerte « pièce de vos favoris bientôt vendue ».
+- Check global du site planifié le 1er et le 15 de chaque mois (session automatique, propositions sur branche, rien sur main).

@@ -91,7 +91,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { items, locale, country, cancelUrl, shipMode, relay } = JSON.parse(event.body || '{}');
+    const { items, locale, country, cancelUrl, shipMode, relay, email } = JSON.parse(event.body || '{}');
     if (!Array.isArray(items) || items.length === 0) {
       return { statusCode: 400, body: JSON.stringify({ error: 'Items required' }) };
     }
@@ -219,6 +219,8 @@ exports.handler = async (event) => {
     const PAYMENT_METHODS = ['card', 'link', 'klarna', 'bancontact', 'ideal', 'revolut_pay'];
     const sessionParams = {
       mode: 'payment',
+      // Client connecté à son compte : e-mail déjà rempli (et commande retrouvée dans son compte)
+      ...(typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && email.length <= 200 ? { customer_email: email.trim().toLowerCase() } : {}),
       payment_method_types: PAYMENT_METHODS,
       line_items: lineItems,
       shipping_address_collection: mode ? { allowed_countries: [dest] } : {

@@ -50,6 +50,29 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .m.client { align-self: flex-start; background: #f4f1ec; color: #1C2230; border-bottom-left-radius: 4px; }
 .m.passeist { align-self: flex-end; background: #5a7593; color: #f4f1ec; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); border-bottom-right-radius: 4px; }
 .m time { display: block; font-size: 10px; opacity: 0.55; margin-top: 4px; }
+/* Comptes clients (déc. 2026) : fiche client, photos, pièce citée */
+.client { margin: 4px 0 12px; padding: 14px; border-radius: 12px; background: rgba(244,241,236,0.06); box-shadow: inset 0 0 0 1px var(--line); }
+.client .nm { font-size: 16px; font-weight: 600; }
+.client .since { font-size: 12px; color: var(--mute); margin-top: 2px; }
+.client .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.client .facts div { background: rgba(244,241,236,0.06); border-radius: 8px; padding: 8px 10px; }
+.client .facts b { display: block; font-size: 15px; font-weight: 500; }
+.client .facts span { font-size: 11px; color: var(--mute); }
+.client .lab { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); margin: 12px 0 6px; }
+.client .favs { display: flex; gap: 6px; overflow-x: auto; }
+.client .favs a { flex: none; }
+.client .favs img { width: 48px; height: 64px; object-fit: contain; background: #eeeeee; border-radius: 4px; display: block; }
+.client .now { margin-top: 10px; font-size: 13px; color: var(--dim); display: flex; gap: 8px; align-items: center; }
+.client .now i { width: 7px; height: 7px; border-radius: 50%; background: #6fbf8a; flex: none; }
+.client .now a { color: var(--ink); }
+.m.photo { padding: 4px; background: rgba(244,241,236,0.1); }
+.m.photo img { display: block; width: 200px; max-width: 100%; border-radius: 9px; }
+.m.photo time { padding: 0 6px 2px; }
+.mpc { display: flex; gap: 10px; align-items: center; max-width: 82%; align-self: flex-start; padding: 6px; border-radius: 10px; background: rgba(244,241,236,0.06); color: var(--ink); text-decoration: none; font-size: 12.5px; }
+.mpc img { width: 40px; height: 52px; object-fit: contain; background: #eeeeee; border-radius: 4px; }
+.card .acc { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8fb0d3; margin-left: 6px; font-weight: 500; }
+.cam { flex: 0 0 40px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cam svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .composer { display: none; gap: 8px; padding: 10px 12px; align-items: flex-end; border-top: 1px solid var(--line); }
 .composer textarea { flex: 1; resize: none; max-height: 140px; min-height: 44px; padding: 11px 13px; font: inherit; font-size: 16px;
   border-radius: 12px; border: 1px solid rgba(244,241,236,0.16); background: rgba(244,241,236,0.06); color: var(--ink); outline: none; }
@@ -159,6 +182,7 @@ header .pill { flex: 0 1 auto; white-space: nowrap; padding: 9px 10px; }
   </header>
   <main id="main"></main>
   <form class="composer" id="composer">
+    <label class="cam" aria-label="Envoyer une photo"><input type="file" id="rphoto" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
     <textarea id="reply" rows="1" placeholder="Votre réponse…"></textarea>
     <button type="submit">Envoyer</button>
   </form>
@@ -235,7 +259,7 @@ async function showList() {
   window.__convs = convs;
   $('convs').innerHTML = convs.length ? convs.map(c => `
     <div class="card${c.unread ? ' unread' : ''}" data-id="${c.id}">
-      <div class="top"><span class="who">${c.unread ? '<span class="dot"></span>' : ''}${esc(c.name || c.email || 'Visiteur')}${c.product ? ' · ' + esc(c.product) : ''}</span><span>${when(c.updatedAt)}</span></div>
+      <div class="top"><span class="who">${c.unread ? '<span class="dot"></span>' : ''}${esc(c.name || c.email || 'Visiteur')}${c.account ? '<span class="acc">compte</span>' : ''}${c.product ? ' · ' + esc(c.product) : ''}</span><span>${when(c.updatedAt)}</span></div>
       <div class="last">${c.lastFrom === 'passeist' ? 'Vous : ' : ''}${esc(c.last)}</div>
     </div>`).join('') : '<p class="nl-none">Aucune discussion pour l\'instant.</p>';
   document.querySelectorAll('.card').forEach(el => el.onclick = () => { location.hash = el.dataset.id; });
@@ -347,7 +371,7 @@ function scrollSale(id) {
 async function showConv(id) {
   current = id;
   document.body.classList.add('in-conv');
-  const { conv } = await api('get', { qs: '&conv=' + encodeURIComponent(id) });
+  const { conv, client } = await api('get', { qs: '&conv=' + encodeURIComponent(id) });
   if (current !== id || !conv) return;
   const atBottom = $('main').scrollHeight - $('main').scrollTop - $('main').clientHeight < 80;
   const ctx = [conv.name ? '<strong>' + esc(conv.name) + '</strong>' : '', conv.product ? 'Pièce : ' + esc(conv.product) : '', conv.email ? 'E-mail : <a href="mailto:' + esc(conv.email) + '">' + esc(conv.email) + '</a>' : 'Pas d\'e-mail laissé']
@@ -357,8 +381,18 @@ async function showConv(id) {
   const QR = lang === 'en'
     ? ['Hello, yes it is still available!', 'Here are the exact measurements: ', 'I can send you photos of it worn.', 'Thank you very much, have a lovely day!']
     : ['Bonjour, oui, la pièce est toujours disponible !', 'Voici les mesures exactes : ', 'Je peux vous envoyer des photos portées.', 'Merci beaucoup, belle journée !'];
-  $('main').innerHTML = `<div class="msgs">${pid ? `<a class="piece" id="piece" href="https://passeist.com/product/${pid}" target="_blank" rel="noopener"></a>` : ''}<p class="ctx">${ctx}</p>${conv.messages.map(m =>
-    `<div class="m ${m.from}">${esc(m.text)}<time>${when(m.at)}${m.mailed ? ' · envoyé aussi par e-mail' : ''}</time></div>`).join('')}</div>`;
+  $('main').innerHTML = `<div class="msgs">${pid ? `<a class="piece" id="piece" href="https://passeist.com/product/${pid}" target="_blank" rel="noopener"></a>` : ''}${clientCard(conv, client || {})}<p class="ctx">${ctx}</p>${conv.messages.map(m =>
+    (m.pid ? `<a class="mpc" data-pid="${esc(m.pid)}" href="https://passeist.com/product/${esc(m.pid)}" target="_blank" rel="noopener"><img alt="" src="/img/${esc(m.pid)}-0-sm.webp"><span>Réf. ${esc(m.pid)}</span></a>` : '') +
+    (m.img ? `<div class="m ${m.from} photo"><a href="${API}?action=media&conv=${encodeURIComponent(conv.id)}&k=${encodeURIComponent(m.img)}" target="_blank" rel="noopener"><img alt="Photo" src="${API}?action=media&conv=${encodeURIComponent(conv.id)}&k=${encodeURIComponent(m.img)}"></a><time>${when(m.at)}</time></div>`
+      : `<div class="m ${m.from}">${esc(m.text)}<time>${when(m.at)}${m.mailed ? ' · envoyé aussi par e-mail' : ''}</time></div>`)).join('')}</div>`;
+  // Pièces citées : titre de la pièce
+  window.__pieces = window.__pieces || {};
+  $('main').querySelectorAll('.mpc').forEach(a => {
+    const id2 = a.dataset.pid;
+    (window.__pieces[id2] = window.__pieces[id2] || fetch('/.netlify/functions/orders?piece=' + id2, { headers: { 'x-admin-key': key } }).then(r => r.ok ? r.json() : null)).then(p => {
+      if (!p) return; a.href = 'https://passeist.com' + p.url; a.querySelector('span').textContent = p.title + ' · réf. ' + p.id;
+    }).catch(() => {});
+  });
   $('main').insertAdjacentHTML('beforeend', `<div class="qr">${QR.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>`);
   $('main').querySelectorAll('.qr button').forEach(b => b.onclick = () => { $('reply').value = ($('reply').value ? $('reply').value + ' ' : '') + b.textContent; $('reply').focus(); });
   window.__pieces = window.__pieces || {};
@@ -369,6 +403,20 @@ async function showConv(id) {
   }).catch(() => {});
   if (atBottom || !$('main').dataset.conv || $('main').dataset.conv !== id) $('main').scrollTop = $('main').scrollHeight;
   $('main').dataset.conv = id;
+}
+
+// Fiche client (compte et commandes) en tête de la discussion
+function clientCard(conv, c) {
+  if (!c.account && !c.orders) return '';
+  const d = t => new Date(t).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const sz = c.sizes ? [c.sizes.top, c.sizes.bottom, c.sizes.shoes].filter(Boolean).join(' · ') : '';
+  const favs = (c.favorites || []).map(id => `<a href="https://passeist.com/product/${esc(id)}" target="_blank" rel="noopener"><img alt="" src="/img/${esc(id)}-0-sm.webp" onerror="this.parentNode.remove()"></a>`).join('');
+  return `<div class="client"><div class="nm">${esc(conv.name || conv.email || 'Client')}</div>
+    <div class="since">${c.account ? 'Compte depuis ' + d(c.since) : 'Sans compte'}${c.lastOrder ? ' · dernière commande ' + d(c.lastOrder) : ''}</div>
+    <div class="facts"><div><b>${c.orders || 0}</b><span>commande${(c.orders || 0) > 1 ? 's' : ''}</span></div><div><b>${Math.round(c.spent || 0)} €</b><span>achetés</span></div><div><b>${esc(sz || '—')}</b><span>tailles</span></div></div>
+    ${favs ? `<div class="lab">Ses favoris</div><div class="favs">${favs}</div>` : ''}
+    ${c.viewing ? `<div class="now"><i></i><span>Regarde en ce moment : <a href="https://passeist.com/product/${esc(c.viewing)}" target="_blank" rel="noopener" data-view="${esc(c.viewing)}">réf. ${esc(c.viewing)}</a></span></div>` : ''}
+  </div>`;
 }
 
 async function showNewsletter() {
@@ -522,6 +570,20 @@ $('composer').onsubmit = async (e) => {
   $('main').dataset.conv = '';
   showConv(current);
 };
+// Photo envoyée au client (réduite à 1600 px dans le téléphone)
+$('rphoto').addEventListener('change', function () {
+  const file = this.files && this.files[0]; this.value = '';
+  if (!file || !current) return;
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = async () => {
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    try { await api('photo', { body: { conv: current, data: c.toDataURL('image/jpeg', 0.85) } }); } catch (e) { alert('Photo non envoyée.'); }
+    $('main').dataset.conv = ''; showConv(current);
+  };
+  im.src = url;
+});
 $('reply').addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 140) + 'px'; });
 
 // Rafraîchissement : toutes les 4 s page visible, et dès qu'une notification arrive

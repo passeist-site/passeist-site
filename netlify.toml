@@ -28,5 +28,9 @@
 [functions."alerts-send"]
   schedule = "@hourly"
 
+# Comptes clients : sessions et codes périmés, comptes sans connexion depuis 3 ans
+[functions."account-cleanup"]
+  schedule = "@weekly"
+
 
 # Notification « nouveautés » du dimanche arrêtée (Tom, oct. 2026)

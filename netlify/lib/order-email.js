@@ -47,6 +47,8 @@ function buildHtml({ en, firstName, items, shipping, total, address, ref, date }
     </table>
     <div style="margin-top:16px;font-size:12px;line-height:1.6;color:#a8a6a1;">${en ? 'Order' : 'Commande'} <span style="color:#d6d2cc;">${esc(ref)}</span> · ${esc(date)}</div>
     ${address ? `<div style="margin-top:16px;font-size:13px;line-height:1.6;color:#a8a6a1;">${en ? 'Delivery to' : 'Livraison à'}<br><span style="color:#d6d2cc;">${address}</span></div>` : ''}
+    <div style="margin-top:20px;"><a href="${SITE}/compte" style="display:inline-block;border:1px solid rgba(244,241,236,0.4);color:#f4f1ec;text-decoration:none;padding:11px 18px;border-radius:4px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">${en ? 'Track my order' : 'Suivre ma commande'}</a></div>
+    <div style="margin-top:8px;font-size:11.5px;line-height:1.5;color:#a8a6a1;">${en ? 'In your passéist account, with this email address: no password, a code is enough.' : 'Dans votre compte passéist, avec cette adresse e-mail : pas de mot de passe, un code suffit.'}</div>
   </td></tr>
   <tr><td align="center" style="padding:22px 12px 8px;font-size:13px;line-height:1.6;color:#d6d2cc;">
     ${en ? 'A question about your order? Just reply to this email, or write to' : 'Une question sur votre commande ? Répondez simplement à cet e-mail, ou écrivez à'}

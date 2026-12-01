@@ -10,7 +10,12 @@
 //   POST ?action=subscribe {subscription}             → notifications du téléphone
 //   POST ?action=delete    {conv}                     → supprime une conversation
 //
-// Stockage : Netlify Blobs, store « passeist-chat » (conv/<id>, push/<hash>).
+//   POST ?action=photo     {conv, data}  (client) / {conv, data} admin → photo JPEG
+//   GET  ?action=media&conv=ID&k=NOM               → la photo (client ou passéist)
+//
+// Stockage : Netlify Blobs, store « passeist-chat » (conv/<id>, push/<hash>,
+// media/<conv>/<nom>.jpg). Client connecté (compte) : la discussion est celle
+// de son compte (conv.uid), sur tous ses appareils.
 // Notifications : Web Push (clés VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY).
 // L'identifiant de conversation est un jeton aléatoire tiré par le navigateur
 // du visiteur : seul lui (et passéist) peut lire la conversation.
@@ -18,6 +23,69 @@ const crypto = require('crypto');
 const webpush = require('web-push');
 const { getStore, connectLambda } = require('@netlify/blobs');
 const clientPush = require('../lib/push');
+const ACC = require('../lib/account');
+
+const MAX_PHOTO = 4 * 1024 * 1024;
+function photoBuf(data) {
+  const b64 = String(data || '').replace(/^data:image\/[a-z]+;base64,/, '');
+  if (!b64 || b64.length > MAX_PHOTO * 1.4) return null;
+  const buf = Buffer.from(b64, 'base64');
+  if (buf.length < 100 || buf.length > MAX_PHOTO) return null;
+  return buf[0] === 0xFF && buf[1] === 0xD8 ? buf : null;                 // JPEG seulement
+}
+
+// Client connecté : sa discussion (créée au premier message), rattachée à son compte
+async function accountConv(event, wanted) {
+  let sess = null;
+  try { sess = await ACC.sessionOf(event); } catch (e) {}
+  if (!sess) return { id: wanted };
+  const id = sess.user.conv || wanted;
+  if (!sess.user.conv && CONV_RE.test(wanted)) {
+    sess.user.conv = wanted;
+    try { await ACC.store().setJSON('u/' + sess.uid, sess.user); } catch (e) {}
+  }
+  return { id, sess };
+}
+
+// Fiche client pour la messagerie : compte (tailles, favoris, pièce regardée) et commandes
+// Fiche client : compte lu à chaque fois (pièce regardée), commandes Stripe gardées
+// 2 minutes (la messagerie recharge la discussion toutes les 4 secondes)
+const INFO = new Map();
+async function clientInfo(conv) {
+  const out = {};
+  if (conv.uid) {
+    try {
+      const u = await ACC.store().get('u/' + conv.uid, { type: 'json' });
+      if (u) {
+        out.account = true; out.since = u.createdAt; out.sizes = u.sizes || {};
+        out.favorites = (u.favorites || []).slice(-8).reverse();
+        if (u.view && Date.now() - u.view.at < 15 * 60e3) out.viewing = u.view.id;
+      }
+    } catch (e) {}
+  }
+  if (!conv.email) return out;
+  const hit = INFO.get(conv.email);
+  if (hit && Date.now() - hit.at < 120e3) return Object.assign(out, hit.v);
+  const v = await ordersInfo(conv.email);
+  INFO.set(conv.email, { at: Date.now(), v });
+  if (INFO.size > 500) INFO.clear();
+  return Object.assign(out, v);
+}
+async function ordersInfo(email) {
+  const out = {};
+  if (process.env.STRIPE_SECRET_KEY) {
+    try {
+      const key = process.env.STRIPE_SECRET_KEY;
+      const stripe = require('stripe')(key);
+      const r = await stripe.checkout.sessions.list({ customer_details: { email }, limit: 50 });
+      const paid = r.data.filter(s => s.payment_status === 'paid' && s.livemode === !key.startsWith('sk_test'));
+      out.orders = paid.length;
+      out.spent = paid.reduce((t, s) => t + (s.amount_total || 0) / 100, 0);
+      if (paid[0]) out.lastOrder = paid[0].created * 1000;
+    } catch (e) { console.error('fiche client :', e.message); }
+  }
+  return out;
+}
 
 const MAX_TEXT = 1500;
 const MAX_MESSAGES = 300;
@@ -145,7 +213,8 @@ exports.handler = async (event) => {
   try {
     // ---------- Visiteur ----------
     if (action === 'send' && event.httpMethod === 'POST') {
-      const id = String(body.conv || '');
+      const ac = await accountConv(event, String(body.conv || ''));
+      const id = ac.id;
       const text = clean(body.text, MAX_TEXT);
       if (!CONV_RE.test(id) || !text) return json(400, { error: 'invalid' });
       if (!sendOk(clientIp(event))) return json(429, { error: 'too many messages' });
@@ -164,23 +233,57 @@ exports.handler = async (event) => {
       const product = clean(body.product, 200);
       if (product) conv.product = product;
       if (body.lang === 'en' || body.lang === 'fr') conv.lang = body.lang;
-      conv.messages.push({ from: 'client', text, at: now });
+      if (ac.sess) { conv.uid = ac.sess.uid; conv.email = ac.sess.user.email; if (ac.sess.user.name) conv.name = ac.sess.user.name; }
+      const msg = { from: 'client', text, at: now };
+      const pid = String(body.pid || '').replace(/\D/g, '').slice(0, 12);
+      if (pid) msg.pid = pid;
+      conv.messages.push(msg);
       conv.updatedAt = now;
       conv.unread = (conv.unread || 0) + 1;
       await store.setJSON('conv/' + id, conv);
       try { await notifyPhone(store, conv, text); } catch (err) { console.error('notify :', err.message); }
-      return json(200, { ok: true, at: now });
+      return json(200, { ok: true, at: now, conv: id });
+    }
+
+    // Photo envoyée par le client
+    if (action === 'photo' && event.httpMethod === 'POST' && !(event.headers || {})['x-admin-key']) {
+      const ac = await accountConv(event, String(body.conv || ''));
+      const id = ac.id;
+      const buf = photoBuf(body.data);
+      if (!CONV_RE.test(id) || !buf) return json(400, { error: 'invalid' });
+      if (!sendOk(clientIp(event))) return json(429, { error: 'too many messages' });
+      const now = Date.now();
+      const conv = (await store.get('conv/' + id, { type: 'json' })) || { id, createdAt: now, messages: [], name: '', email: '', product: '' };
+      if (conv.messages.length >= MAX_MESSAGES) return json(429, { error: 'too many messages' });
+      if (ac.sess) { conv.uid = ac.sess.uid; conv.email = ac.sess.user.email; if (ac.sess.user.name) conv.name = ac.sess.user.name; }
+      const name = crypto.randomBytes(8).toString('hex') + '.jpg';
+      await store.set('media/' + id + '/' + name, buf);
+      conv.messages.push({ from: 'client', text: '', img: name, at: now });
+      conv.updatedAt = now; conv.unread = (conv.unread || 0) + 1;
+      await store.setJSON('conv/' + id, conv);
+      try { await notifyPhone(store, conv, '📷 Photo'); } catch (err) { console.error('notify :', err.message); }
+      return json(200, { ok: true, at: now, img: name, conv: id });
+    }
+
+    // Photo d'une discussion : qui connaît la discussion (client ou passéist) peut la voir
+    if (action === 'media') {
+      const id = String(q.conv || ''), k = String(q.k || '');
+      if (!CONV_RE.test(id) || !/^[a-f0-9]{16}\.jpg$/.test(k)) return json(400, { error: 'invalid' });
+      const d = await store.get('media/' + id + '/' + k, { type: 'arrayBuffer' });
+      if (!d) return json(404, { error: 'not found' });
+      return { statusCode: 200, isBase64Encoded: true, body: Buffer.from(d).toString('base64'),
+        headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Robots-Tag': 'noindex' } };
     }
 
     if (action === 'poll') {
-      const id = String(q.conv || '');
+      const id = (await accountConv(event, String(q.conv || ''))).id;
       if (!CONV_RE.test(id)) return json(400, { error: 'invalid' });
       const conv = await store.get('conv/' + id, { type: 'json' });
       // Client présent sur le site (au plus une écriture par minute) : pas besoin d'e-mail
       if (conv && Date.now() - (conv.seenAt || 0) > 60000) { conv.seenAt = Date.now(); try { await store.setJSON('conv/' + id, conv); } catch (e) {} }
       const since = Number(q.since) || 0;
       const messages = conv ? conv.messages.filter(m => m.at > since) : [];
-      return json(200, { messages });
+      return json(200, { messages, conv: id });
     }
 
     // ---------- passéist ----------
@@ -195,8 +298,8 @@ exports.handler = async (event) => {
       return json(200, {
         convs: convs.slice(0, 100).map(c => {
           const last = c.messages[c.messages.length - 1] || {};
-          return { id: c.id, updatedAt: c.updatedAt, name: c.name || '', email: c.email, product: c.product,
-                   unread: c.unread || 0, last: String(last.text || '').slice(0, 120), lastFrom: last.from };
+          return { id: c.id, updatedAt: c.updatedAt, name: c.name || '', email: c.email, product: c.product, account: !!c.uid,
+                   unread: c.unread || 0, last: last.img && !last.text ? '📷 Photo' : String(last.text || '').slice(0, 120), lastFrom: last.from };
         }),
       });
     }
@@ -207,17 +310,24 @@ exports.handler = async (event) => {
       const conv = await store.get('conv/' + id, { type: 'json' });
       if (!conv) return json(404, { error: 'not found' });
       if (conv.unread) { conv.unread = 0; await store.setJSON('conv/' + id, conv); }
-      return json(200, { conv });
+      let client = {};
+      try { client = await clientInfo(conv); } catch (e) {}
+      return json(200, { conv, client });
     }
 
-    if (action === 'reply' && event.httpMethod === 'POST') {
+    if ((action === 'reply' || action === 'photo') && event.httpMethod === 'POST') {
       const id = String(body.conv || '');
-      const text = clean(body.text, MAX_TEXT);
+      const buf = action === 'photo' ? photoBuf(body.data) : null;
+      const text = action === 'photo' ? (buf ? '📷 Photo' : '') : clean(body.text, MAX_TEXT);
       if (!CONV_RE.test(id) || !text) return json(400, { error: 'invalid' });
       const conv = await store.get('conv/' + id, { type: 'json' });
       if (!conv) return json(404, { error: 'not found' });
       const now = Date.now();
-      const msg = { from: 'passeist', text, at: now };
+      const msg = { from: 'passeist', text: buf ? '' : text, at: now };
+      if (buf) {
+        msg.img = crypto.randomBytes(8).toString('hex') + '.jpg';
+        await store.set('media/' + id + '/' + msg.img, buf);
+      }
       conv.messages.push(msg);
       conv.updatedAt = now;
       conv.unread = 0;
@@ -239,12 +349,14 @@ exports.handler = async (event) => {
           }))));
         }
       } catch (err) { console.error('push client :', err.message); }
-      return json(200, { ok: true, at: now, mailed });
+      return json(200, { ok: true, at: now, mailed, img: msg.img || '' });
     }
 
     if (action === 'delete' && event.httpMethod === 'POST') {
       const id = String(body.conv || '');
       if (!CONV_RE.test(id)) return json(400, { error: 'invalid' });
+      const { blobs: media } = await store.list({ prefix: 'media/' + id + '/' });
+      for (const m of media) await store.delete(m.key);
       await store.delete('conv/' + id);
       return json(200, { ok: true });
     }
