@@ -1,0 +1,30 @@
+# TEMPORAIRE : la recherche Vestiaire du profil renvoie-t-elle les descriptions ? (à supprimer après)
+name: tmp-desc
+on:
+  push:
+    branches: [claude/zen-davinci-8wowml]
+    paths: ['.github/workflows/tmp-desc.yml']
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SCRAPINGBEE_API_KEY: ${{ secrets.SCRAPINGBEE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, re, html, requests
+          setup = ("window._r=null;window._e=null;window.GO=async function(){try{"
+            "const r=await fetch('https://search.vestiairecollective.com/v1/product/search',{method:'POST',"
+            "headers:{'Accept':'application/json','Content-Type':'application/json','x-usecase':'profileItemsForSale'},"
+            "body:JSON.stringify({pagination:{limit:3,offset:0},fields:['link','sold','id','name','description','originalDescription','updatedAt','modifiedAt','creationDate'],"
+            "locale:{country:'FR',language:'fr',currency:'EUR',sizeType:'FR'},filters:{'seller.id':['30773496'],sold:['0']},mySizes:null,sortBy:'relevance'})});"
+            "window._r=await r.text();}catch(e){window._e=String(e)}};"
+            "window.DUMP=function(){const m=document.createElement('meta');m.name='_x';m.content=JSON.stringify({r:(window._r||'').slice(0,6000),e:window._e});document.head.appendChild(m)};")
+          ins = [{"evaluate": setup}, {"wait": 1500}, {"evaluate": "GO()"}, {"wait": 8000}, {"evaluate": "DUMP()"}]
+          p = {'api_key': os.environ['SCRAPINGBEE_API_KEY'], 'url': 'https://fr.vestiairecollective.com/profile/30773496/?sortBy=relevance&tab=items-for-sale',
+               'premium_proxy': 'true', 'country_code': 'fr', 'render_js': 'true', 'js_scenario': json.dumps({"instructions": ins}), 'block_resources': 'false'}
+          r = requests.get('https://app.scrapingbee.com/api/v1/', params=p, timeout=180)
+          print('HTTP', r.status_code)
+          m = re.search(r'<meta name="_x" content="([^"]*)"', r.text)
+          print('===DEBUT==='); print(html.unescape(m.group(1))[:6000] if m else r.text[:500]); print('===FIN===')
+          PY
