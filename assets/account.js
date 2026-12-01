@@ -47,7 +47,7 @@
     '@media(min-width:701px){.acct-grab{display:none}}',
     '.acct-x{position:absolute;right:12px;top:10px;width:40px;height:40px;border:0;background:none;color:#a8a6a1;font-size:18px;cursor:pointer}',
     '.acct-eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a8a6a1}',
-    '.acct-sheet h2{font-weight:200;font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:12px 0 14px;color:#f4f1ec}',
+    '.acct-sheet h2{font-style:italic;font-weight:300;font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 12px;color:#f4f1ec}',
     '.acct-sheet h2 i{font-weight:300}',
     '.acct-perks{display:grid;gap:9px;margin:0 0 20px}',
     '.acct-perks div{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:#d6d2cc;line-height:1.45}',
@@ -79,7 +79,7 @@
     '.acct-wrap{max-width:560px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom));position:relative}',
     '.acct-page .acct-eb{color:#8a8e97}',
     '.acct-close{position:absolute;right:8px;top:12px;width:44px;height:44px;border:0;background:none;color:#5c6270;font-size:20px;cursor:pointer}',
-    '.acct-hello{font-weight:200;font-size:38px;letter-spacing:-.02em;line-height:1.05;margin:8px 0 4px;color:#1C2230}',
+    '.acct-hello{font-style:italic;font-weight:300;font-size:36px;letter-spacing:-.02em;line-height:1.1;margin:10px 0 6px;color:#1C2230}',
     '.acct-hello b{color:#5984B0;font-weight:400}',
     '.acct-mail{font-size:13px;color:#5c6270;margin-bottom:22px}',
     '.acct-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 14px}',
@@ -178,20 +178,14 @@
     '.acct-page .acct-saved{color:#8fb0d3}',
     '.acct-page a{color:#f4f1ec}',
     /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
-    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:46px 24px 40px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
+    /* Bandeau simplifié (Tom : « ça fait trop IA ») : la voix de l'accueil, un titre en italique
+       comme « les auteurs », une phrase, un bouton */
+    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:52px 24px 50px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     'body[data-page="home"] .acct-band{display:block}',
-    '.acct-band .eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a8a6a1}',
-    '.acct-band .big{font-weight:200;font-size:clamp(32px,4.2vw,54px);text-wrap:balance;letter-spacing:-.02em;line-height:1.08;margin:12px auto 12px;max-width:640px}',
-    '.acct-band .big i{font-weight:300}',
-    '.acct-band .big b{color:#5984B0;font-weight:400}',
-    '.acct-band .sub{font-size:14.5px;line-height:1.6;color:#d6d2cc;max-width:440px;margin:0 auto}',
-    '.acct-band .cta{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px;margin-top:22px;border:1px solid rgba(244,241,236,.4);border-radius:4px;background:none;color:#f4f1ec;font:inherit;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
-    '.acct-band .alt{display:block;margin:14px auto 0;background:none;border:0;color:#a8a6a1;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
-    '.acct-band.in{padding:30px 24px}',
-    '.acct-band.in .big{font-size:clamp(24px,3.2vw,38px);margin:10px auto 0;line-height:1.25}',
-    '.acct-band.in .big span{white-space:nowrap}',
+    '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(30px,2.9vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 14px}',
+    '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto;text-wrap:balance}',
+    '.acct-band .cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:14px 30px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}',
     'body[data-page="home"] .acct-band{margin-bottom:56px}',
-    '.acct-band.in .cta{margin-top:16px}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -297,13 +291,8 @@
     var head = '<div class="acct-grab"></div><button class="acct-x" type="button" aria-label="' + T('Fermer', 'Close') + '" data-a="close">✕</button>';
     if (step === 'email') {
       sh.innerHTML = head +
-        '<div class="acct-eb">' + T('Mon compte', 'My account') + '</div>' +
-        '<h2>' + T('<i>vos favoris</i> et vos messages, sur tous vos appareils', '<i>your favourites</i> and messages, on all your devices') + '</h2>' +
-        '<div class="acct-perks">' +
-          '<div>' + I_HEART + T('Vos favoris gardés, même en changeant de téléphone', 'Your favourites kept, even on a new phone') + '</div>' +
-          '<div>' + I_CHAT + T('Votre conversation avec passéist, toujours là', 'Your conversation with passéist, always there') + '</div>' +
-          '<div>' + I_BOX + T('Vos commandes, leur suivi et vos reçus', 'Your orders, tracking and receipts') + '</div>' +
-        '</div>' +
+        '<h2>' + T('vos favoris, partout', 'your favourites, everywhere') + '</h2>' +
+        '<p class="acct-lead">' + T('Votre panier, vos commandes et vos conversations avec passéist vous suivent d’un appareil à l’autre.', 'Your bag, your orders and your conversations with passéist follow you from one device to another.') + '</p>' +
         '<form id="acct-f-mail" novalidate>' +
           '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -311,7 +300,7 @@
           '<p class="acct-err" id="acct-err" hidden></p>' +
           '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
         '</form>' +
-        '<p class="acct-small">' + T('Pas de mot de passe : un code à 6 chiffres arrive par e-mail.', 'No password: a 6-digit code arrives by email.') + '</p>' +
+        '<p class="acct-small">' + T('Pas de mot de passe : nous vous envoyons un code à six chiffres par e-mail.', 'No password: we email you a six-digit code.') + '</p>' +
         (pkOK && pkHere() ? '<div class="acct-or">' + T('ou', 'or') + '</div><button class="acct-btn ghost" type="button" data-a="pk">' + I_FACE + T('Face ID / empreinte', 'Face ID / fingerprint') + '</button>' : '') +
         '<p class="acct-small"><button type="button" data-a="close">' + T('Continuer sans compte', 'Continue without an account') + '</button></p>';
       var f = document.getElementById('acct-f-mail');
@@ -322,9 +311,8 @@
       if (pkOK && pkHere()) prepPkLogin();
     } else if (step === 'code') {
       sh.innerHTML = head +
-        '<div class="acct-eb">' + T('Code envoyé', 'Code sent') + '</div>' +
-        '<h2>' + T('Entrez le code reçu', 'Enter the code') + '</h2>' +
-        '<p class="acct-lead">' + T('Envoyé à ', 'Sent to ') + '<b style="font-weight:500">' + esc(pendingEmail) + '</b>. ' + T('Pensez à regarder les indésirables.', 'Check your spam folder too.') + '</p>' +
+        '<h2>' + T('le code reçu par e-mail', 'the code we emailed you') + '</h2>' +
+        '<p class="acct-lead">' + T('Envoyé à ', 'Sent to ') + '<b style="font-weight:500">' + esc(pendingEmail) + '</b>. ' + T('S’il n’arrive pas, regardez dans les courriers indésirables.', 'If it does not arrive, check your spam folder.') + '</p>' +
         '<form id="acct-f-code" novalidate>' +
           '<input class="acct-in acct-code" id="acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" aria-label="' + T('Code à 6 chiffres', '6-digit code') + '">' +
           '<p class="acct-err" id="acct-err" hidden></p>' +
@@ -538,12 +526,11 @@
     var unread = 0;
     w.innerHTML =
       '<button class="acct-close" type="button" data-p="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' +
-      '<div class="acct-eb">' + T('Mon compte', 'My account') + '</div>' +
-      '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '<b>.</b></div>' +
+      '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '</div>' +
       '<div class="acct-mail">' + esc(me.email) + '</div>' +
       (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
       (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" class="acct-no">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
-      (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, aussi sur vos autres appareils Apple ou Google.', 'Sign in again without a code, also on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
+      (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, y compris sur vos autres appareils Apple ou Google.', 'Sign in again without a code, including on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
       '<div class="acct-list">' +
         '<details id="acct-d-alerts"><summary><div>' + T('Mes alertes', 'My alerts') + '<small>' + (authorAlert ? esc(alertLabel(authorAlert)) : otherAlerts.length ? esc(alertLabel(otherAlerts[0])) : T('Nouvelles pièces de vos auteurs', 'New pieces from your authors')) + '</small></div></summary><div class="acct-body">' +
           '<div class="acct-row"><div>' + T('Nouvelles pièces de mes auteurs', 'New pieces from my authors') + '<small>' + (brands.length ? esc(brands.map(titleCase).join(', ')) : T('Ajoutez des favoris pour choisir vos auteurs', 'Add favourites to pick your authors')) + '</small></div>' +
@@ -566,7 +553,7 @@
         '</div></details>' +
         '<details id="acct-d-data"><summary><div>' + T('Mes données', 'My data') + '<small>' + T('Face ID, export, confidentialité', 'Face ID, export, privacy') + '</small></div></summary><div class="acct-body">' +
           (me.passkeys && me.passkeys.length ? '<div class="acct-row"><div>Face ID / ' + T('empreinte', 'fingerprint') + '<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
-          '<div class="acct-row"><div>' + T('Télécharger mes données', 'Download my data') + '<small>' + T('Compte, discussion, alertes, commandes', 'Account, conversation, alerts, orders') + '</small></div><button class="acct-btn2 lite" type="button" data-p="export">' + T('Télécharger', 'Download') + '</button></div>' +
+          '<div class="acct-row"><div>' + T('Télécharger mes données', 'Download my data') + '<small>' + T('Compte, messages, alertes, commandes', 'Account, messages, alerts, orders') + '</small></div><button class="acct-btn2 lite" type="button" data-p="export">' + T('Télécharger', 'Download') + '</button></div>' +
           '<div class="acct-row"><div><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><small>' + T('Client depuis le ', 'Customer since ') + fmtDate(me.since) + '</small></div></div>' +
         '</div></details>' +
       '</div>' +
@@ -636,7 +623,7 @@
     }
     else if (a === 'logout') { api('logout', {}).finally(function () { forget(); closePage(); }); }
     else if (a === 'delete') {
-      if (!confirm(T('Supprimer votre compte ? Vos favoris, votre discussion avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité. La newsletter, si vous la recevez, se coupe en un clic depuis ses e-mails.', 'Delete your account? Your favourites, your conversation with passéist and your alerts will be erased. Your orders stay recorded for accounting. The newsletter, if you get it, stops in one click from its emails.'))) return;
+      if (!confirm(T('Supprimer votre compte ? Vos favoris, vos conversations avec passéist et vos alertes seront effacés. Vos commandes restent enregistrées pour la comptabilité. La newsletter, si vous la recevez, se coupe en un clic depuis ses e-mails.', 'Delete your account? Your favourites, your conversations with passéist and your alerts will be erased. Your orders stay recorded for accounting. The newsletter, if you get it, stops in one click from its emails.'))) return;
       api('delete', {}).then(function (d) {
         if (d.ok) { lsSet('passeist_chat_conv', ''); lsSet('passeist_pk', ''); forget(); closePage(); alert(T('Votre compte a été supprimé.', 'Your account has been deleted.')); }
       });
@@ -728,7 +715,7 @@
     var names = esc((on ? me.authorsAlert : brands).map(titleCase).join(', '));
     favbar.innerHTML = on
       ? '<button class="acct-fl on" type="button" data-f="alert" aria-pressed="true">' + BELL + '<span>' + T('Alerte active : ', 'Alert on: ') + names + ' · <u>' + T('désactiver', 'turn off') + '</u></span></button>'
-      : '<button class="acct-fl" type="button" data-f="alert" aria-pressed="false">' + BELL + '<u>' + T('Me prévenir des nouvelles pièces de ', 'Tell me about new pieces from ') + names + '</u></button>';
+      : '<button class="acct-fl" type="button" data-f="alert" aria-pressed="false">' + BELL + '<u>' + T('Me prévenir des nouvelles pièces ' + (/^[aeiouéèêàâîôû]/i.test(names) ? 'd’' : 'de '), 'Tell me about new pieces from ') + names + '</u></button>';
   }
   window.acctPaintFavBar = paintFavBar;
 
@@ -747,21 +734,17 @@
       });
     }
     if (token && me) {
-      band.className = 'acct-band in';
       var nf = localFavs().length, nc = localCart().length, act = me.orders ? me.orders.active : 0, parts = [];
       if (nf) parts.push(nf + ' ' + (nf > 1 ? T('favoris', 'favourites') : T('favori', 'favourite')));
       if (nc) parts.push(nc + ' ' + (nc > 1 ? T('pièces au panier', 'pieces in your bag') : T('pièce au panier', 'piece in your bag')));
       if (act) parts.push(act + ' ' + (act > 1 ? T('commandes en route', 'orders on the way') : T('commande en route', 'order on the way')));
-      band.innerHTML = '<div class="eb">' + (me.name ? T('Bonjour ', 'Hello ') + esc(me.name) : T('Mon compte', 'My account')) + '</div>' +
-        '<div class="big">' + (parts.length ? parts.map(function (p, i) { return '<span>' + p + (i < parts.length - 1 ? ' ·' : '') + '</span>'; }).join(' ') : T('tout est gardé dans votre compte', 'everything is kept in your account')) + '<b>.</b></div>' +
-        '<button class="cta" type="button" data-b="open">' + T('Mon compte', 'My account') + ' <span>→</span></button>';
+      band.innerHTML = '<div class="ttl">' + (me.name ? T('bonjour ', 'hello ') + esc(me.name) : T('votre compte', 'your account')) + '</div>' +
+        '<p class="sub">' + (parts.length ? parts.map(function (p, i) { return '<span style="white-space:nowrap">' + p + (i < parts.length - 1 ? ' ·' : '') + '</span>'; }).join(' ') : T('Vos favoris et votre panier vous suivent sur tous vos appareils.', 'Your favourites and bag follow you on all your devices.')) + '</p>' +
+        '<button class="cta" type="button" data-b="open">' + T('Mon compte', 'My account') + '</button>';
     } else {
-      band.className = 'acct-band';
-      band.innerHTML = '<div class="eb">' + T('Votre compte passéist', 'Your passéist account') + '</div>' +
-        '<div class="big">' + T('<i>vos favoris</i> et votre panier, partout<b>.</b>', '<i>your favourites</i> and your bag, everywhere<b>.</b>') + '</div>' +
-        '<p class="sub">' + T('Suivi de commande, discussion avec passéist. Sans mot de passe.', 'Order tracking, chat with passéist. No password.') + '</p>' +
-        '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + ' <span>→</span></button>' +
-        '<button class="alt" type="button" data-b="open">' + T('Déjà un compte ? Se connecter', 'Already have an account? Sign in') + '</button>';
+      band.innerHTML = '<div class="ttl">' + T('vos favoris, partout', 'your favourites, everywhere') + '</div>' +
+        '<p class="sub">' + T('Votre panier, vos commandes et vos conversations avec passéist vous suivent d’un appareil à l’autre.', 'Your bag, your orders and your conversations with passéist follow you from one device to another.') + '</p>' +
+        '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + '</button>';
     }
   }
 
