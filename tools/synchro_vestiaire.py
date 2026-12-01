@@ -105,7 +105,7 @@ def scrape_profile():
     print('  -> Scan via API interne VC (POST /v1/product/search, pagination par offset)')
 
     setup = (
-        "window._fs=new Set();window._sd=new Set();window._c={};window._e=null;window._d=0;"
+        "window._fs=new Set();window._sd=new Set();window._c={};window._ds={};window._e=null;window._d=0;"
         "window.GO=async function(){try{"
         "const grab=async(sold)=>{"
         "const set=sold==='1'?window._sd:window._fs;let off=0,tot=0;"
@@ -113,14 +113,14 @@ def scrape_profile():
         "const r=await fetch('https://search.vestiairecollective.com/v1/product/search',{"
         "method:'POST',"
         "headers:{'Accept':'application/json','Content-Type':'application/json','x-usecase':'profileItemsForSale'},"
-        "body:JSON.stringify({pagination:{limit:200,offset:off},fields:['link','sold'],"
+        "body:JSON.stringify({pagination:{limit:200,offset:off},fields:['link','sold','id','description'],"
         "locale:{country:'FR',language:'fr',currency:'EUR',sizeType:'FR'},"
         "filters:{'seller.id':['30773496'],sold:[sold]},mySizes:null,sortBy:'relevance'})});"
         "if(!r.ok){window._e='HTTP '+r.status+' sold='+sold;break}"
         "const j=await r.json();"
         "tot=(j.paginationStats&&j.paginationStats.totalHits)||0;"
         "const it=j.items||[];"
-        "it.forEach(x=>{if(x.link)set.add(x.link)});"
+        "it.forEach(x=>{if(x.link)set.add(x.link);if(sold==='0'&&x.id&&x.description)window._ds[x.id]=x.description});"
         "if(it.length===0)break;"
         "off+=200;if(off>=tot)break}"
         "if(sold==='1')window._c.sd=tot;else window._c.fs=tot};"
@@ -128,7 +128,7 @@ def scrape_profile():
         "}catch(e){window._e=String(e&&e.message||e)}window._d=1};"
         "window.DUMP=function(){"
         "const a=[['_h_fs',[...window._fs]],['_h_sd',[...window._sd]],"
-        "['_h_c',window._c],['_h_e',{e:window._e,d:window._d}]];"
+        "['_h_c',window._c],['_h_ds',window._ds],['_h_e',{e:window._e,d:window._d}]];"
         "a.forEach(([n,v])=>{const m=document.createElement('meta');m.name=n;"
         "m.content=JSON.stringify(v);document.head.appendChild(m)})};"
         "window.CK=function(){const b=[...document.querySelectorAll('button')]"
@@ -205,6 +205,20 @@ def scrape_profile():
 
     fs_map = to_map(fs_urls)
     sold_map = to_map(sd_urls)
+
+    # Descriptions des annonces en vente (même appel, aucun coût en plus) : relues
+    # chaque nuit par tools/refresh_descriptions.py, pour que les corrections faites
+    # sur Vestiaire arrivent sur le site (Tom, déc. 2026)
+    ds = extract_all('_h_ds', rr.text)
+    descs = {str(k): v for k, v in (ds[0] if ds else {}).items() if isinstance(v, str)}
+    try:
+        out_dir = os.environ.get('SYNC_REPORT_DIR', '/tmp/sync_reports')
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, 'descriptions.json'), 'w') as f:
+            json.dump(descs, f, ensure_ascii=False)
+        print(f'  - descriptions: {len(descs)}')
+    except Exception as e:
+        print(f'  !! descriptions non enregistrées : {e}')
 
     print(f'  - for-sale: {len(fs_map)} URLs')
     print(f'  - sold: {len(sold_map)} URLs')
