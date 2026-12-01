@@ -81,7 +81,7 @@
     '.acct-close{position:absolute;right:8px;top:12px;width:44px;height:44px;border:0;background:none;color:#5c6270;font-size:20px;cursor:pointer}',
     '.acct-hello{font-weight:200;font-size:38px;letter-spacing:-.02em;line-height:1.05;margin:8px 0 4px;color:#1C2230}',
     '.acct-hello b{color:#5984B0;font-weight:400}',
-    '.acct-mail{font-size:13px;color:#5c6270}',
+    '.acct-mail{font-size:13px;color:#5c6270;margin-bottom:22px}',
     '.acct-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 14px}',
     '.acct-tile{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;padding:14px 12px;position:relative;text-align:left;font:inherit;color:#1C2230;cursor:pointer}',
     '.acct-tile b{display:block;font-size:24px;font-weight:300}',
@@ -133,12 +133,16 @@
     '.acct-muted{color:#5c6270;font-size:13px}',
     '.acct-saved{color:#5984B0;font-size:12px;margin-left:8px}',
     /* bandeau des favoris */
-    '.acct-favbar{display:none;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line,rgba(28,34,48,.12));border-radius:8px;padding:12px 14px;margin:0 0 18px;font-size:13px;line-height:1.4}',
-    'body[data-page="favorites"] .acct-favbar{display:flex}',
-    '.acct-favbar small{display:block;opacity:.7;font-size:11.5px;margin-top:2px}',
-    '.acct-favbar .acct-btn2{height:36px;padding:0 14px}',
-    '.acct-favbar .acct-sw{background:rgba(127,127,127,.35)}',
-    '.acct-favbar .acct-sw[aria-checked="true"]{background:#5984B0}',
+    /* ligne des favoris : même style que « Créer votre alerte personnalisée » (Tom : le cadre était « cata ») */
+    '.acct-favbar{display:none;margin:-4px 0 14px}',
+    '@media(max-width:900px){.acct-favbar{margin:0 0 8px;padding-top:22px}}',
+    'body[data-page="favorites"] .acct-favbar{display:block}',
+    '.acct-favbar:empty{display:none!important}',
+    '.acct-fl{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;cursor:pointer;color:var(--text-dim);font-family:var(--font-sans);font-size:12.5px;text-align:left;line-height:1.45}',
+    '.acct-fl svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}',
+    '.acct-fl u{text-decoration-color:rgba(127,127,127,.45);text-underline-offset:4px}',
+    '.acct-fl:hover{color:var(--ink)}',
+    '.acct-fl.on svg{fill:currentColor}',
     /* menu et icône */
     '.topbar-icon-acct{position:relative}',
     '.topbar-icon-acct i{position:absolute;right:6px;top:7px;width:7px;height:7px;border-radius:50%;background:#5984B0;display:none}',
@@ -151,6 +155,28 @@
       '.topbar .nav-toggle,.topbar .topbar-icon-chat{width:36px!important}.topbar .topbar-icon-acct svg{width:22px!important;height:22px!important}' +
       '.topbar-icon-acct i{right:4px;top:8px}}',
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
+    /* « Mon compte » en bleu nuit, comme le panier et la discussion (Tom, 2026-12-01 : « tout trop clair ») */
+    '.acct-page{background:linear-gradient(180deg,#262D3C 0%,#1C2230 40%,#131826 100%);color:#f4f1ec}',
+    '.acct-page .acct-eb,.acct-mail,.acct-close{color:#a8a6a1}',
+    '.acct-hello{color:#f4f1ec}',
+    '.acct-card,.acct-list{background:rgba(244,241,236,.06);border-color:rgba(244,241,236,.14);color:#f4f1ec}',
+    '.acct-page .acct-order .d,.acct-page .acct-face small,.acct-page .acct-list summary small,.acct-page .acct-row small,.acct-page .acct-muted{color:#a8a6a1}',
+    '.acct-page .acct-face svg{stroke:#f4f1ec}',
+    '.acct-page .acct-list details,.acct-page .acct-row+.acct-row{border-color:rgba(244,241,236,.12)}',
+    '.acct-page .acct-btn2,.acct-page .acct-acts .acct-btn2{background:#f4f1ec;color:#1C2230}',
+    '.acct-page .acct-btn2.lite{background:transparent;color:#f4f1ec;border:1px solid rgba(244,241,236,.35)}',
+    '.acct-page .acct-acts a,.acct-page .acct-acts button{color:#8fb0d3}',
+    '.acct-page .acct-acts .acct-no{color:#d6d2cc}',
+    '.acct-page .acct-foot button{color:#a8a6a1}',
+    '.acct-page .acct-sel,.acct-page .acct-inl{background:rgba(244,241,236,.06);color:#f4f1ec;border-color:rgba(244,241,236,.25)}',
+    '.acct-page .acct-sel option{color:#1C2230}',
+    '.acct-page .acct-steps i,.acct-page .acct-steps em{background:rgba(244,241,236,.18)}',
+    '.acct-page .acct-steps i.on,.acct-page .acct-steps em.on{background:#f4f1ec}',
+    '.acct-page .acct-stepl{color:#a8a6a1}.acct-page .acct-stepl b{color:#f4f1ec}',
+    '.acct-page .acct-sw{background:rgba(244,241,236,.22)}.acct-page .acct-sw[aria-checked="true"]{background:#5984B0}',
+    '.acct-page .acct-chip{border-color:rgba(244,241,236,.25)}.acct-page .acct-chip button{color:#a8a6a1}',
+    '.acct-page .acct-saved{color:#8fb0d3}',
+    '.acct-page a{color:#f4f1ec}',
     /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
     '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:46px 24px 40px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     'body[data-page="home"] .acct-band{display:block}',
@@ -516,7 +542,7 @@
       '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '<b>.</b></div>' +
       '<div class="acct-mail">' + esc(me.email) + '</div>' +
       (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
-      (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" style="color:#5c6270">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
+      (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" class="acct-no">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
       (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, aussi sur vos autres appareils Apple ou Google.', 'Sign in again without a code, also on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
       '<div class="acct-list">' +
         '<details id="acct-d-alerts"><summary><div>' + T('Mes alertes', 'My alerts') + '<small>' + (authorAlert ? esc(alertLabel(authorAlert)) : otherAlerts.length ? esc(alertLabel(otherAlerts[0])) : T('Nouvelles pièces de vos auteurs', 'New pieces from your authors')) + '</small></div></summary><div class="acct-body">' +
@@ -541,7 +567,7 @@
         '<details id="acct-d-data"><summary><div>' + T('Mes données', 'My data') + '<small>' + T('Face ID, export, confidentialité', 'Face ID, export, privacy') + '</small></div></summary><div class="acct-body">' +
           (me.passkeys && me.passkeys.length ? '<div class="acct-row"><div>Face ID / ' + T('empreinte', 'fingerprint') + '<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
           '<div class="acct-row"><div>' + T('Télécharger mes données', 'Download my data') + '<small>' + T('Compte, discussion, alertes, commandes', 'Account, conversation, alerts, orders') + '</small></div><button class="acct-btn2 lite" type="button" data-p="export">' + T('Télécharger', 'Download') + '</button></div>' +
-          '<div class="acct-row"><div><a href="/privacy" style="color:#1C2230">' + T('Confidentialité', 'Privacy') + '</a><small>' + T('Client depuis le ', 'Customer since ') + fmtDate(me.since) + '</small></div></div>' +
+          '<div class="acct-row"><div><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><small>' + T('Client depuis le ', 'Customer since ') + fmtDate(me.since) + '</small></div></div>' +
         '</div></details>' +
       '</div>' +
       '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="delete">' + T('Supprimer mon compte', 'Delete my account') + '</button></div>';
@@ -685,21 +711,24 @@
         if (a === 'login') openSheet(function () { if (typeof openFavorites === 'function') openFavorites(); });
         else if (a === 'account') openPage();
         else if (a === 'alert') {
-          var on = t.getAttribute('aria-checked') !== 'true';
-          t.setAttribute('aria-checked', on ? 'true' : 'false'); t.disabled = true;
-          setAuthorsAlert(on).finally(function () { t.disabled = false; });
+          var on = t.getAttribute('aria-pressed') !== 'true';
+          t.disabled = true;
+          setAuthorsAlert(on).finally(function () { paintFavBar(); });
         }
       });
     }
+    var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
     if (!token) {
-      favbar.innerHTML = '<div>' + T('Retrouvez vos favoris sur tous vos appareils', 'Find your favourites on all your devices') + '<small>' + T('Sans mot de passe, en 20 secondes', 'No password, in 20 seconds') + '</small></div><button class="acct-btn2" type="button" data-f="login">' + T('Se connecter', 'Sign in') + '</button>';
+      favbar.innerHTML = '<button class="acct-fl" type="button" data-f="login">' + I_USER + '<u>' + T('Retrouver vos favoris sur tous vos appareils', 'Find your favourites on all your devices') + '</u></button>';
       return;
     }
     var brands = favBrands();
     var on = !!(me && me.authorsAlert);
-    favbar.innerHTML = brands.length
-      ? '<div>' + T('Me prévenir des nouvelles pièces de ces auteurs', 'Tell me about new pieces from these authors') + '<small>' + esc(brands.map(titleCase).join(', ')) + '</small></div><button class="acct-sw" type="button" role="switch" aria-checked="' + on + '" data-f="alert" aria-label="' + T('Alerte auteurs', 'Authors alert') + '"></button>'
-      : '<div>' + T('Favoris synchronisés avec votre compte', 'Favourites synced with your account') + '<small>' + esc(me ? me.email : '') + '</small></div><button class="acct-btn2 lite" type="button" data-f="account">' + T('Mon compte', 'My account') + '</button>';
+    if (!brands.length && !on) { favbar.innerHTML = ''; return; }
+    var names = esc((on ? me.authorsAlert : brands).map(titleCase).join(', '));
+    favbar.innerHTML = on
+      ? '<button class="acct-fl on" type="button" data-f="alert" aria-pressed="true">' + BELL + '<span>' + T('Alerte active : ', 'Alert on: ') + names + ' · <u>' + T('désactiver', 'turn off') + '</u></span></button>'
+      : '<button class="acct-fl" type="button" data-f="alert" aria-pressed="false">' + BELL + '<u>' + T('Me prévenir des nouvelles pièces de ', 'Tell me about new pieces from ') + names + '</u></button>';
   }
   window.acctPaintFavBar = paintFavBar;
 
