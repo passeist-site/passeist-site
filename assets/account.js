@@ -100,6 +100,8 @@
     '.acct-stepl b{color:#1C2230;font-weight:500}',
     '.acct-acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px}',
     '.acct-acts a,.acct-acts button{color:#5984B0;font-weight:500;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-size:12.5px;cursor:pointer}',
+    '.acct-acts .acct-btn2{background:#1C2230;color:#f4f1ec;height:38px;padding:0 20px;font-size:11px;font-weight:600;letter-spacing:.16em}',
+    '.acct-acts{align-items:center}',
     '.acct-list{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;margin-bottom:14px}',
     '.acct-list details{border-bottom:1px solid rgba(28,34,48,.12)}',
     '.acct-list details:last-child{border-bottom:0}',
@@ -276,7 +278,7 @@
         '<form id="acct-f-mail" novalidate>' +
           '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email webauthn" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-          '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir les nouvelles pièces chaque semaine', 'Get the new pieces every week') + '<small>' + T('Facultatif · désinscription en un clic', 'Optional · unsubscribe in one click') + '</small></span></label>' +
+          '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir chaque semaine la sélection des nouvelles pièces', 'Get the weekly selection of new pieces') + '<small>' + T('Facultatif · désinscription en un clic', 'Optional · unsubscribe in one click') + '</small></span></label>' +
           '<p class="acct-err" id="acct-err" hidden></p>' +
           '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
         '</form>' +
@@ -519,6 +521,7 @@
         '<button class="acct-tile" type="button" data-p="orders"><b>' + (orders ? orders.length : '…') + '</b><span>' + T('Commandes', 'Orders') + '</span></button>' +
       '</div>' +
       (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
+      (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" style="color:#5c6270">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
       (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, aussi sur vos autres appareils Apple ou Google.', 'Sign in again without a code, also on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
       '<div class="acct-list">' +
         '<details id="acct-d-alerts"><summary><div>' + T('Mes alertes', 'My alerts') + '<small>' + (authorAlert ? esc(alertLabel(authorAlert)) : otherAlerts.length ? esc(alertLabel(otherAlerts[0])) : T('Nouvelles pièces de vos auteurs', 'New pieces from your authors')) + '</small></div></summary><div class="acct-body">' +
@@ -590,6 +593,12 @@
       var on2 = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', on2 ? 'true' : 'false'); b.disabled = true;
       api('newsletter', { on: on2 }).then(function (d) { if (d.ok) newsletter = d.newsletter; renderPage(); keepOpen('acct-d-alerts'); });
+    }
+    else if (a === 'nl-yes' || a === 'nl-no') {
+      b.disabled = true;
+      keepMe(Object.assign({}, me, { nlAsked: true }));
+      (a === 'nl-yes' ? api('newsletter', { on: true }).then(function (d) { if (d.ok) newsletter = d.newsletter; })
+        : api('save', { nlAsked: true })).finally(function () { renderPage(); });
     }
     else if (a === 'name') {
       var n = val('acct-name').trim();

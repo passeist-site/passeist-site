@@ -61,7 +61,7 @@ function siteOrigin(event) {
 function publicMe(user) {
   return {
     email: user.email, name: user.name || '', lang: user.lang || 'fr', since: user.createdAt,
-    favorites: user.favorites || [], cart: user.cart || [], sizes: user.sizes || {}, conv: user.conv || '',
+    favorites: user.favorites || [], cart: user.cart || [], sizes: user.sizes || {}, conv: user.conv || '', nlAsked: !!user.nlAsked,
     passkeys: (user.passkeys || []).map(p => ({ id: p.id.slice(0, 10), added: p.added, name: p.name || '' })),
   };
 }
@@ -362,6 +362,7 @@ exports.handler = async (event) => {
       }
       if (typeof body.name === 'string') { const n = clean(body.name, 60); if (!/[?!.,:]/.test(n)) user.name = n; }
       if (body.lang === 'en' || body.lang === 'fr') user.lang = body.lang;
+      if (body.nlAsked === true) user.nlAsked = true;     // proposition de la newsletter déjà faite une fois
       await st.setJSON('u/' + uid, user);
       return json(200, { ok: true, me: publicMe(user) });
     }
@@ -393,6 +394,7 @@ exports.handler = async (event) => {
 
     if (action === 'newsletter' && event.httpMethod === 'POST') {
       const on = await setNewsletter(user.email, user.lang || 'fr', body.on === true);
+      if (!user.nlAsked) { user.nlAsked = true; await st.setJSON('u/' + uid, user); }
       return json(200, { ok: true, newsletter: on });
     }
 
