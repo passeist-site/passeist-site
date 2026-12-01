@@ -1,0 +1,35 @@
+# TEMPORAIRE : lit la description d'une annonce Vestiaire (à supprimer après usage)
+name: tmp-desc
+on:
+  push:
+    branches: [claude/zen-davinci-8wowml]
+    paths: ['.github/workflows/tmp-desc.yml']
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            requirements.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          import sys, json
+          sys.path.insert(0, 'tools')
+          from import_vestiaire import fetch_meta
+          url = 'https://fr.vestiairecollective.com/vetements-homme/costumes/comme-des-garcons/costume-comme-des-garcons-en-coton-marine-71309200.shtml'
+          m = fetch_meta(url, '71309200')
+          print('CLES', sorted(m.keys()) if isinstance(m, dict) else type(m))
+          out = {k: m.get(k) for k in ('name','title','originalDescription','description','brand','category','size','material','color','colour','price') if isinstance(m, dict) and k in m}
+          print('===DEBUT===')
+          print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+          print('===FIN===')
+          PY
