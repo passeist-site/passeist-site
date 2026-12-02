@@ -31,7 +31,7 @@ http://www.passeist.fr/*     https://passeist.com/:splat  301!
 # Anciennes pages auteurs
 /marques/y-s                /marques/yohji-yamamoto  301
 /marques/ys                 /marques/yohji-yamamoto  301
-/marques/jun                /marques/jun-men         301
+/marques/jun-men            /marques/jun             301
 /marques/aspesi             /marques                 301
 /marques/kriff-mayer        /marques                 301
 /marques/herm-s             /marques                 301

@@ -19,7 +19,7 @@ const vm   = require('vm');
 // Must stay in sync with the live SPA functions (grep: "productSlug = function")
 
 // Auteurs qui ont une page /marques/<slug> (nom cliquable sur les fiches)
-const BRAND_PAGE_SLUGS = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun-men','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
+const BRAND_PAGE_SLUGS = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
 
 function slugify(s) {
   return String(s || '')
@@ -411,7 +411,7 @@ const STATIC_ROUTES = [
     'issey-miyake', 'yohji-yamamoto', 'comme-des-garcons', '45rpm', 'junko-koshino',
     'kansai-yamamoto', 'blue-blue-japan', 'zucca', 'kijima-takayuki', 'tsumori-chisato',
     'yoshiki-hishinuma', 'limi-feu', 'junya-watanabe', 'maison-mihara-yasuhiro',
-    'fumito-ganryu', 'noir-kei-ninomiya', 'tigre-brocante', 'jun-men', 'final-home', 'plantation',
+    'fumito-ganryu', 'noir-kei-ninomiya', 'tigre-brocante', 'jun', 'final-home', 'plantation',
   ].map(slug => ({ loc: 'https://passeist.com/marques/' + slug, changefreq: 'weekly', priority: '0.7' })),
 ];
 

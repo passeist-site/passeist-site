@@ -2610,7 +2610,7 @@ html[lang="fr"] .footer .lang-en { display: none !important; }
     <a class="au-card" href="/marques/fumito-ganryu"><span class="au-im"><img src="/img/portrait-fumito-ganryu.jpg" alt="Fumito Ganryu" loading="lazy" decoding="async"></span><span class="au-n">Fumito Ganryu</span><span class="au-c" data-n="Fumito Ganryu"></span></a>
     <a class="au-card" href="/marques/noir-kei-ninomiya"><span class="au-im"><img src="/img/portrait-kei-ninomiya.jpg" alt="Noir Kei Ninomiya" loading="lazy" decoding="async"></span><span class="au-n">Noir Kei Ninomiya</span><span class="au-c" data-n="Noir Kei Ninomiya"></span></a>
     <a class="au-card" href="/marques/tigre-brocante"><span class="au-im"><img src="/img/portrait-tigre-brocante.jpg" alt="Tigre Brocante" loading="lazy" decoding="async"></span><span class="au-n">Tigre Brocante</span><span class="au-c" data-n="Tigre Brocante"></span></a>
-    <a class="au-card" href="/marques/jun-men"><span class="au-im"></span><span class="au-n">Jun Men</span><span class="au-c" data-n="Jun Men"></span></a>
+    <a class="au-card" href="/marques/jun"><span class="au-im"><img src="/img/portrait-jun.jpg" alt="Jun" loading="lazy" decoding="async"></span><span class="au-n">Jun</span><span class="au-c" data-n="Jun"></span></a>
     <a class="au-card" href="/marques/final-home"><span class="au-im"></span><span class="au-n">Final Home</span><span class="au-c" data-n="Final Home"></span></a>
   </nav>
   <script>
@@ -2620,9 +2620,19 @@ html[lang="fr"] .footer .lang-en { display: none !important; }
       var key = function (v) { return String(v || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''); };
       var live = PRODUCTS.filter(function (p) { return !(typeof isSold === 'function' && isSold(p)); });
       var en = document.documentElement.lang === 'en';
-      document.querySelectorAll('.au-card').forEach(function (a) {
-        var k = key(a.querySelector('.au-c').dataset.n);
-        var mine = live.filter(function (p) { var b = key(p.brand); return b === k || b.indexOf(k) === 0 || k.indexOf(b) === 0; });
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.au-card'));
+      var keys = cards.map(function (a) { return key(a.querySelector('.au-c').dataset.n); });
+      // Chaque pièce va à l'auteur au nom le plus précis (« Jun » ne compte pas Junko Koshino)
+      var owner = function (b) {
+        var best = -1, sc = 0;
+        keys.forEach(function (k, i) {
+          var s = b === k ? 1e4 : b.indexOf(k) === 0 ? 1e3 + k.length : k.indexOf(b) === 0 ? 100 - k.length : 0;
+          if (s > sc) { sc = s; best = i; }
+        });
+        return best;
+      };
+      cards.forEach(function (a, ci) {
+        var mine = live.filter(function (p) { return owner(key(p.brand)) === ci; });
         a.querySelector('.au-c').textContent = mine.length ? mine.length + (en ? (mine.length > 1 ? ' pieces' : ' piece') : (mine.length > 1 ? ' pièces' : ' pièce')) : '';
         var im = a.querySelector('.au-im');
         if (!im.querySelector('img') && mine.length) { var i = document.createElement('img'); i.src = '/img/' + mine[0].id + '-0-md.webp'; i.alt = ''; i.className = 'au-piece'; im.appendChild(i); }
