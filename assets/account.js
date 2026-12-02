@@ -156,29 +156,12 @@
       '.topbar .nav-toggle,.topbar .topbar-icon-chat{width:36px!important}.topbar .topbar-icon-acct svg{width:22px!important;height:22px!important}' +
       '.topbar-icon-acct i{right:4px;top:8px}}',
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
-    /* « Mon compte » en bleu nuit, comme le panier et la discussion (Tom, 2026-12-01 : « tout trop clair ») */
-    // Fond bleu nuit avec un reflet, comme les panneaux vitrés du panier, mais opaque : la page du dessous ne transparaît plus
-    '.acct-page{background:radial-gradient(130% 60% at 100% 0%,rgba(140,170,210,.22) 0%,rgba(140,170,210,0) 60%),radial-gradient(120% 55% at 0% 100%,rgba(89,132,176,.16) 0%,rgba(89,132,176,0) 60%),linear-gradient(180deg,#283041 0%,#1C2230 50%,#151a27 100%);color:#f4f1ec}',
-    '.acct-page .acct-eb,.acct-mail,.acct-close{color:#a8a6a1}',
-    '.acct-hello{color:#f4f1ec}',
-    '.acct-card,.acct-list{background:rgba(244,241,236,.06);border-color:rgba(244,241,236,.14);color:#f4f1ec}',
-    '.acct-page .acct-order .d,.acct-page .acct-face small,.acct-page .acct-list summary small,.acct-page .acct-row small,.acct-page .acct-muted{color:#a8a6a1}',
-    '.acct-page .acct-face svg{stroke:#f4f1ec}',
-    '.acct-page .acct-list details,.acct-page .acct-row+.acct-row{border-color:rgba(244,241,236,.12)}',
-    '.acct-page .acct-btn2,.acct-page .acct-acts .acct-btn2{background:#f4f1ec;color:#1C2230}',
-    '.acct-page .acct-btn2.lite{background:transparent;color:#f4f1ec;border:1px solid rgba(244,241,236,.35)}',
-    '.acct-page .acct-acts a,.acct-page .acct-acts button{color:#8fb0d3}',
-    '.acct-page .acct-acts .acct-no{color:#d6d2cc}',
-    '.acct-page .acct-foot button{color:#a8a6a1}',
-    '.acct-page .acct-sel,.acct-page .acct-inl{background:rgba(244,241,236,.06);color:#f4f1ec;border-color:rgba(244,241,236,.25)}',
-    '.acct-page .acct-sel option{color:#1C2230}',
-    '.acct-page .acct-steps i,.acct-page .acct-steps em{background:rgba(244,241,236,.18)}',
-    '.acct-page .acct-steps i.on,.acct-page .acct-steps em.on{background:#f4f1ec}',
-    '.acct-page .acct-stepl{color:#a8a6a1}.acct-page .acct-stepl b{color:#f4f1ec}',
-    '.acct-page .acct-sw{background:rgba(244,241,236,.22)}.acct-page .acct-sw[aria-checked="true"]{background:#5984B0}',
-    '.acct-page .acct-chip{border-color:rgba(244,241,236,.25)}.acct-page .acct-chip button{color:#a8a6a1}',
-    '.acct-page .acct-saved{color:#8fb0d3}',
-    '.acct-page a{color:#f4f1ec}',
+    /* Page compte : page du site, fond clair et boutons bleu nuit comme l'accueil (Tom, déc. 2026) */
+    '.acct-page{background:var(--bg,#eeeeee)}',
+    '.acct-page .acct-btn2,.acct-page .acct-btn3{display:inline-flex;align-items:center;justify-content:center;min-width:140px;height:36px;padding:0 18px;border:0;border-radius:4px;background:#1C2230;color:#f4f1ec;font-family:var(--font-sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;flex:none;white-space:nowrap}',
+    '.acct-page .acct-btn2.lite,.acct-page .acct-btn3.lite{background:transparent;color:#1C2230;box-shadow:inset 0 0 0 1px rgba(28,34,48,.35)}',
+    '.acct-page .acct-inl{height:36px}',
+    '.acct-more{background:none;border:0;padding:10px 0 0;font:inherit;font-size:13px;color:#1C2230;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(28,34,48,.35);cursor:pointer}',
     /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
     /* Bandeau simplifié (Tom : « ça fait trop IA ») : la voix de l'accueil, un titre en italique
        comme « les auteurs », une phrase, un bouton */
@@ -189,16 +172,16 @@
     '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
     '.acct-sec{margin-top:30px}',
     '.acct-aus{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
-    '.acct-au{border:1px solid rgba(244,241,236,.28);background:transparent;color:#f4f1ec;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:300;cursor:pointer}',
-    '.acct-au.on{background:#f4f1ec;color:#1C2230;border-color:#f4f1ec;font-weight:400}',
-    '.acct-sec h3{font-size:18px;font-style:italic;font-weight:300;letter-spacing:-.01em;margin:0 0 6px;color:#f4f1ec}',
-    '.acct-sec .acct-row{padding:12px 0;border-top:1px solid rgba(244,241,236,.12);font-size:14.5px}',
-    '.acct-sec .acct-row small{color:#a8a6a1;margin-top:2px}',
+    '.acct-au{border:1px solid rgba(28,34,48,.25);background:transparent;color:#1C2230;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:300;cursor:pointer}',
+    '.acct-au.on{background:#1C2230;color:#f4f1ec;border-color:#1C2230;font-weight:400}',
+    '.acct-sec h3{font-size:18px;font-style:italic;font-weight:300;letter-spacing:-.01em;margin:0 0 6px;color:#1C2230}',
+    '.acct-sec .acct-row{padding:14px 0;border-top:1px solid rgba(28,34,48,.12);font-size:14.5px}',
+    '.acct-sec .acct-row small{color:#5c6270;margin-top:2px}',
     '.acct-sec .acct-card{margin:8px 0 0}',
     '.acct-sec .acct-muted{margin:6px 0 0;font-size:14px}',
     '.acct-page .acct-inl{flex:1;min-width:0}',
-    '.acct-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px 22px;margin-top:40px;padding-top:18px;border-top:1px solid rgba(244,241,236,.12)}',
-    '.acct-page .acct-foot a{color:#a8a6a1;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}',
+    '.acct-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px 22px;margin-top:40px;padding-top:18px;border-top:1px solid rgba(28,34,48,.12)}',
+    '.acct-page .acct-foot a{color:#5c6270;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -488,7 +471,7 @@
   };
 
   // ───────────── Page « Mon compte » ─────────────
-  var page = null;
+  var page = null, moreAuthors = false;
   function byId(id) { try { return (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (p) { return String(p.id) === String(id); }); } catch (e) { return null; } }
   function fmtDate(t) { try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
   function money(n) { return (Math.round(n * 100) / 100).toLocaleString(en() ? 'en-GB' : 'fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
@@ -571,13 +554,22 @@
       '<div class="acct-sec"><h3>' + T('Mes commandes', 'My orders') + '</h3>' +
         (orders === null ? '<p class="acct-muted">…</p>' : (orders.filter(function (o) { return current.indexOf(o) === -1; }).map(function (o) { return orderCard(o, false); }).join('') || (current.length ? '' : '<p class="acct-muted">' + T('Aucune commande pour l’instant.', 'No orders yet.') + '</p>'))) +
       '</div>' +
-      '<div class="acct-sec"><h3>' + T('Par e-mail', 'By email') + '</h3>' +
-        '<div class="acct-row"><div>' + T('Les nouvelles pièces de la semaine', 'The new pieces of the week') + '</div>' + sw(newsletter, 'newsletter', 'Newsletter', newsletter === null) + '</div>' +
-        // Le client choisit lui-même ses auteurs (rien de coché d'office, Tom, déc. 2026)
-        '<div class="acct-row" style="display:block"><div>' + T('Une nouvelle pièce de mes auteurs', 'A new piece from my authors') + '<small>' + T('Touchez les auteurs qui vous intéressent', 'Tap the authors you care about') + '</small></div><div class="acct-aus">' +
-          allBrands().map(function (b) { var on = picked.indexOf(b) !== -1; return '<button type="button" class="acct-au' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-au="' + esc(b) + '">' + esc(titleCase(b)) + '</button>'; }).join('') +
+      // Newsletter : un bouton S'abonner / Se désabonner (plus d'interrupteur, Tom, déc. 2026)
+      '<div class="acct-sec"><h3>' + T('Newsletter', 'Newsletter') + '</h3>' +
+        '<div class="acct-row"><div>' + T('Les nouvelles pièces de la semaine, par e-mail', 'The new pieces of the week, by email') + (newsletter ? '<small>' + T('Vous êtes abonné', 'You are subscribed') + '</small>' : '') + '</div>' +
+          (newsletter === null ? '' : newsletter ? '<button class="acct-btn3 lite" type="button" data-p="nl-off">' + T('Se désabonner', 'Unsubscribe') + '</button>' : '<button class="acct-btn3" type="button" data-p="nl-on">' + T('S’abonner', 'Subscribe') + '</button>') + '</div>' +
+      '</div>' +
+      // Alertes : un e-mail dès qu'arrive une pièce d'un auteur choisi (toutes les alertes au même endroit)
+      '<div class="acct-sec"><h3>' + T('Mes alertes', 'My alerts') + '</h3>' +
+        '<div class="acct-row" style="display:block"><div>' + T('Un e-mail dès qu’arrive une pièce de ces auteurs', 'An email as soon as a piece arrives from these authors') + '<small>' + (picked.length ? T('Touchez un auteur pour l’ajouter ou le retirer', 'Tap an author to add or remove it') : T('Touchez les auteurs qui vous intéressent', 'Tap the authors you care about')) + '</small></div><div class="acct-aus">' +
+          (function () {
+            var all = allBrands(), shown = moreAuthors ? all : all.slice(0, 6);
+            picked.forEach(function (b) { if (shown.indexOf(b) === -1) shown.push(b); });
+            return shown.map(function (b) { var on = picked.indexOf(b) !== -1; return '<button type="button" class="acct-au' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-au="' + esc(b) + '">' + esc(titleCase(b)) + '</button>'; }).join('') +
+              (all.length > shown.length ? '</div><button type="button" class="acct-more" data-p="more-authors">' + T('Voir plus', 'See more') + '</button><div>' : '');
+          })() +
         '</div></div>' +
-        (otherAlerts.length ? '<div class="acct-row" style="display:block">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
+        (otherAlerts.length ? '<div class="acct-row" style="display:block"><div>' + T('Alertes créées depuis la boutique', 'Alerts set from the shop') + '<small>' + T('Auteur, type de pièce, genre', 'Author, type of piece, gender') + '</small></div><div class="acct-aus">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div></div>' : '') +
       '</div>' +
       '<div class="acct-sec"><h3>' + T('Mon compte', 'My account') + '</h3>' +
         '<div class="acct-row"><input class="acct-inl" id="acct-name" maxlength="60" autocomplete="given-name" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"><button class="acct-btn2" type="button" data-p="name">OK</button></div>' +
@@ -633,6 +625,12 @@
       var on = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = true;
       setAuthorsAlert(on).then(function () { renderPage(); keepOpen('acct-d-alerts'); });
+    }
+    else if (a === 'more-authors') { moreAuthors = true; renderPage(); }
+    else if (a === 'nl-on' || a === 'nl-off') {
+      if (a === 'nl-off' && !confirm(T('Êtes-vous sûr de vouloir vous désabonner ?', 'Are you sure you want to unsubscribe?'))) return;
+      b.disabled = true;
+      api('newsletter', { on: a === 'nl-on' }).then(function (d) { if (d.ok) newsletter = d.newsletter; renderPage(); }).catch(function () { b.disabled = false; });
     }
     else if (a === 'newsletter') {
       var on2 = b.getAttribute('aria-checked') !== 'true';
