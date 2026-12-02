@@ -138,7 +138,9 @@
     '@media(max-width:900px){.acct-favbar{margin:0 0 8px;padding-top:22px}}',
     'body[data-page="favorites"] .acct-favbar{display:block}',
     '.acct-favbar:empty{display:none!important}',
-    '.acct-all{display:flex;align-items:center;justify-content:center;min-width:140px;padding:0 18px;white-space:nowrap;height:36px;margin:0 0 10px;border:0;border-radius:4px;background:#1C2230;color:#f4f1ec;font-family:var(--font-sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    // Retour discret, comme « Tous les auteurs » sur les pages auteurs (Tom : le gros bouton faisait tache)
+    '.acct-all{display:inline-block;margin:0 0 6px;padding:4px 0;border:0;background:none;color:var(--ink);font-family:var(--font-sans);font-size:14px;font-weight:300;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--text-dim);cursor:pointer}',
+
     '.acct-fl{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;cursor:pointer;color:var(--text-dim);font-family:var(--font-sans);font-size:12.5px;text-align:left;line-height:1.45}',
     '.acct-fl svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}',
     '.acct-fl u{text-decoration-color:rgba(127,127,127,.45);text-underline-offset:4px}',
@@ -778,7 +780,7 @@
       });
     }
     var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
-    var ALL = '<button class="acct-all" type="button" data-f="all">' + T('Tous les articles', 'All pieces') + '</button>';
+    var ALL = '<button class="acct-all" type="button" data-f="all">' + T('Tous les articles', 'All pieces') + '</button><br>';
     if (!token) {
       favbar.innerHTML = ALL + '<button class="acct-fl" type="button" data-f="login">' + I_USER + '<u>' + T('Retrouver vos favoris sur tous vos appareils', 'Find your favourites on all your devices') + '</u></button>';
       return;
