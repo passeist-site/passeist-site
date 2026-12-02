@@ -763,7 +763,7 @@ function enrichBrandSeo(products, soldIds, publishDir) {
     // portrait hébergé sur passeist.com = image de partage (og:image) au lieu du visuel générique
     html = html.replace(/(<img src="[^"]*" alt=")Portrait, [^"]*(")/, (m, a, b) => a + attr(name) + ', portrait · passéist' + b);
     // Ligne visible sous le nom : ce que cherchent les gens (« X vintage »), avec le nombre réel de pièces
-    if (avail.length) html = html.replace(/(<h1 class="brand-name">[^<]*<\/h1>)/, (m) => m + `\n  <p class="brand-avail"><a href="/shop?brand=${encodeURIComponent(avail[0].brand)}"><span class="lang-fr">${avail.length} pièce${many ? 's' : ''} ${attr(name)} vintage en vente</span><span class="lang-en">${avail.length} vintage ${attr(name)} piece${many ? 's' : ''} for sale</span></a></p>`);
+    if (avail.length) html = html.replace(/(<h1 class="brand-name">[^<]*<\/h1>)/, (m) => m + `\n  <p class="brand-avail"><a href="/shop?brand=${encodeURIComponent(avail[0].brand)}"><span class="lang-fr">${avail.length} pièce${many ? 's' : ''} ${attr(name)} en vente</span><span class="lang-en">${avail.length} ${attr(name)} piece${many ? 's' : ''} for sale</span></a></p>`);
     // Liste des pièces en vente pour Google (ItemList), en plus de la fiche de chaque pièce
     if (avail.length) {
       const il = { '@context': 'https://schema.org', '@type': 'ItemList', name: name + ' vintage en vente', numberOfItems: avail.length,

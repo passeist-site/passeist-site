@@ -8789,11 +8789,20 @@ function openDetail(id) {
     const start = () => setTimeout(() => preloadAround(curIdx || 0), 300);
     if (mainEl.complete) start(); else mainEl.addEventListener('load', start, { once: true });
   }
+  // Photo suivante affichée seulement une fois chargée : avant, son cadrage (cover) s'appliquait
+  // aussitôt à la photo 1 encore affichée, qui grossissait d'un coup (sursaut à la 1re ouverture, Tom déc. 2026)
+  let swapTok = 0;
+  function setMainPhoto(idx) {
+    const tok = ++swapTok, url = photos[idx];
+    const apply = () => { if (tok !== swapTok) return; mainEl.src = url; mainEl.dataset.idx = idx; };
+    const im = new Image(); im.src = url;
+    if (im.complete) { apply(); return; }
+    (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(apply, apply);
+  }
   function navigateMainPhoto(direction) {
     if (photos.length < 2) return;
     curIdx = (curIdx + direction + photos.length) % photos.length;
-    mainEl.src = photos[curIdx];
-    mainEl.dataset.idx = curIdx;
+    setMainPhoto(curIdx);
     thumbs.forEach((x, i) => x.classList.toggle('is-active', parseInt(x.dataset.idx) === curIdx));
     resetMainZoom(false);
     preloadAround(curIdx);
@@ -8952,8 +8961,7 @@ function openDetail(id) {
       const idx = parseInt(t.dataset.idx);
       if (window.innerWidth <= 920) {
         curIdx = idx;
-        mainEl.src = photos[idx];
-        mainEl.dataset.idx = idx;
+        setMainPhoto(idx);
         thumbs.forEach(x => x.classList.remove('is-active'));
         t.classList.add('is-active');
         // Reset zoom à chaque changement de photo
