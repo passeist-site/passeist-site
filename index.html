@@ -2262,10 +2262,10 @@ body[data-page="home"] .home-brands-strip { padding-top: 33px !important; paddin
 
 body[data-page="home"] .home-arrivals { padding-top: 64px !important; padding-bottom: 56px !important; }
 .hero-cta-below { position: relative; z-index: 5; text-align: center; }
-@media (max-width: 900px) { .hero-cta-below { padding: 0 0 40px; } body .hero-marquee { margin-top: 4px !important; margin-bottom: 12px !important; } }
+@media (max-width: 900px) { .hero-cta-below { padding: 0 0 40px; } body .hero-marquee { margin-top: -23px !important; margin-bottom: 12px !important; } }
 body .nl-title { text-wrap: balance; }
 @media (min-width: 901px) {
-  body .hero { padding-bottom: calc(var(--hero-card-h, 393px) * 1.25 + 99px) !important; }
+  body .hero { min-height: 0 !important; padding-bottom: calc(var(--hero-card-h, 393px) * 1.25 - 21px) !important; }
   body .hero-marquee { bottom: 39px !important; }
   .hero-cta-below { position: absolute; left: 0; right: 0; bottom: 40px; }
 }
@@ -3945,6 +3945,9 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 /* Espace sous « passéist. » ramené à 40 px, comme le reste de l'accueil (Tom, déc. 2026) */
 .hero-logo { margin-bottom: 40px !important; }
 @media (max-width: 900px) { .hero-logo { margin-bottom: 24px !important; } }
+/* Compteur au-dessus du haut (vide) des cartes du carrousel, sur ordinateur les cartes remontent jusqu'à lui */
+.hero-content { position: relative; z-index: 6; pointer-events: none; }
+.hero-content a, .hero-content button { pointer-events: auto; }
 /* Tous les titres de section de l'accueil à la même taille que « les auteurs » (Tom, déc. 2026) */
 @media (max-width: 900px) { .acct-band .ttl, body .nl-title { font-size: 32px !important; } }
 /* Section auteurs : même espace sous le bandeau (jusqu'aux lettres du titre) que entre les boutons et les bandeaux, 56 px */
