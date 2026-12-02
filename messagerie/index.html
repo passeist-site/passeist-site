@@ -40,6 +40,10 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .card .top { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--mute); margin-bottom: 6px; }
 .card .who { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card .last { font-size: 14px; color: var(--dim); line-height: 1.4; }
+/* Petite image de la pièce concernée (Tom, déc. 2026) */
+.card.has-pc { display: flex; gap: 12px; align-items: center; }
+.card .cbody { flex: 1; min-width: 0; }
+.card .cpc { width: 44px; height: 58px; object-fit: contain; background: #e6e6e6; border-radius: 6px; flex: none; }
 .card.unread .last { color: var(--ink); font-weight: 600; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5a7593; margin-right: 6px; }
 .empty, .hint { text-align: center; color: var(--mute); font-size: 14px; padding: 40px 24px; line-height: 1.6; }
@@ -258,9 +262,9 @@ async function showList() {
   }
   window.__convs = convs;
   $('convs').innerHTML = convs.length ? convs.map(c => `
-    <div class="card${c.unread ? ' unread' : ''}" data-id="${c.id}">
-      <div class="top"><span class="who">${c.unread ? '<span class="dot"></span>' : ''}${esc(c.name || c.email || 'Visiteur')}${c.account ? '<span class="acc">compte</span>' : ''}${c.product ? ' · ' + esc(c.product) : ''}</span><span>${when(c.updatedAt)}</span></div>
-      <div class="last">${c.lastFrom === 'passeist' ? 'Vous : ' : ''}${esc(c.last)}</div>
+    <div class="card${c.unread ? ' unread' : ''}${c.pid ? ' has-pc' : ''}" data-id="${c.id}">
+      ${c.pid ? `<img class="cpc" alt="" src="/img/${esc(c.pid)}-0-sm.webp" onerror="this.remove()">` : ''}<div class="cbody"><div class="top"><span class="who">${c.unread ? '<span class="dot"></span>' : ''}${esc(c.name || c.email || 'Visiteur')}${c.account ? '<span class="acc">compte</span>' : ''}${c.product ? ' · ' + esc(c.product) : ''}</span><span>${when(c.updatedAt)}</span></div>
+      <div class="last">${c.lastFrom === 'passeist' ? 'Vous : ' : ''}${esc(shortTxt(c.last) || (c.pid ? 'Une pièce' : c.last))}</div></div>
     </div>`).join('') : '<p class="nl-none">Aucune discussion pour l\'instant.</p>';
   document.querySelectorAll('.card').forEach(el => el.onclick = () => { location.hash = el.dataset.id; });
   renderTodo();
@@ -368,6 +372,8 @@ function scrollSale(id) {
   el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500);
 }
 
+// Lien d'une pièce retiré du texte : la carte de la pièce le remplace
+const shortTxt = t => String(t || '').replace(/https?:\/\/(?:www\.)?passeist\.com\/\S*/gi, '').trim();
 async function showConv(id) {
   current = id;
   document.body.classList.add('in-conv');
@@ -384,7 +390,7 @@ async function showConv(id) {
   $('main').innerHTML = `<div class="msgs">${pid ? `<a class="piece" id="piece" href="https://passeist.com/product/${pid}" target="_blank" rel="noopener"></a>` : ''}${clientCard(conv, client || {})}<p class="ctx">${ctx}</p>${conv.messages.map(m =>
     (m.pid ? `<a class="mpc" data-pid="${esc(m.pid)}" href="https://passeist.com/product/${esc(m.pid)}" target="_blank" rel="noopener"><img alt="" src="/img/${esc(m.pid)}-0-sm.webp"><span>Réf. ${esc(m.pid)}</span></a>` : '') +
     (m.img ? `<div class="m ${m.from} photo"><a href="${API}?action=media&conv=${encodeURIComponent(conv.id)}&k=${encodeURIComponent(m.img)}" target="_blank" rel="noopener"><img alt="Photo" src="${API}?action=media&conv=${encodeURIComponent(conv.id)}&k=${encodeURIComponent(m.img)}"></a><time>${when(m.at)}</time></div>`
-      : `<div class="m ${m.from}">${esc(m.text)}<time>${when(m.at)}${m.mailed ? ' · envoyé aussi par e-mail' : ''}</time></div>`)).join('')}</div>`;
+      : (m.pid && !shortTxt(m.text) ? '' : `<div class="m ${m.from}">${esc(m.pid ? shortTxt(m.text) : m.text)}<time>${when(m.at)}${m.mailed ? ' · envoyé aussi par e-mail' : ''}</time></div>`))).join('')}</div>`;
   // Pièces citées : titre de la pièce
   window.__pieces = window.__pieces || {};
   $('main').querySelectorAll('.mpc').forEach(a => {
@@ -399,7 +405,7 @@ async function showConv(id) {
   if (pid) (window.__pieces[pid] = window.__pieces[pid] || fetch('/.netlify/functions/orders?piece=' + pid, { headers: { 'x-admin-key': key } }).then(r => r.ok ? r.json() : null)).then(p => {
     if (!p || !$('piece')) return;
     $('piece').href = 'https://passeist.com' + p.url;
-    $('piece').innerHTML = `<img src="https://passeist.com${esc(p.img)}" alt=""><span>${esc(p.title)}<em>Réf. ${esc(p.id)} · voir la fiche</em></span>`;
+    $('piece').innerHTML = `<img src="/img/${esc(p.id)}-0-sm.webp" alt=""><span>${esc(p.title)}<em>Réf. ${esc(p.id)} · voir la fiche</em></span>`;
   }).catch(() => {});
   if (atBottom || !$('main').dataset.conv || $('main').dataset.conv !== id) $('main').scrollTop = $('main').scrollHeight;
   $('main').dataset.conv = id;

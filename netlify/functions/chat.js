@@ -235,7 +235,8 @@ exports.handler = async (event) => {
       if (body.lang === 'en' || body.lang === 'fr') conv.lang = body.lang;
       if (ac.sess) { conv.uid = ac.sess.uid; conv.email = ac.sess.user.email; if (ac.sess.user.name) conv.name = ac.sess.user.name; }
       const msg = { from: 'client', text, at: now };
-      const pid = String(body.pid || '').replace(/\D/g, '').slice(0, 12);
+      // Pièce citée : envoyée par la fiche, ou lien d'une pièce collé dans le message
+      const pid = String(body.pid || '').replace(/\D/g, '').slice(0, 12) || linkedPid(text);
       if (pid) msg.pid = pid;
       conv.messages.push(msg);
       conv.updatedAt = now;
@@ -299,7 +300,7 @@ exports.handler = async (event) => {
         convs: convs.slice(0, 100).map(c => {
           const last = c.messages[c.messages.length - 1] || {};
           return { id: c.id, updatedAt: c.updatedAt, name: c.name || '', email: c.email, product: c.product, account: !!c.uid,
-                   unread: c.unread || 0, last: last.img && !last.text ? '📷 Photo' : String(last.text || '').slice(0, 120), lastFrom: last.from };
+                   pid: convPid(c), unread: c.unread || 0, last: last.img && !last.text ? '📷 Photo' : String(last.text || '').slice(0, 120), lastFrom: last.from };
         }),
       });
     }
@@ -324,6 +325,7 @@ exports.handler = async (event) => {
       if (!conv) return json(404, { error: 'not found' });
       const now = Date.now();
       const msg = { from: 'passeist', text: buf ? '' : text, at: now };
+      { const lp = buf ? '' : linkedPid(text); if (lp) msg.pid = lp; }
       if (buf) {
         msg.img = crypto.randomBytes(8).toString('hex') + '.jpg';
         await store.set('media/' + id + '/' + msg.img, buf);
@@ -380,3 +382,14 @@ exports.handler = async (event) => {
     return json(500, { error: 'server' });
   }
 };
+
+// Lien d'une pièce du site collé dans un message (passeist.com/product/…-12345678) → sa référence
+function linkedPid(text) {
+  const m = String(text || '').match(/passeist\.com\/(?:en\/)?product\/[^\s?#]*?(\d{6,12})\b/i);
+  return m ? m[1] : '';
+}
+// Pièce dont parle la discussion (la plus récente citée), pour la vignette de la liste
+function convPid(c) {
+  for (let i = (c.messages || []).length - 1; i >= 0; i--) if (c.messages[i].pid) return c.messages[i].pid;
+  return (String(c.product || '').match(/réf\.\s*(\d{6,})/) || [])[1] || '';
+}

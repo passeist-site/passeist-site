@@ -9924,7 +9924,8 @@ function chatAdd(m) {
     box.appendChild(who);
     box.dataset.last = m.from;
   }
-  // Pièce citée : petite carte cliquable
+  // Pièce citée : petite carte cliquable (aussi quand un lien de pièce est collé dans le message)
+  if (!m.pid && m.text) { const lm = String(m.text).match(/passeist\.com\/(?:en\/)?product\/[^\s?#]*?(\d{6,12})\b/i); if (lm) m.pid = lm[1]; }
   if (m.pid && typeof PRODUCTS !== 'undefined') {
     const p = PRODUCTS.find(x => String(x.id) === String(m.pid));
     if (p) {
@@ -9945,8 +9946,9 @@ function chatAdd(m) {
     im.addEventListener('click', () => window.open(im.src, '_blank'));
     im.addEventListener('load', () => { box.scrollTop = box.scrollHeight; });
     el.appendChild(im);
-  } else el.textContent = m.text;
-  box.appendChild(el);
+  } else el.textContent = m.pid ? String(m.text || '').replace(/https?:\/\/(?:www\.)?passeist\.com\/\S*/gi, '').trim() : m.text;
+  // Lien de pièce retiré du texte : la carte le remplace (message vide = carte seule)
+  if (m.img || m.local || el.textContent) box.appendChild(el);
   box.scrollTop = box.scrollHeight;
   if (m.at > chatSince) chatSince = m.at;
 }
