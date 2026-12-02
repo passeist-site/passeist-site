@@ -3930,6 +3930,12 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .cart-total { font-size: 15px !important; }
 .cart-item-remove { font-size: 12px !important; }
 .detail-ref { font-size: 11.5px !important; }
+
+/* Tom, 2026-12-02 : le logo Plantation est écrit sur toute la largeur d'une photo carrée ;
+   en 3:4 recadré il était coupé. Photo entière, posée au centre de la carte. */
+.hbs-im img[src*="portrait-plantation"] { object-fit: contain; background: #fff; }
+/* Tom, 2026-12-02 : carrousel du haut agrandi sur téléphone (170 → 210 px, comme les portraits des auteurs) */
+@media (max-width: 900px) { .hero-marquee { height: 210px !important; } }
 </style>
 <script src="/assets/theme.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "760bd5eefd8943efa20c840107ff10c4"}'></script><!-- End Cloudflare Web Analytics -->
