@@ -1,11 +1,11 @@
 // Vérification de la mise en page (Tom, 2026-11-18 : « vérifier la mise en page en permanence dès
 // qu'on fait un changement »). À lancer avant de présenter toute modification visuelle :
-//   python3 -m http.server 8765 &   puis   node tools/check_layout.js [http://localhost:8765]
+//   python3 -m http.server 8765 &   puis   node tools/check_layout.js [http://localhost:8765] [--only accueil]
 // Écrans : accueil, boutique, fiche, panier, chat (départ et discussion) ; FR et EN ;
 // 360, 393, 430 et 1440 px. Signale : débordement horizontal, éléments cliquables qui se
 // chevauchent, texte coupé dans un bouton, blocs centrés décalés, erreurs JavaScript.
 const { chromium } = require('playwright');
-const BASE = process.argv[2] || 'http://localhost:8765';
+const BASE = process.argv.slice(2).find(a => /^https?:/.test(a)) || 'http://localhost:8765';
 const WIDTHS = [[360, 740, true], [393, 852, true], [430, 932, true], [1440, 900, false]];
 
 const avail = "PRODUCTS.find(q => !isSold(q))";
@@ -82,27 +82,40 @@ function audit() {
   return [...new Set(out)];
 }
 
+// Les 8 combinaisons langue × largeur tournent en parallèle (≈ 1 min au lieu de 4).
+// Contrôle rapide d'un petit changement : --only accueil,fiche (noms d'écrans, ou début de nom).
+const args = process.argv.slice(2), oi = args.indexOf('--only');
+const ONLY = oi >= 0 ? (args[oi + 1] || '').split(',').map(x => x.trim()).filter(Boolean) : null;
+const NAMES = Object.keys(SCREENS).filter(n => !ONLY || ONLY.some(o => n.startsWith(o)));
+if (!NAMES.length) { console.log('Aucun écran ne correspond à --only'); process.exit(2); }
+
 (async () => {
-  const b = await chromium.launch(); let total = 0;
-  for (const lang of ['fr', 'en']) for (const [w, h, mobile] of WIDTHS) {
+  const b = await chromium.launch();
+  const combos = ['fr', 'en'].flatMap(lang => WIDTHS.map(w => [lang, ...w]));
+  const results = await Promise.all(combos.map(async ([lang, w, h, mobile]) => {
+    const lines = []; let n = 0;
     const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
     await c.addInitScript(l => { try { localStorage.setItem('passeist_lang', l); localStorage.setItem('passeist_cookie_consent', 'rejected'); localStorage.setItem('passeist_country', 'FR'); } catch (e) {} }, lang);
     await c.route('**/.netlify/functions/chat**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"messages":[],"ok":true}' }));
     await c.route('**/.netlify/functions/sold-ids*', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ids":[]}' }));
     await c.route('**/.netlify/functions/relay-points*', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
-    for (const [nm, go] of Object.entries(SCREENS)) {
-      const p = await c.newPage(); const errs = [];
+    for (const nm of NAMES) {
+      const go = SCREENS[nm], p = await c.newPage(), errs = [];
       p.on('pageerror', e => errs.push(e.message));
       await p.goto(BASE + (go.url || '/'), { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
       if (typeof go === 'function') { try { await go(p); } catch (e) { errs.push('ouverture : ' + e.message.split('\n')[0]); } }
       await p.waitForTimeout(700);
+      // attendre la fin des transitions (panneaux qui glissent) : sous charge, 700 ms ne suffisent pas toujours
+      await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 3000))]));
       const pb = (await p.evaluate(audit)).concat(errs.map(e => 'erreur JS : ' + e));
-      if (pb.length) { total += pb.length; console.log(`✗ ${nm} · ${lang} · ${w}px\n   - ` + pb.join('\n   - ')); }
+      if (pb.length) { n += pb.length; lines.push(`✗ ${nm} · ${lang} · ${w}px\n   - ` + pb.join('\n   - ')); }
       await p.close();
     }
     await c.close();
-  }
+    return [n, lines];
+  }));
   await b.close();
-  console.log(total ? `\n${total} problème(s) de mise en page` : `Mise en page : aucun problème détecté (${Object.keys(SCREENS).length} écrans × 2 langues × 4 largeurs)`);
+  let total = 0; for (const [n, lines] of results) { total += n; lines.forEach(l => console.log(l)); }
+  console.log(total ? `\n${total} problème(s) de mise en page` : `Mise en page : aucun problème détecté (${NAMES.length} écrans × 2 langues × 4 largeurs)`);
   process.exit(total ? 1 : 0);
 })();

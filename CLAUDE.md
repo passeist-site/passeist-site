@@ -15,6 +15,8 @@ explicite**. Les règles CSS concernées dans `index.html` portent le commentair
 
 Après **tout** changement visuel (site, chat, panier, fiches), et avant de le montrer à Tom ou de
 le mettre en ligne : `python3 -m http.server 8765 &` puis `node tools/check_layout.js`.
+Pendant le travail, `node tools/check_layout.js --only accueil` (écrans touchés seulement, ~15 s) ;
+le contrôle complet (~2 min, en parallèle) reste obligatoire avant de montrer ou de mettre en ligne.
 Il contrôle accueil, boutique, fiche, panier et chat, en FR et EN, à 360, 393, 430 et 1440 px :
 débordements, chevauchements, textes coupés, blocs mal centrés, erreurs JavaScript. Tout
 problème signalé se corrige avant de présenter le travail. Demande de Tom (2026-11-18) :
