@@ -10007,6 +10007,9 @@ function paintChatAbout() {
   box.querySelector('b').textContent = p.brand + ' · ' + (en && p.type_en ? p.type_en : p.type) + ' · ' + p.price + ' €';
   box.querySelector('small').textContent = en ? 'Your question is about this piece' : 'Votre question porte sur cette pièce';
   box.querySelector('button').onclick = () => { chatAboutPid = ''; paintChatAbout(); };
+  // Un clic sur la pièce ouvre sa fiche
+  box.querySelector('img').style.cursor = box.querySelector('div').style.cursor = 'pointer';
+  box.querySelector('img').onclick = box.querySelector('div').onclick = () => { closeChat(); openDetail(p.id); };
   box.hidden = false;
 }
 function closeChat() {
