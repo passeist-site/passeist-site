@@ -185,6 +185,16 @@
     '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.9vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
     '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-sec{margin-top:30px}',
+    '.acct-sec h3{font-size:18px;font-style:italic;font-weight:300;letter-spacing:-.01em;margin:0 0 6px;color:#f4f1ec}',
+    '.acct-sec .acct-row{padding:12px 0;border-top:1px solid rgba(244,241,236,.12);font-size:14.5px}',
+    '.acct-sec .acct-row small{color:#a8a6a1;margin-top:2px}',
+    '.acct-sec .acct-card{margin:8px 0 0}',
+    '.acct-sec .acct-muted{margin:6px 0 0;font-size:14px}',
+    '.acct-page .acct-inl{flex:1;min-width:0}',
+    '.acct-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px 22px;margin-top:40px;padding-top:18px;border-top:1px solid rgba(244,241,236,.12)}',
+    '.acct-page .acct-foot a{color:#a8a6a1;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}',
+    'body.acct-open{overflow:hidden}body.acct-open .acct-page.open{overscroll-behavior:contain}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -318,11 +328,12 @@
           '<button class="acct-btn cream" type="submit" id="acct-ok">' + T('Valider', 'Confirm') + '</button>' +
         '</form>' +
         '<p class="acct-small">' + (localFavs().length ? T('Vos favoris de ce téléphone seront ajoutés à votre compte.', 'Your favourites from this device will be added to your account.') + '<br>' : '') +
-          '<button type="button" data-a="resend">' + T('Renvoyer le code', 'Resend the code') + '</button> · <button type="button" data-a="back">' + T('Changer d’adresse', 'Change email') + '</button></p>';
+          '<button type="button" data-a="resend" id="acct-resend">' + T('Renvoyer le code', 'Resend the code') + '</button> · <button type="button" data-a="back">' + T('Changer d’adresse', 'Change email') + '</button></p>';
       var c = document.getElementById('acct-code');
       c.addEventListener('input', function () { c.value = c.value.replace(/\D/g, '').slice(0, 6); showErr(''); if (c.value.length === 6) verify(); });
       document.getElementById('acct-f-code').addEventListener('submit', function (e) { e.preventDefault(); verify(); });
       setTimeout(function () { try { c.focus(); } catch (e) {} }, 60);
+      resendTick();
     }
     sh.querySelectorAll('[data-a]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -334,6 +345,15 @@
       });
     });
   }
+  // Un seul code toutes les 60 s : le lien « Renvoyer » attend (Tom : « on reçoit plein de mails »)
+  var codeAt = 0, tickT = 0;
+  function resendTick() {
+    clearTimeout(tickT);
+    var r = document.getElementById('acct-resend'); if (!r) return;
+    var left = Math.ceil((codeAt + 60e3 - Date.now()) / 1000);
+    if (left > 0) { r.disabled = true; r.textContent = T('Renvoyer le code dans ', 'Resend the code in ') + left + ' s'; tickT = setTimeout(resendTick, 1000); }
+    else { r.disabled = false; r.textContent = T('Renvoyer le code', 'Resend the code'); }
+  }
   function sendCode(resend) {
     var inp = document.getElementById('acct-mail');
     var nlBox = document.getElementById('acct-nl'); if (nlBox) nlOpt = !!nlBox.checked;
@@ -342,8 +362,9 @@
     var btn = document.getElementById('acct-send'); if (btn) { btn.disabled = true; btn.textContent = T('Envoi…', 'Sending…'); }
     api('code', { email: email, lang: en() ? 'en' : 'fr', website: (document.getElementById('acct-hp') || {}).value || '' }).then(function (d) {
       if (d.ok) {
+        codeAt = d.wait ? Date.now() - (60 - d.wait) * 1000 : Date.now();
         pendingEmail = email; step = 'code'; renderSheet();
-        if (resend) showErr(T('Nouveau code envoyé.', 'New code sent.'));
+        if (resend && !d.wait) showErr(T('Code renvoyé. Le précédent reste valable.', 'Code sent again. The previous one still works.'));
       } else {
         if (btn) { btn.disabled = false; btn.textContent = T('Recevoir mon code', 'Get my code'); }
         showErr(d._status === 429 ? T('Trop de demandes. Réessayez dans un moment.', 'Too many requests. Please try again shortly.') : T('L’e-mail n’a pas pu partir. Réessayez.', 'The email could not be sent. Please try again.'));
@@ -488,7 +509,7 @@
       '<div class="d">' + T('Commande du ', 'Ordered on ') + fmtDate(o.at) + (o.relay ? '<br>' + T('Retrait : ', 'Pickup: ') + esc(o.relay) : '') + '</div></div></div>' +
       (full ? '<div class="acct-steps">' + steps + '</div><div class="acct-stepl">' + labels + '</div>' : '') +
       '<div class="acct-acts">' +
-        (o.track ? '<a href="' + esc(o.track) + '" target="_blank" rel="noopener">' + T('Suivre le colis →', 'Track the parcel →') + '</a>' : '') +
+        (o.track ? '<a href="' + esc(o.track) + '" target="_blank" rel="noopener">' + T('Suivre le colis', 'Track the parcel') + '</a>' : '') +
         (o.receipt ? '<a href="' + esc(o.receipt) + '" target="_blank" rel="noopener">' + T('Reçu', 'Receipt') + '</a>' : '') +
         '<button type="button" data-ask="' + esc(fmtDate(o.at)) + '">' + T('Une question ?', 'A question?') + '</button>' +
       '</div></div>';
@@ -502,7 +523,13 @@
     localFavs().forEach(function (id) { var p = byId(id); if (p && p.brand) set[String(p.brand).toUpperCase()] = 1; });
     return Object.keys(set).sort();
   }
-  function titleCase(b) { return String(b).toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); }); }
+  // Nom d'auteur tel qu'écrit sur le site (« Comme des Garçons », « 45RPM »), sinon capitales initiales
+  var BRAND_NAMES = null;
+  function titleCase(b) {
+    var k = String(b).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
+    if (!BRAND_NAMES) { BRAND_NAMES = {}; document.querySelectorAll('.hbs-n').forEach(function (e) { var t = e.textContent.trim(); BRAND_NAMES[t.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '')] = t; }); }
+    return BRAND_NAMES[k] || String(b).toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); });
+  }
   function alertLabel(a) {
     var parts = [];
     if (a.brands && a.brands.length) parts.push(a.brands.map(titleCase).join(', '));
@@ -523,40 +550,28 @@
     var brands = favBrands();
     var canFace = pkOK && !pkHere();
     var unread = 0;
+    // Page simplifiée (Tom, déc. 2026) : plus de cartes ni de rubriques repliées, tout se lit d'un coup
+    var sw = function (on, p, label, dis) { return '<button class="acct-sw" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-p="' + p + '"' + (dis ? ' disabled' : '') + ' aria-label="' + label + '"></button>'; };
+    var names = (authorAlert && authorAlert.brands && authorAlert.brands.length ? authorAlert.brands : brands).map(titleCase);
+    var hasFace = me.passkeys && me.passkeys.length;
     w.innerHTML =
-      '<button class="acct-close" type="button" data-p="close" aria-label="' + T('Fermer', 'Close') + '">✕</button>' +
       '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '</div>' +
       '<div class="acct-mail">' + esc(me.email) + '</div>' +
-      (orders === null ? '<div class="acct-card acct-muted">' + T('Chargement de vos commandes…', 'Loading your orders…') + '</div>' : current.map(function (o) { return orderCard(o, true); }).join('')) +
-      (newsletter === false && !me.nlAsked ? '<div class="acct-card"><div class="acct-face">' + I_HEART.replace('<svg', '<svg style="width:26px;height:26px"') + '<div>' + T('Recevoir chaque semaine la sélection des nouvelles pièces ?', 'Get the weekly selection of new pieces?') + '<small>' + T('Désinscription en un clic.', 'Unsubscribe in one click.') + '</small></div></div><div class="acct-acts" style="justify-content:flex-end;margin-top:10px"><button type="button" data-p="nl-no" class="acct-no">' + T('Non merci', 'No thanks') + '</button><button class="acct-btn2" type="button" data-p="nl-yes">' + T('Oui', 'Yes') + '</button></div></div>' : '') +
-      (canFace ? '<div class="acct-card"><div class="acct-face">' + I_FACE + '<div>' + T('Face ID / empreinte', 'Face ID / fingerprint') + '<small id="acct-face-msg">' + T('Pour vous reconnecter sans code, y compris sur vos autres appareils Apple ou Google.', 'Sign in again without a code, including on your other Apple or Google devices.') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div></div>' : '') +
-      '<div class="acct-list">' +
-        '<details id="acct-d-alerts"><summary><div>' + T('Mes alertes', 'My alerts') + '<small>' + (authorAlert ? esc(alertLabel(authorAlert)) : otherAlerts.length ? esc(alertLabel(otherAlerts[0])) : T('Nouvelles pièces de vos auteurs', 'New pieces from your authors')) + '</small></div></summary><div class="acct-body">' +
-          '<div class="acct-row"><div>' + T('Nouvelles pièces de mes auteurs', 'New pieces from my authors') + '<small>' + (brands.length ? esc(brands.map(titleCase).join(', ')) : T('Ajoutez des favoris pour choisir vos auteurs', 'Add favourites to pick your authors')) + '</small></div>' +
-            '<button class="acct-sw" type="button" role="switch" aria-checked="' + (authorAlert ? 'true' : 'false') + '" data-p="authors"' + (brands.length || authorAlert ? '' : ' disabled') + ' aria-label="' + T('Alerte auteurs', 'Authors alert') + '"></button></div>' +
-          (otherAlerts.length ? '<div class="acct-row" style="display:block"><small>' + T('Autres alertes', 'Other alerts') + '</small>' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
-          '<div class="acct-row"><div>' + T('Nouvelles pièces chaque semaine', 'New pieces every week') + '<small>' + T('La sélection de la semaine par e-mail', 'The week’s selection by email') + '</small></div>' +
-            '<button class="acct-sw" type="button" role="switch" aria-checked="' + (newsletter ? 'true' : 'false') + '" data-p="newsletter"' + (newsletter === null ? ' disabled' : '') + ' aria-label="' + T('Newsletter', 'Newsletter') + '"></button></div>' +
-        '</div></details>' +
-        '<details id="acct-d-sizes"><summary><div>' + T('Mes tailles', 'My sizes') + '<small>' + ([sizes.top && T('Hauts ', 'Tops ') + sizes.top, sizes.bottom && T('Bas ', 'Bottoms ') + sizes.bottom, sizes.shoes && T('Chaussures ', 'Shoes ') + sizes.shoes].filter(Boolean).join(' · ') || T('Pour des conseils plus justes', 'For more accurate advice')) + '</small></div></summary><div class="acct-body">' +
-          '<div class="acct-row"><div>' + T('Hauts', 'Tops') + '</div>' + sel('acct-s-top', TOPS, sizes.top) + '</div>' +
-          '<div class="acct-row"><div>' + T('Bas', 'Bottoms') + '</div>' + sel('acct-s-bottom', BOTTOMS, sizes.bottom) + '</div>' +
-          '<div class="acct-row"><div>' + T('Chaussures', 'Shoes') + '</div>' + sel('acct-s-shoes', SHOES, sizes.shoes) + '</div>' +
-          '<p class="acct-muted">' + T('passéist les voit quand vous écrivez, pour vous conseiller.', 'passéist sees them when you write, to advise you.') + '<span class="acct-saved" id="acct-s-ok"></span></p>' +
-        '</div></details>' +
-        '<details id="acct-d-orders"><summary><div>' + T('Commandes et reçus', 'Orders and receipts') + '<small>' + (orders === null ? '…' : orders.length ? orders.length + T(' commande(s)', ' order(s)') : T('Aucune commande avec cette adresse', 'No order with this email')) + '</small></div></summary><div class="acct-body">' +
-          ((orders || []).map(function (o) { return orderCard(o, false); }).join('') || '<p class="acct-muted">' + T('Vos prochaines commandes apparaîtront ici, avec leur suivi.', 'Your next orders will appear here, with tracking.') + '</p>') +
-        '</div></details>' +
-        '<details id="acct-d-me"><summary><div>' + T('Mon prénom', 'My first name') + '<small>' + (nm || T('Pour que passéist vous appelle par votre prénom', 'So passéist can call you by name')) + '</small></div></summary><div class="acct-body">' +
-          '<div class="acct-row"><input class="acct-inl" id="acct-name" maxlength="60" autocomplete="given-name" value="' + nm + '" placeholder="' + T('Prénom', 'First name') + '"><button class="acct-btn2" type="button" data-p="name">OK</button></div>' +
-        '</div></details>' +
-        '<details id="acct-d-data"><summary><div>' + T('Mes données', 'My data') + '<small>' + T('Face ID, export, confidentialité', 'Face ID, export, privacy') + '</small></div></summary><div class="acct-body">' +
-          (me.passkeys && me.passkeys.length ? '<div class="acct-row"><div>Face ID / ' + T('empreinte', 'fingerprint') + '<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
-          '<div class="acct-row"><div>' + T('Télécharger mes données', 'Download my data') + '<small>' + T('Compte, messages, alertes, commandes', 'Account, messages, alerts, orders') + '</small></div><button class="acct-btn2 lite" type="button" data-p="export">' + T('Télécharger', 'Download') + '</button></div>' +
-          '<div class="acct-row"><div><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><small>' + T('Client depuis le ', 'Customer since ') + fmtDate(me.since) + '</small></div></div>' +
-        '</div></details>' +
+      (orders === null ? '' : current.map(function (o) { return orderCard(o, true); }).join('')) +
+      '<div class="acct-sec"><h3>' + T('Mes commandes', 'My orders') + '</h3>' +
+        (orders === null ? '<p class="acct-muted">…</p>' : (orders.filter(function (o) { return current.indexOf(o) === -1; }).map(function (o) { return orderCard(o, false); }).join('') || (current.length ? '' : '<p class="acct-muted">' + T('Aucune commande pour l’instant.', 'No orders yet.') + '</p>'))) +
       '</div>' +
-      '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="delete">' + T('Supprimer mon compte', 'Delete my account') + '</button></div>';
+      '<div class="acct-sec"><h3>' + T('Par e-mail', 'By email') + '</h3>' +
+        '<div class="acct-row"><div>' + T('Les nouvelles pièces de la semaine', 'The new pieces of the week') + '</div>' + sw(newsletter, 'newsletter', 'Newsletter', newsletter === null) + '</div>' +
+        (names.length ? '<div class="acct-row"><div>' + T('Dès qu’arrive une pièce de ', 'As soon as a piece arrives from ') + esc(names.join(', ')) + '<small>' + T('les auteurs de vos favoris', 'the authors in your favourites') + '</small></div>' + sw(authorAlert, 'authors', T('Alerte auteurs', 'Authors alert')) + '</div>' : '') +
+        (otherAlerts.length ? '<div class="acct-row" style="display:block">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div>' : '') +
+      '</div>' +
+      '<div class="acct-sec"><h3>' + T('Mon compte', 'My account') + '</h3>' +
+        '<div class="acct-row"><input class="acct-inl" id="acct-name" maxlength="60" autocomplete="given-name" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"><button class="acct-btn2" type="button" data-p="name">OK</button></div>' +
+        (canFace ? '<div class="acct-row"><div>' + T('Se connecter avec Face ID', 'Sign in with Face ID') + '<small id="acct-face-msg">' + T('Sans code, sur cet appareil', 'No code, on this device') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div>'
+          : hasFace ? '<div class="acct-row"><div>Face ID<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
+      '</div>' +
+      '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="export">' + T('Mes données', 'My data') + '</button><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><button type="button" data-p="delete">' + T('Supprimer le compte', 'Delete account') + '</button></div>';
     void unread;
     if (canFace) prepPkRegister();
     w.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { pageAction(b.getAttribute('data-p'), b); }); });
@@ -672,6 +687,14 @@
     }
   }
   window.addEventListener('popstate', function () { if (page && page.classList.contains('open') && location.pathname !== '/compte') closePage(true); });
+  // Logo, liens du menu, panier, favoris, discussion : on quitte la page compte (le logo ne
+  // ramenait pas à l'accueil, Tom, déc. 2026). L'icône du compte et le menu ☰ la laissent ouverte.
+  document.addEventListener('click', function (e) {
+    if (!page || !page.classList.contains('open')) return;
+    var t = e.target.closest && e.target.closest('.topbar .logo, .topbar a, .topbar button, #mobile-nav a');
+    if (!t || t.id === 'topbar-acct' || t.id === 'mnav-acct' || t.id === 'nav-toggle' || t.closest('#nav-toggle')) return;
+    closePage(false, true);
+  }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (ov && ov.classList.contains('open')) closeSheet(); else closePage(); } });
   window.openAccount = function () { if (token) openPage(); else openSheet(); };
   window.acctLogin = function (cb) { if (token) { if (cb) cb(); return; } openSheet(cb); };

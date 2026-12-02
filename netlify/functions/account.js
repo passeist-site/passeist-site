@@ -205,9 +205,14 @@ exports.handler = async (event) => {
       const uid = A.uidOf(email);
       const prev = (await st.get('c/' + uid, { type: 'json' })) || {};
       const sent = (prev.sent || []).filter(t => t > Date.now() - 3600e3);
+      // Un code toutes les 60 s au plus : sinon on ne renvoie rien, le dernier code reste bon
+      const last = sent.length ? Math.max(...sent) : 0;
+      if (Date.now() - last < 60e3) return json(200, { ok: true, wait: Math.ceil((last + 60e3 - Date.now()) / 1000) });
       if (sent.length >= 5) return json(429, { error: 'too many' });
       const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-      await st.setJSON('c/' + uid, { h: A.sha(uid + ':' + code), exp: Date.now() + 15 * 60e3, tries: 0, sent: [...sent, Date.now()], email, lang });
+      // Les codes encore valables restent bons : peu importe lequel des e-mails le client ouvre
+      const codes = [...(prev.codes || (prev.h ? [{ h: prev.h, exp: prev.exp }] : [])).filter(c => c.exp > Date.now()), { h: A.sha(uid + ':' + code), exp: Date.now() + 15 * 60e3 }].slice(-3);
+      await st.setJSON('c/' + uid, { codes, tries: prev.codes ? (prev.tries || 0) : 0, sent: [...sent, Date.now()], email, lang });
       let mailed = false;
       try { mailed = await mailCode(email, uid, code, lang); } catch (e) { console.error('code e-mail :', e.message); }
       if (!mailed) return json(502, { error: 'mail' });
@@ -222,8 +227,10 @@ exports.handler = async (event) => {
       const code = String(body.code || '').replace(/\D/g, '');
       if (!uid || code.length !== 6) return json(400, { error: 'code' });
       const c = await st.get('c/' + uid, { type: 'json' });
-      if (!c || !c.h || c.exp < Date.now() || c.tries >= 5) return json(400, { error: 'expired' });
-      const ok = crypto.timingSafeEqual(Buffer.from(c.h), Buffer.from(A.sha(uid + ':' + code)));
+      const valid = c ? (c.codes || (c.h ? [{ h: c.h, exp: c.exp }] : [])).filter(x => x.exp > Date.now()) : [];
+      if (!valid.length || c.tries >= 5) return json(400, { error: 'expired' });
+      const hh = Buffer.from(A.sha(uid + ':' + code));
+      const ok = valid.some(x => crypto.timingSafeEqual(Buffer.from(x.h), hh));
       if (!ok) { c.tries = (c.tries || 0) + 1; await st.setJSON('c/' + uid, c); return json(400, { error: 'wrong', left: Math.max(0, 5 - c.tries) }); }
       await st.setJSON('c/' + uid, { sent: c.sent || [] });            // code utilisé
       let user = await st.get('u/' + uid, { type: 'json' });
