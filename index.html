@@ -3939,6 +3939,9 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .hero-cta, .hbs-cta, .acct-band .cta, .nl-form button { min-width: 140px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box; justify-content: center; }
 /* La liste des auteurs remontait de 20 px sur téléphone et mordait sur le bandeau compte */
 .acct-band + .home-brands-strip { margin-top: 0 !important; }
+/* Bandeau compte : mêmes marges que le bandeau newsletter (Tom, déc. 2026) */
+.acct-band { min-height: 220px !important; }
+@media (min-width: 901px) { .acct-band { min-height: 205px !important; } }
 /* Bandeaux compte et newsletter : même espace au-dessus des lettres du titre que sous le bouton (Tom, déc. 2026) */
 @media (min-width: 901px) { body .nl { padding-bottom: 13px !important; } .acct-band { padding-bottom: 13px !important; } }
 /* Tom, 2026-12-02 : carrousel du haut agrandi sur téléphone (170 → 210 px, comme les portraits des auteurs) */
