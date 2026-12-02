@@ -166,7 +166,7 @@ function buildDetailHtml(p, sold, imgReorder, imgSuffix, validatedLocal, publish
     </div>
   </div>
   <section class="similar-section" id="d-similar"${simHtml ? '' : ' hidden'}>
-    <div class="similar-title">Articles similaires</div>
+    <div class="similar-title">dans le même esprit</div>
     <div class="similar-marquee" id="d-similar-marquee">
       <div class="similar-track" id="d-similar-track">${simHtml}</div>
     </div>

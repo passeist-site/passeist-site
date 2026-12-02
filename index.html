@@ -1323,10 +1323,11 @@ body[data-page="favorites"] { overflow-x: clip; overflow-y: visible; height: aut
   max-width: 100%;
 }
 .similar-title {
-  font-family: var(--font-mono);
-  font-size: 10px; color: var(--ink);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
+  /* Même voix que les titres de l'accueil (« les auteurs », « nouveautés ») (déc. 2026) */
+  font-family: var(--font-sans);
+  font-style: italic; font-weight: 300;
+  font-size: 26px; color: var(--ink);
+  letter-spacing: -0.02em; line-height: 1.15;
   margin-bottom: 18px;
 }
 .similar-marquee {
@@ -1563,7 +1564,7 @@ body[data-page="favorites"] { overflow-x: clip; overflow-y: visible; height: aut
   margin-top: 20px; font-size: 11px;
   color: var(--text-mute); line-height: 1.8;
   font-weight: 300;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans); font-size: 12px; line-height: 1.6;
   letter-spacing: 0;
 }
 /* Réf produit, minuscule, discret, clic = copie ID. Usage interne Tom (gestion commandes). */
@@ -1979,7 +1980,7 @@ html[lang="fr"] .cookie-banner .lang-en { display: none !important; }
 /* ============ HOME BRANDS STRIP ============ */
 /* Auteurs en portraits (déc. 2026) : cartes de la taille des photos des carrousels
    (iPhone 158 x 210, ordinateur --hero-card-h), on fait glisser du doigt */
-.hbs-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+.hbs-row { display: flex; gap: 10px; overflow-x: auto; overflow-anchor: none; scrollbar-width: none; scroll-snap-type: x proximity;
   width: 100vw; margin: 0 0 34px calc(50% - 50vw); padding: 0 20px 4px; scroll-padding-left: 20px; text-align: left; }
 .hbs-row::-webkit-scrollbar { display: none; }
 .hbs-p { flex: 0 0 auto; width: 158px; scroll-snap-align: start; color: var(--ink); text-decoration: none; }
@@ -2243,6 +2244,29 @@ body:not([data-page]) .nl, body:not([data-page]):not(.detail-open) .footer { dis
 .nl-legal { margin-top: 10px; font-size: 11px; line-height: 1.5; color: var(--text-mute); }
 .nl-legal a { color: var(--text-dim); text-decoration: underline; cursor: pointer; }
 .nl-done { font-size: 14px; color: var(--ink); padding: 10px 0 4px; }
+/* Les deux bandeaux bleu nuit de l'accueil (newsletter et compte) : même hauteur,
+   mêmes marges, même titre (Tom, déc. 2026) */
+body .nl { padding: 0 24px !important; min-height: var(--band-h, 330px); align-items: center; }
+body .nl .nl-card { padding: 0 !important; }
+body .nl-title { font-style: italic; font-weight: 300; font-size: clamp(28px, 2.6vw, 38px); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 10px; }
+body .nl-txt { font-size: 15px; line-height: 1.6; margin-bottom: 16px; text-wrap: balance; }
+body .nl-form { max-width: 400px; margin: 0 auto; }
+/* Accueil lisible (Tom, déc. 2026) : 64 px au-dessus de chaque titre de section,
+   56 px sous chaque bouton, filet entre les deux sections claires du haut */
+body[data-page="home"] .home-brands-strip { padding-top: 64px !important; padding-bottom: 56px !important; position: relative; }
+body[data-page="home"] .home-brands-strip::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: rgba(28,34,48,0.14); }
+body[data-page="home"] .home-arrivals { padding-top: 64px !important; padding-bottom: 56px !important; }
+.hero-cta-below { position: relative; z-index: 5; text-align: center; }
+@media (max-width: 900px) { .hero-cta-below { padding: 0 0 56px; } body .hero-marquee { margin-top: 4px !important; margin-bottom: 28px !important; } }
+body .nl-title { text-wrap: balance; }
+@media (min-width: 901px) {
+  body .hero { padding-bottom: calc(var(--hero-card-h, 393px) * 1.25 + 190px) !important; }
+  body .hero-marquee { bottom: 136px !important; }
+  .hero-cta-below { position: absolute; left: 0; right: 0; bottom: 56px; }
+}
+@media (min-width: 901px) { body[data-page="home"] .home-brands-strip::before { left: 56px; right: 56px; } }
+:root { --band-h: 236px; }
+@media (min-width: 901px) { :root { --band-h: 220px; } }
 .nl.sent .nl-form, .nl.sent .nl-legal { display: none; }
 html[lang="en"] .nl .lang-fr { display: none !important; }
 html[lang="fr"] .nl .lang-en { display: none !important; }
@@ -4000,11 +4024,12 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
     <p class="hero-tagline"><em>mode d'auteur</em> japonaise</p>
     <!-- Compteur : pièces en vente · auteurs (Tom, 2026-11-12) ; hauteur réservée, rempli au chargement -->
     <p class="hero-count" id="hero-count" aria-live="off">&nbsp;</p>
-    <button class="hero-cta" onclick="goPage('shop')"><span>Explorer</span><span class="arrow-symbol">→</span></button>
   </div>
   <div class="hero-marquee" id="hero-marquee" aria-hidden="true">
     <div class="hero-marquee-track" id="hero-marquee-track"></div>
   </div>
+  <!-- Bouton sous le carrousel, comme « Tout voir » et « Voir plus » (Tom, déc. 2026) -->
+  <div class="hero-cta-below"><button class="hero-cta" onclick="goPage('shop')"><span>Explorer</span></button></div>
 </section>
 
 <!-- HOME BRANDS STRIP (visible uniquement quand body[data-page="home"]) -->
@@ -4032,7 +4057,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
       <a class="hbs-p" href="/marques/noir-kei-ninomiya"><span class="hbs-im"><img src="/img/portrait-kei-ninomiya.jpg" alt="Noir Kei Ninomiya, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Noir Kei Ninomiya</span><span class="hbs-c" data-n="Noir Kei Ninomiya"></span></a>
       <a class="hbs-p" href="/marques/fumito-ganryu"><span class="hbs-im"><img src="/img/portrait-fumito-ganryu.jpg" alt="Fumito Ganryu, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Fumito Ganryu</span><span class="hbs-c" data-n="Fumito Ganryu"></span></a>
     </div>
-    <a href="/marques" class="hbs-cta"><span>Tout voir</span><span class="arrow-symbol">→</span></a>
+    <a href="/marques" class="hbs-cta"><span>Tout voir</span></a>
   </div>
 </section>
 
@@ -4040,7 +4065,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 <section class="home-arrivals" id="home-arrivals" aria-label="Nouveautés">
   <div class="ha-title" id="ha-title">nouveautés</div>
   <div class="ha-track" id="ha-track"></div>
-  <a href="/shop" class="hbs-cta ha-cta" onclick="event.preventDefault();goPage('shop');var r=document.getElementById('filter-reset');if(r)r.click();window.scrollTo(0,0)"><span id="ha-cta-txt">Voir plus</span><span class="arrow-symbol">→</span></a>
+  <a href="/shop" class="hbs-cta ha-cta" onclick="event.preventDefault();goPage('shop');var r=document.getElementById('filter-reset');if(r)r.click();window.scrollTo(0,0)"><span id="ha-cta-txt">Voir plus</span></a>
 </section>
 
 <!-- SHOP / ARCHIVE (shared layout) -->
@@ -4340,7 +4365,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   </div>
   <!-- Carrousel articles similaires (boucle infinie + tactile type hero-marquee) -->
   <section class="similar-section" id="d-similar" hidden>
-    <div class="similar-title">Articles similaires</div>
+    <div class="similar-title">dans le même esprit</div>
     <div class="similar-marquee" id="d-similar-marquee">
       <div class="similar-track" id="d-similar-track"></div>
     </div>
@@ -4682,7 +4707,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 <!-- Vus récemment (accueil et boutique) : les dernières pièces regardées,
      gardées dans le navigateur du visiteur. Rempli par renderRecent(). -->
 <section class="similar-section recent-section" id="recent" hidden>
-  <div class="similar-title" id="recent-title">Vus récemment</div>
+  <div class="similar-title" id="recent-title">vus récemment</div>
   <div class="recent-track" id="recent-track"></div>
 </section>
 
@@ -4718,8 +4743,8 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 <section id="auteur-page" class="marques-spa" style="display:none"></section>
 <section class="nl" id="newsletter" aria-label="Newsletter">
   <div class="nl-card">
-    <div class="nl-title"><span class="lang-fr">Nouvelles pièces</span><span class="lang-en">New pieces</span></div>
-    <p class="nl-txt"><span class="lang-fr">Chaque semaine, une sélection de nos nouveautés.</span><span class="lang-en">Every week, a selection of our new arrivals.</span></p>
+    <div class="nl-title"><span class="lang-fr">newsletter</span><span class="lang-en">newsletter</span></div>
+    <p class="nl-txt"><span class="lang-fr">Les pièces de la semaine, par e-mail.</span><span class="lang-en">The week’s pieces, by email.</span></p>
     <form class="nl-form" onsubmit="subscribeNewsletter(event)">
       <input type="email" name="email" required autocomplete="email" placeholder="E-mail" aria-label="E-mail">
       <!-- Piège à robots : invisible pour les visiteurs, rempli seulement par les robots -->
@@ -8228,7 +8253,7 @@ document.getElementById('sort-select').addEventListener('change',   e => { activ
     });
     // Du plus grand nombre de pièces disponibles au plus petit (Tom, déc. 2026)
     const row = document.querySelector('.hbs-row');
-    if (row) [...row.querySelectorAll('.hbs-p')].sort((a, b) => (+b.dataset.count || 0) - (+a.dataset.count || 0)).forEach(a => row.appendChild(a));
+    if (row) { [...row.querySelectorAll('.hbs-p')].sort((a, b) => (+b.dataset.count || 0) - (+a.dataset.count || 0)).forEach(a => row.appendChild(a)); row.scrollLeft = 0; }
   };
   window.renderHeroCount = function () {
     const el = document.getElementById('hero-count');
@@ -8316,7 +8341,7 @@ document.getElementById('sort-select').addEventListener('change',   e => { activ
     if (page !== 'shop' || items.length < 2) { sec.hidden = true; track.innerHTML = ''; return; }
     const en = window.__lang === 'en';
     // Accueil : en minuscules comme « les auteurs » et « nouveautés »
-    document.getElementById('recent-title').textContent = page === 'home' ? (en ? 'recently viewed' : 'vus récemment') : (en ? 'Recently viewed' : 'Vus récemment');
+    document.getElementById('recent-title').textContent = (en ? 'recently viewed' : 'vus récemment');
     track.innerHTML = items.map(x => {
       const g = getGender(x) ? (window.tGender ? window.tGender(x) : getGender(x)) : '';
       const sz = (window.formatSize ? window.formatSize(x.size) : x.size) + (g ? ' · ' + g : '');
@@ -11839,7 +11864,7 @@ window.subscribeNewsletter = function (e) {
       'detail.cart': 'Ajouter au panier',
       'detail.contact': 'Demander un renseignement',
       'detail.availability': "Chaque pièce étant unique et référencée sur plusieurs plateformes, votre commande sera validée après une courte vérification de disponibilité.",
-      'detail.similar': 'Articles similaires',
+      'detail.similar': 'dans le même esprit',
       'filter.gender': 'Genre', 'filter.brand': 'Auteur', 'filter.category': 'Catégorie',
       'filter.color': 'Couleur', 'filter.sort': 'Trier par', 'filter.search': 'Recherche',
       'filter.reset': 'Réinitialiser', 'filter.results': 'Voir les résultats',
@@ -11883,7 +11908,7 @@ window.subscribeNewsletter = function (e) {
       'detail.cart': 'Add to cart',
       'detail.contact': 'Ask a question',
       'detail.availability': 'Each piece is unique and listed on multiple platforms, your order will be confirmed after a quick availability check.',
-      'detail.similar': 'Similar items',
+      'detail.similar': 'in the same spirit',
       'filter.gender': 'Gender', 'filter.brand': 'Designer', 'filter.category': 'Category',
       'filter.color': 'Color', 'filter.sort': 'Sort by', 'filter.search': 'Search',
       'filter.reset': 'Reset', 'filter.results': 'View results',

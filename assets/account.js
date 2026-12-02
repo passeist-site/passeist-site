@@ -180,12 +180,11 @@
     /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
     /* Bandeau simplifié (Tom : « ça fait trop IA ») : la voix de l'accueil, un titre en italique
        comme « les auteurs », une phrase, un bouton */
-    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:52px 24px 50px;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
-    'body[data-page="home"] .acct-band{display:block}',
-    '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(30px,2.9vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 14px}',
-    '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto;text-wrap:balance}',
-    '.acct-band .cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:14px 30px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}',
-    'body[data-page="home"] .acct-band{margin-bottom:56px}',
+    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:0 24px;min-height:var(--band-h,330px);flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
+    'body[data-page="home"] .acct-band{display:flex}',
+    '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.6vw,38px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
+    '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
+    '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:4px;padding:0 22px;border:0;border-radius:6px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -291,8 +290,8 @@
     var head = '<div class="acct-grab"></div><button class="acct-x" type="button" aria-label="' + T('Fermer', 'Close') + '" data-a="close">✕</button>';
     if (step === 'email') {
       sh.innerHTML = head +
-        '<h2>' + T('vos favoris, partout', 'your favourites, everywhere') + '</h2>' +
-        '<p class="acct-lead">' + T('Votre panier, vos commandes et vos conversations avec passéist vous suivent d’un appareil à l’autre.', 'Your bag, your orders and your conversations with passéist follow you from one device to another.') + '</p>' +
+        '<h2>' + T('votre compte', 'your account') + '</h2>' +
+        '<p class="acct-lead">' + T('Retrouvez vos favoris, votre panier et vos commandes sur tous vos appareils.', 'Find your favourites, your bag and your orders on all your devices.') + '</p>' +
         '<form id="acct-f-mail" novalidate>' +
           '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
@@ -742,8 +741,8 @@
         '<p class="sub">' + (parts.length ? parts.map(function (p, i) { return '<span style="white-space:nowrap">' + p + (i < parts.length - 1 ? ' ·' : '') + '</span>'; }).join(' ') : T('Vos favoris et votre panier vous suivent sur tous vos appareils.', 'Your favourites and bag follow you on all your devices.')) + '</p>' +
         '<button class="cta" type="button" data-b="open">' + T('Mon compte', 'My account') + '</button>';
     } else {
-      band.innerHTML = '<div class="ttl">' + T('vos favoris, partout', 'your favourites, everywhere') + '</div>' +
-        '<p class="sub">' + T('Votre panier, vos commandes et vos conversations avec passéist vous suivent d’un appareil à l’autre.', 'Your bag, your orders and your conversations with passéist follow you from one device to another.') + '</p>' +
+      band.innerHTML = '<div class="ttl">' + T('votre compte', 'your account') + '</div>' +
+        '<p class="sub">' + T('Retrouvez vos favoris, votre panier et vos commandes sur tous vos appareils.', 'Find your favourites, your bag and your orders on all your devices.') + '</p>' +
         '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + '</button>';
     }
   }
