@@ -4750,7 +4750,7 @@ body .hero-content #hero-count { margin-top: 12px !important; }
       <div class="chat-about" id="chat-about" hidden></div>
       <div class="chat-row">
         <label class="chat-cam" id="chat-cam" aria-label="Envoyer une photo" title="Photo"><input type="file" id="chat-photo" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
-        <textarea id="chat-text" rows="1" placeholder="Votre message…" required></textarea>
+        <textarea id="chat-text" rows="1" placeholder="Votre message…"></textarea>
         <button type="submit" class="chat-send" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
       </div>
     </form>
@@ -10044,6 +10044,11 @@ document.getElementById('chat-start').addEventListener('submit', e => {
 document.getElementById('chat-name').addEventListener('input', function () { this.setCustomValidity(''); });
 let chatSkipEcho = false;  // message déjà affiché : ne pas le redessiner à l'envoi
 document.getElementById('chat-text').addEventListener('input', function () {
+  const lm = this.value.match(/https?:\/\/(?:www\.)?passeist\.com\/(?:en\/)?product\/[^\s?#]*?(\d{6,12})\b\S*/i);
+  if (lm && typeof PRODUCTS !== 'undefined' && PRODUCTS.some(x => String(x.id) === lm[1])) {
+    chatAboutPid = lm[1]; paintChatAbout();
+    this.value = this.value.replace(lm[0], '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '');
+  }
   this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px';
 });
 document.getElementById('chat-text').addEventListener('keydown', function (e) {
@@ -10053,7 +10058,7 @@ document.getElementById('chat-form').addEventListener('submit', e => {
   e.preventDefault();
   const ta = document.getElementById('chat-text');
   const text = ta.value.trim();
-  if (!text) return;
+  if (!text && !chatAboutPid) return;
   const conv = chatId();
   const aboutP = chatAboutPid && typeof PRODUCTS !== 'undefined' ? PRODUCTS.find(x => String(x.id) === chatAboutPid) : null;
   const product = aboutP ? aboutP.brand + ', ' + aboutP.type + ' (réf. ' + aboutP.id + ')' : '';

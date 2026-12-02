@@ -216,7 +216,9 @@ exports.handler = async (event) => {
       const ac = await accountConv(event, String(body.conv || ''));
       const id = ac.id;
       const text = clean(body.text, MAX_TEXT);
-      if (!CONV_RE.test(id) || !text) return json(400, { error: 'invalid' });
+      // Une pièce seule (lien collé transformé en carte) est un message valable
+      const bodyPid = String(body.pid || '').replace(/\D/g, '').slice(0, 12);
+      if (!CONV_RE.test(id) || (!text && !bodyPid)) return json(400, { error: 'invalid' });
       if (!sendOk(clientIp(event))) return json(429, { error: 'too many messages' });
       const now = Date.now();
       const conv = (await store.get('conv/' + id, { type: 'json' })) || {
