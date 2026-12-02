@@ -2220,7 +2220,7 @@ body.detail-open .install-hint { display: none; }
 
 /* === Newsletter « nouvelles pièces » === */
 .nl { padding: 8px 16px 40px; display: flex; justify-content: center; }
-body[data-page="home"] .nl, body[data-page="favorites"] .nl, body.detail-open .nl { display: none; }
+body[data-page="home"] .nl, body[data-page="favorites"] .nl, body[data-page="compte"] .nl, body.detail-open .nl { display: none; }
 /* Pas de bloc newsletter ni de bas de page avant que la page soit construite : sinon ils
    s'affichent en haut puis la grille les repousse (saut compté en CLS). */
 body:not([data-page]) .nl, body:not([data-page]):not(.detail-open) .footer { display: none; }

@@ -72,11 +72,11 @@
     '.acct-opt input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#5984B0}',
     '.acct-opt small{display:block;color:#a8a6a1;font-size:11.5px}',
     /* page Mon compte */
-    '.acct-page{position:fixed;left:0;right:0;bottom:0;top:var(--topbar-h-mobile,54px);z-index:250;background:#eeeeee;color:#1C2230;overflow:auto;-webkit-overflow-scrolling:touch;display:none;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
-    '@media(min-width:901px){.acct-page{top:var(--topbar-h,64px)}}',
+    '@media(max-width:900px){.acct-page{margin-top:var(--topbar-h-mobile,54px)!important}}',
+    '.acct-page{display:none;margin-top:var(--topbar-h,64px);min-height:calc(100dvh - var(--topbar-h,64px));position:relative;z-index:2;color:#1C2230;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     '.acct-page.open{display:block}',
     'body.acct-open{overflow:hidden}',
-    '.acct-wrap{max-width:560px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom));position:relative}',
+    '.acct-wrap{max-width:560px;margin:0 auto;padding:30px 20px 64px;position:relative}',
     '.acct-page .acct-eb{color:#8a8e97}',
     '.acct-close{position:absolute;right:8px;top:12px;width:44px;height:44px;border:0;background:none;color:#5c6270;font-size:20px;cursor:pointer}',
     '.acct-hello{font-style:italic;font-weight:300;font-size:36px;letter-spacing:-.02em;line-height:1.1;margin:10px 0 6px;color:#1C2230}',
@@ -158,7 +158,7 @@
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
     /* « Mon compte » en bleu nuit, comme le panier et la discussion (Tom, 2026-12-01 : « tout trop clair ») */
     // Fond bleu nuit avec un reflet, comme les panneaux vitrés du panier, mais opaque : la page du dessous ne transparaît plus
-    '.acct-page{background:radial-gradient(130% 60% at 100% 0%,rgba(140,170,210,.22) 0%,rgba(140,170,210,0) 60%),radial-gradient(120% 55% at 0% 100%,rgba(89,132,176,.16) 0%,rgba(89,132,176,0) 60%),linear-gradient(180deg,#283041 0%,#1C2230 50%,#151a27 100%);background-attachment:fixed;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:#f4f1ec}',
+    '.acct-page{background:radial-gradient(130% 60% at 100% 0%,rgba(140,170,210,.22) 0%,rgba(140,170,210,0) 60%),radial-gradient(120% 55% at 0% 100%,rgba(89,132,176,.16) 0%,rgba(89,132,176,0) 60%),linear-gradient(180deg,#283041 0%,#1C2230 50%,#151a27 100%);color:#f4f1ec}',
     '.acct-page .acct-eb,.acct-mail,.acct-close{color:#a8a6a1}',
     '.acct-hello{color:#f4f1ec}',
     '.acct-card,.acct-list{background:rgba(244,241,236,.06);border-color:rgba(244,241,236,.14);color:#f4f1ec}',
@@ -199,7 +199,6 @@
     '.acct-page .acct-inl{flex:1;min-width:0}',
     '.acct-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px 22px;margin-top:40px;padding-top:18px;border-top:1px solid rgba(244,241,236,.12)}',
     '.acct-page .acct-foot a{color:#a8a6a1;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}',
-    'body.acct-open{overflow:hidden}body.acct-open .acct-page.open{overscroll-behavior:contain}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
@@ -424,7 +423,7 @@
     if (!ov) return;
     if (condAbort) { try { condAbort.abort(); } catch (e) {} condAbort = null; }
     ov.classList.remove('open');
-    if (!page || !page.classList.contains('open')) document.body.classList.remove('acct-open');
+    document.body.classList.remove('acct-open');
   }
 
   // ───────────── Favoris synchronisés ─────────────
@@ -489,7 +488,7 @@
   };
 
   // ───────────── Page « Mon compte » ─────────────
-  var page = null, prevUrl = '', prevState = null;
+  var page = null;
   function byId(id) { try { return (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (p) { return String(p.id) === String(id); }); } catch (e) { return null; } }
   function fmtDate(t) { try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
   function money(n) { return (Math.round(n * 100) / 100).toLocaleString(en() ? 'en-GB' : 'fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
@@ -617,7 +616,7 @@
   }
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function askAbout(text) {
-    closePage(false, true);
+    
     if (typeof openChat === 'function') {
       openChat();
       setTimeout(function () { var ta = document.getElementById('chat-text'); if (ta && !ta.value) { ta.value = text; try { ta.focus(); ta.setSelectionRange(text.length, text.length); } catch (e) {} } }, 120);
@@ -625,8 +624,8 @@
   }
   function pageAction(a, b) {
     if (a === 'close') closePage();
-    else if (a === 'favs') { closePage(false, true); if (typeof openFavorites === 'function') openFavorites(); }
-    else if (a === 'chat') { closePage(false, true); if (typeof openChat === 'function') openChat(); }
+    else if (a === 'favs') { if (typeof openFavorites === 'function') openFavorites(); }
+    else if (a === 'chat') { if (typeof openChat === 'function') openChat(); }
     else if (a === 'orders') { keepOpen('acct-d-orders'); var d = document.getElementById('acct-d-orders'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'face') pkRegister(b);
     else if (a === 'face-off') { if (confirm(T('Retirer Face ID ? Vous vous reconnecterez avec un code par e-mail.', 'Remove Face ID? You will sign in with an email code.'))) api('pk-remove', {}).then(function (d) { lsSet('passeist_pk', ''); if (d.me) keepMe(d.me); renderPage(); }); }
@@ -675,53 +674,52 @@
       paintFavBar();
     });
   }
-  function openPage() {
-    if (!token) { openSheet(); return; }
-    if (!page) {
-      page = document.createElement('div');
-      page.className = 'acct-page'; page.id = 'acct-page';
-      page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', T('Mon compte', 'My account'));
-      page.innerHTML = '<div class="acct-wrap"></div>';
-      document.body.appendChild(page);
-    }
-    if (typeof closeMobileNav === 'function') { try { closeMobileNav(); } catch (e) {} }
-    var nav = document.getElementById('mobile-nav'); if (nav && nav.classList.contains('open')) { var c = document.getElementById('mobile-nav-close'); if (c) c.click(); }
-    page.classList.add('open'); page.scrollTop = 0; document.body.classList.add('acct-open');
-    if (location.pathname !== '/compte') { prevUrl = location.pathname + location.search + location.hash; prevState = history.state; try { history.pushState({ t: 'acct' }, '', '/compte'); } catch (e) {} }
-    renderPage();
+  // Vraie page du site, comme la boutique ou les favoris (Tom, déc. 2026) : défilement,
+  // pied de page, retour arrière et logo se comportent comme partout ailleurs
+  function ensurePage() {
+    if (page) return page;
+    page = document.createElement('section');
+    page.className = 'acct-page'; page.id = 'compte-page';
+    page.setAttribute('aria-label', T('Mon compte', 'My account'));
+    page.innerHTML = '<div class="acct-wrap"></div>';
+    var foot = document.querySelector('footer.footer');
+    if (foot) foot.parentNode.insertBefore(page, foot); else document.body.appendChild(page);
+    return page;
+  }
+  function loadMe() {
     api('me').then(function (d) {
-      if (d._status !== 200) { if (d._status === 401) { closePage(); openSheet(); } return; }
+      if (d._status !== 200) { if (d._status === 401) { forget(); closePage(); openSheet(); } return; }
       keepMe(Object.assign({}, d.me, { authorsAlert: me && me.authorsAlert }));
       orders = d.orders || []; alerts = d.alerts || []; newsletter = d.newsletter === undefined ? null : d.newsletter;
       var auto = alerts.find(function (x) { return x.auto; });
       me.authorsAlert = auto ? auto.brands : null;
-      if (page.classList.contains('open')) renderPage();
+      if (document.body.dataset.page === 'compte') renderPage();
     }).catch(function () {});
   }
-  // leaving : on quitte le compte pour une autre page (discussion…) : l'adresse redevient
-  // celle d'avant SANS retour arrière, sinon le retour arrivait après et changeait de page
-  // (bug « Favoris → Boutique », Tom, 2026-12-01)
-  function closePage(fromPop, leaving) {
-    if (!page || !page.classList.contains('open')) return;
-    page.classList.remove('open'); document.body.classList.remove('acct-open');
-    if (leaving && location.pathname === '/compte') { try { history.replaceState(prevState, '', prevUrl || '/'); } catch (e) {} return; }
-    if (!fromPop && location.pathname === '/compte') {
-      if (history.state && history.state.t === 'acct') history.back();
-      else { try { history.replaceState(null, '', '/'); } catch (e) {} }
-    }
+  // Affichée dès que le site passe sur la page « compte » (clic, retour arrière, adresse /compte)
+  function syncPage() {
+    var on = document.body.dataset.page === 'compte';
+    if (on && !token) { if (typeof goPage === 'function') goPage('home'); try { history.replaceState({ t: 'page', p: 'home' }, '', '/'); } catch (e) {} openSheet(); return; }
+    if (on) { ensurePage(); if (!page.classList.contains('open')) { page.classList.add('open'); renderPage(); loadMe(); } }
+    else if (page) page.classList.remove('open');
   }
-  window.addEventListener('popstate', function () { if (page && page.classList.contains('open') && location.pathname !== '/compte') closePage(true); });
-  // Logo, liens du menu, panier, favoris, discussion : on quitte la page compte (le logo ne
-  // ramenait pas à l'accueil, Tom, déc. 2026). L'icône du compte et le menu ☰ la laissent ouverte.
-  document.addEventListener('click', function (e) {
-    if (!page || !page.classList.contains('open')) return;
-    var t = e.target.closest && e.target.closest('.topbar .logo, .topbar a, .topbar button, #mobile-nav a');
-    if (!t || t.id === 'topbar-acct' || t.id === 'mnav-acct' || t.id === 'nav-toggle' || t.closest('#nav-toggle')) return;
-    // Panier et discussion s'ouvrent par-dessus la page compte, sans la fermer
-    if (t.classList.contains('cart-btn') || t.classList.contains('topbar-icon-chat')) return;
-    closePage(false, true);
-  }, true);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (ov && ov.classList.contains('open')) closeSheet(); else closePage(); } });
+  new MutationObserver(syncPage).observe(document.body, { attributes: true, attributeFilter: ['data-page'] });
+  function openPage() {
+    if (!token) { openSheet(); return; }
+    var nav = document.getElementById('mobile-nav'); if (nav && nav.classList.contains('open')) { var c = document.getElementById('mobile-nav-close'); if (c) c.click(); }
+    ensurePage();
+    if (document.body.dataset.page === 'compte') { page.classList.add('open'); renderPage(); loadMe(); return; }
+    if (typeof goPage === 'function') goPage('compte'); else document.body.dataset.page = 'compte';
+    if (location.pathname !== '/compte') { try { history.pushState({ t: 'page', p: 'compte' }, '', '/compte'); } catch (e) {} }
+    try { document.title = T('Mon compte', 'My account') + ' · passéist'; } catch (e) {}
+  }
+  // Quitter le compte (déconnexion, suppression) : retour à l'accueil
+  function closePage() {
+    if (document.body.dataset.page !== 'compte') return;
+    if (typeof goPage === 'function') goPage('home');
+    try { history.pushState({ t: 'page', p: 'home' }, '', '/'); } catch (e) {}
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov && ov.classList.contains('open')) closeSheet(); });
   window.openAccount = function () { if (token) openPage(); else openSheet(); };
   window.acctLogin = function (cb) { if (token) { if (cb) cb(); return; } openSheet(cb); };
 
@@ -841,7 +839,7 @@
         if (d.me) { keepMe(d.me); applyServerFavs(d.me.favorites); applyServerCart(d.me.cart); paintFavBar(); }
       }).catch(function () {});
     }
-    if (location.pathname === '/compte') { try { history.replaceState({ t: 'acct' }, '', '/compte'); } catch (e) {} setTimeout(window.openAccount, 0); }
+    if (location.pathname === '/compte') { try { history.replaceState({ t: 'page', p: 'compte' }, '', '/compte'); } catch (e) {} setTimeout(window.openAccount, 0); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
