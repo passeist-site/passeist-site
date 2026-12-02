@@ -319,6 +319,7 @@ http://www.passeist.fr/*     https://passeist.com/:splat  301!
 /product/kijima-takayuki-chapeau-73092610  /product/kijima-takayuki-casquette-73092610  301
 /product/yohji-yamamoto-chapeau-en-laine-73079487  /product/yohji-yamamoto-bonnet-en-laine-73079487  301
 /product/yohji-yamamoto-chapeau-en-laine-72536778  /product/yohji-yamamoto-cagoule-en-laine-72536778  301
-/product/*        /index.html           200
+# Toute autre adresse de fiche : redirection vers l'adresse canonique (fonction), sinon le site
+/product/*        /.netlify/functions/product-canon  200
 # Tout le reste → 404 propre
 /*                /404.html             404

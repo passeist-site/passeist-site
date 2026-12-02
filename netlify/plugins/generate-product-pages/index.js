@@ -1420,6 +1420,16 @@ module.exports = {
     // ── Generate sitemap.xml (replaces the old static, never-updated file) ─
     const sitemap = buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap.xml'), sitemap, 'utf8');
+    // Adresse canonique de chaque fiche (référence → nom de la page) : la fonction product-canon
+    // redirige en 301 les anciennes adresses (autre nom, « / » final) au lieu de servir une copie
+    // (Search Console, déc. 2026 : ~300 fiches en vente « explorées, non indexées » via d'anciennes adresses)
+    try {
+      const canon = {};
+      for (const fn of fs.readdirSync(productDir)) { const m = fn.match(/^(.*-(\d{6,12}))\.html$/); if (m) canon[m[2]] = m[1]; }
+      fs.mkdirSync(path.join(publishDir, 'data'), { recursive: true });
+      fs.writeFileSync(path.join(publishDir, 'data', 'product-slugs.json'), JSON.stringify(canon), 'utf8');
+      console.log('[generate-product-pages] product-slugs.json : ' + Object.keys(canon).length + ' fiches');
+    } catch (e) { console.warn('[generate-product-pages] product-slugs.json : ' + e.message); }
     const sitemapCount = (sitemap.match(/<loc>/g) || []).length;
     console.log('[generate-product-pages] Generated sitemap.xml (' + sitemapCount + ' urls)');
 
