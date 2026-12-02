@@ -2,7 +2,10 @@ name: Sync Vestiaire
 
 on:
   schedule:
-    # 1×/jour à 21h Paris (19h UTC en été, 20h UTC en hiver).
+    # 1×/jour à 20h Paris (Tom, 2026-12-02). GitHub ne connaît que l'UTC :
+    # 18h UTC = 20h Paris en été, 19h UTC = 20h Paris en hiver. Les deux créneaux
+    # sont programmés, le job « heure » ne laisse passer que le bon.
+    - cron: '0 18 * * *'
     - cron: '0 19 * * *'
   workflow_dispatch:
     inputs:
@@ -29,7 +32,29 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'  # supprime le warning Node 20 deprecation
 
 jobs:
+  heure:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.h.outputs.go }}
+    steps:
+      - id: h
+        env:
+          EV: ${{ github.event_name }}
+          SLOT: ${{ github.event.schedule }}
+        run: |
+          # Lancement manuel : toujours. Programmé : seulement le créneau qui vaut 20h à Paris
+          # (décalage lu sur l'heure de Paris : +0200 en été, +0100 en hiver).
+          OFF=$(TZ=Europe/Paris date +%z)
+          if [ "$EV" != "schedule" ]; then GO=true
+          elif [ "$OFF" = "+0200" ] && [ "$SLOT" = "0 18 * * *" ]; then GO=true
+          elif [ "$OFF" = "+0100" ] && [ "$SLOT" = "0 19 * * *" ]; then GO=true
+          else GO=false; fi
+          echo "Paris $OFF, créneau « $SLOT » : $GO"
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+
   sync:
+    needs: heure
+    if: needs.heure.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45  # scan complet (mercredi, dimanche) ≈ 17 min pour ~760 pièces + installation ≈ 3 min
     steps:
