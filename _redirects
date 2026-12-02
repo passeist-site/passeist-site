@@ -18,6 +18,25 @@ http://www.passeist.fr/*     https://passeist.com/:splat  301!
 /*  /403.html  403!  Country=cn
 # Maquettes internes (docs/) : jamais servies sur le site
 /docs/*  /404.html  404!
+# Anciennes adresses Vestiaire (…/*.shtml) trouvées par Google : 301 vers la fiche, l'auteur ou la boutique
+/vetements-*      /.netlify/functions/legacy  200
+/accessoires-*    /.netlify/functions/legacy  200
+/sacs-*           /.netlify/functions/legacy  200
+/chaussures-*     /.netlify/functions/legacy  200
+/bijoux-*         /.netlify/functions/legacy  200
+/men-*            /.netlify/functions/legacy  200
+/women-*          /.netlify/functions/legacy  200
+/fille-*          /.netlify/functions/legacy  200
+/garcon-*         /.netlify/functions/legacy  200
+# Anciennes pages auteurs
+/marques/y-s                /marques/yohji-yamamoto  301
+/marques/ys                 /marques/yohji-yamamoto  301
+/marques/jun                /marques/jun-men         301
+/marques/aspesi             /marques                 301
+/marques/kriff-mayer        /marques                 301
+/marques/herm-s             /marques                 301
+/marques/produit-par-asdic  /marques                 301
+/img/             /                     301
 # SPA fallback : routes connues vers index.html (status 200)
 # Toute autre URL retourne /404.html avec status 404 (vraie 404 pour Google).
 /sitemap.xml      /sitemap.xml      200
