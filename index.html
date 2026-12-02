@@ -3944,10 +3944,12 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .acct-band + .home-brands-strip { margin-top: 0 !important; }
 /* Espace sous « passéist. » ramené à 40 px, comme le reste de l'accueil (Tom, déc. 2026) */
 .hero-logo { margin-bottom: 40px !important; }
-@media (max-width: 900px) { .hero-logo { margin-bottom: 24px !important; } }
+@media (max-width: 900px) { .hero-logo { margin-bottom: 27px !important; } }
 /* Compteur au-dessus du haut (vide) des cartes du carrousel, sur ordinateur les cartes remontent jusqu'à lui */
 .hero-content { position: relative; z-index: 6; pointer-events: none; }
 .hero-content a, .hero-content button { pointer-events: auto; }
+/* Téléphone : « mode d'auteur japonaise » à la même proportion du logo que sur ordinateur (Tom, déc. 2026) */
+@media (max-width: 900px) { .hero-tagline { font-size: 20px !important; } }
 /* Tous les titres de section de l'accueil à la même taille que « les auteurs » (Tom, déc. 2026) */
 @media (max-width: 900px) { .acct-band .ttl, body .nl-title { font-size: 32px !important; } }
 /* Section auteurs : même espace sous le bandeau (jusqu'aux lettres du titre) que entre les boutons et les bandeaux, 56 px */
