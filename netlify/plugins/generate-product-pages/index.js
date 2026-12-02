@@ -1299,10 +1299,19 @@ module.exports = {
     // le tirage au hasard se fait dès l'en-tête, sur une petite liste des pièces en vente
     // hébergées sur passeist.com, et les 6 premières photos partent en priorité haute,
     // en même temps que le catalogue (400 Ko) au lieu d'attendre qu'il soit chargé.
-    const heroIds = products.filter(p => p.id && p.n > 0 && !soldIds.has(p.id) && p.sold !== true
-      && validatedLocal.has(p.id) && fs.existsSync(path.join(publishDir, 'img', p.id + '-0-md.webp'))).map(p => String(p.id));
+    // Dernières pièces arrivées d'abord (Tom, déc. 2026 : le carrousel « nouveautés » est supprimé),
+    // en alternant pièce foncée / pièce claire parmi les 60 plus récentes, pour le rythme
+    const HERO_DARK = new Set(['Black', 'Navy', 'Anthracite', 'Brown', 'Burgundy', 'Purple', 'Khaki', 'Green']);
+    const heroNewest = products.filter(p => p.id && p.n > 0 && !soldIds.has(p.id) && p.sold !== true
+      && validatedLocal.has(p.id) && fs.existsSync(path.join(publishDir, 'img', p.id + '-0-md.webp')))
+      .sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 60);
+    const heroDark = heroNewest.filter(p => HERO_DARK.has(p.color)), heroLight = heroNewest.filter(p => !HERO_DARK.has(p.color));
+    const heroIds = [];
+    while (heroDark.length || heroLight.length) {
+      if (heroDark.length) heroIds.push(String(heroDark.shift().id));
+      if (heroLight.length) heroIds.push(String(heroLight.shift().id));
+    }
     const heroScript = heroIds.length < 12 ? '' : '<script>(function(){try{var a=' + JSON.stringify(heroIds) + ';' +
-      'for(var k=a.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[r];a[r]=t}' +
       'var pick=a.slice(0,40);window.__heroPick=pick;' +
       'pick.slice(0,6).forEach(function(id){var b="/img/"+id+"-0-",l=document.createElement("link");l.rel="preload";l.as="image";' +
       'l.setAttribute("imagesrcset",b+"sm.webp?v=' + IMG_V + ' 400w, "+b+"md.webp?v=' + IMG_V + ' 800w");l.setAttribute("imagesizes","200px");' +

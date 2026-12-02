@@ -2254,7 +2254,7 @@ body .nl-form { max-width: 400px; margin: 0 auto; }
 /* Accueil lisible (Tom, déc. 2026) : 64 px au-dessus de chaque titre de section,
    56 px sous chaque bouton, filet entre les deux sections claires du haut */
 body[data-page="home"] .home-brands-strip { padding-top: 64px !important; padding-bottom: 56px !important; position: relative; }
-body[data-page="home"] .home-brands-strip::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: rgba(28,34,48,0.14); }
+
 body[data-page="home"] .home-arrivals { padding-top: 64px !important; padding-bottom: 56px !important; }
 .hero-cta-below { position: relative; z-index: 5; text-align: center; }
 @media (max-width: 900px) { .hero-cta-below { padding: 0 0 56px; } body .hero-marquee { margin-top: 4px !important; margin-bottom: 28px !important; } }
@@ -2264,7 +2264,7 @@ body .nl-title { text-wrap: balance; }
   body .hero-marquee { bottom: 136px !important; }
   .hero-cta-below { position: absolute; left: 0; right: 0; bottom: 56px; }
 }
-@media (min-width: 901px) { body[data-page="home"] .home-brands-strip::before { left: 56px; right: 56px; } }
+
 :root { --band-h: 236px; }
 @media (min-width: 901px) { :root { --band-h: 220px; } }
 .nl.sent .nl-form, .nl.sent .nl-legal { display: none; }
@@ -4061,12 +4061,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   </div>
 </section>
 
-<!-- NOUVEAUTÉS (accueil) : les dernières pièces mises en ligne (Tom, 2026-11-12) -->
-<section class="home-arrivals" id="home-arrivals" aria-label="Nouveautés">
-  <div class="ha-title" id="ha-title">nouveautés</div>
-  <div class="ha-track" id="ha-track"></div>
-  <a href="/shop" class="hbs-cta ha-cta" onclick="event.preventDefault();goPage('shop');var r=document.getElementById('filter-reset');if(r)r.click();window.scrollTo(0,0)"><span id="ha-cta-txt">Voir plus</span></a>
-</section>
+<!-- Carrousel « nouveautés » supprimé (déc. 2026) : le carrousel du haut montre les dernières pièces -->
 
 <!-- SHOP / ARCHIVE (shared layout) -->
 <section class="shop" id="shop-page">
@@ -10067,11 +10062,14 @@ function renderHeroMarquee() {
   const available = PRODUCTS.filter(p => !isSold(p));
   // Tirage au hasard parmi TOUTES les pièces en vente avec photo, à chaque visite (Tom,
   // 2026-11-10). Avant : seulement les 120 plus chères, d'où toujours les mêmes pièces.
-  const pool = available.filter(p => p.n > 0);
-  for (let k = pool.length - 1; k > 0; k--) {
-    const r = Math.floor(Math.random() * (k + 1));
-    [pool[k], pool[r]] = [pool[r], pool[k]];
-  }
+  // Les dernières pièces arrivées d'abord (Tom, déc. 2026 : remplace le carrousel « nouveautés »)
+  // en alternant pièce foncée / pièce claire parmi les 60 plus récentes (même règle que l'en-tête)
+  const DARK = new Set(['Black', 'Navy', 'Anthracite', 'Brown', 'Burgundy', 'Purple', 'Khaki', 'Green']);
+  const newest = available.filter(p => p.n > 0).sort((a, b) => Number(b.id) - Number(a.id));
+  const head = newest.slice(0, 60), dk = head.filter(p => DARK.has(p.color)), lt = head.filter(p => !DARK.has(p.color));
+  const pool = [];
+  while (dk.length || lt.length) { if (dk.length) pool.push(dk.shift()); if (lt.length) pool.push(lt.shift()); }
+  pool.push(...newest.slice(60));
   const target = 40;
   // Tirage déjà fait dans l'en-tête de la page (photos préchargées en parallèle du catalogue)
   let order = pool.slice(0, target);

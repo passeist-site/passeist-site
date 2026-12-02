@@ -720,8 +720,8 @@
 
   var band = null;
   function paintHomeBand() {
-    // Après « les auteurs », avant les nouveautés : on découvre d'abord ce que vend passéist
-    var hb = document.getElementById('home-arrivals') || document.querySelector('.home-brands-strip');
+    // Entre Explorer et « les auteurs » : l'accueil alterne clair / bleu nuit (Tom, déc. 2026)
+    var hb = document.querySelector('.home-brands-strip');
     if (!hb) return;
     if (!band) {
       band = document.createElement('section'); band.className = 'acct-band'; band.id = 'acct-band';
