@@ -1982,7 +1982,7 @@ html[lang="fr"] .cookie-banner .lang-en { display: none !important; }
 /* Auteurs en portraits (déc. 2026) : cartes de la taille des photos des carrousels
    (iPhone 158 x 210, ordinateur --hero-card-h), on fait glisser du doigt */
 .hbs-row { display: flex; gap: 10px; overflow-x: auto; overflow-anchor: none; scrollbar-width: none; scroll-snap-type: none;
-  width: 100vw; margin: 0 0 34px calc(50% - 50vw); padding: 0 20px 4px; scroll-padding-left: 20px; text-align: left; }
+  width: 100vw; margin: 0 0 40px calc(50% - 50vw); padding: 0 20px 4px; scroll-padding-left: 20px; text-align: left; }
 .hbs-row::-webkit-scrollbar { display: none; }
 .hbs-track { display: flex; gap: inherit; flex: 0 0 auto; will-change: transform; }
 .hbs-track.hbs-run { animation: hbs-drift linear infinite; }
@@ -2251,22 +2251,22 @@ body:not([data-page]) .nl, body:not([data-page]):not(.detail-open) .footer { dis
 .nl-done { font-size: 14px; color: var(--ink); padding: 10px 0 4px; }
 /* Les deux bandeaux bleu nuit de l'accueil (newsletter et compte) : même hauteur,
    mêmes marges, même titre (Tom, déc. 2026) */
-body .nl { padding: 0 24px 10px !important; min-height: var(--band-h, 330px); align-items: center; }
+body .nl { padding: 0 24px 11px !important; min-height: var(--band-h, 330px); align-items: center; }
 body .nl .nl-card { padding: 0 !important; }
-body .nl-title { font-style: italic; font-weight: 300; font-size: clamp(28px, 2.6vw, 38px); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 10px; }
+body .nl-title { font-style: italic; font-weight: 300; font-size: clamp(28px, 2.9vw, 44px); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 10px; }
 body .nl-txt { font-size: 15px; line-height: 1.6; margin-bottom: 10px; text-wrap: balance; }
 body .nl-form { max-width: 400px; margin: 0 auto; }
 /* Accueil lisible (Tom, déc. 2026) : 64 px au-dessus de chaque titre de section,
    56 px sous chaque bouton, filet entre les deux sections claires du haut */
-body[data-page="home"] .home-brands-strip { padding-top: 64px !important; padding-bottom: 56px !important; position: relative; }
+body[data-page="home"] .home-brands-strip { padding-top: 43px !important; padding-bottom: 56px !important; position: relative; }
 
 body[data-page="home"] .home-arrivals { padding-top: 64px !important; padding-bottom: 56px !important; }
 .hero-cta-below { position: relative; z-index: 5; text-align: center; }
-@media (max-width: 900px) { .hero-cta-below { padding: 0 0 56px; } body .hero-marquee { margin-top: 4px !important; margin-bottom: 28px !important; } }
+@media (max-width: 900px) { .hero-cta-below { padding: 0 0 56px; } body .hero-marquee { margin-top: 4px !important; margin-bottom: 40px !important; } }
 body .nl-title { text-wrap: balance; }
 @media (min-width: 901px) {
   body .hero { padding-bottom: calc(var(--hero-card-h, 393px) * 1.25 + 190px) !important; }
-  body .hero-marquee { bottom: 136px !important; }
+  body .hero-marquee { bottom: 132px !important; }
   .hero-cta-below { position: absolute; left: 0; right: 0; bottom: 56px; }
 }
 
@@ -3942,11 +3942,15 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .hero-cta, .hbs-cta, .acct-band .cta, .nl-form button { min-width: 140px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box; justify-content: center; }
 /* La liste des auteurs remontait de 20 px sur téléphone et mordait sur le bandeau compte */
 .acct-band + .home-brands-strip { margin-top: 0 !important; }
+/* Tous les titres de section de l'accueil à la même taille que « les auteurs » (Tom, déc. 2026) */
+@media (max-width: 900px) { .acct-band .ttl, body .nl-title { font-size: 32px !important; } }
+/* Section auteurs : même espace sous le bandeau (jusqu'aux lettres du titre) que entre les boutons et les bandeaux, 56 px */
+@media (min-width: 901px) { body[data-page="home"] .home-brands-strip { padding-top: 39px !important; } }
 /* Bandeau compte : mêmes marges que le bandeau newsletter (Tom, déc. 2026) */
 .acct-band { min-height: 226px !important; }
 @media (min-width: 901px) { .acct-band { min-height: 211px !important; } }
 /* Bandeaux compte et newsletter : même espace au-dessus des lettres du titre que sous le bouton (Tom, déc. 2026) */
-@media (min-width: 901px) { body .nl { padding-bottom: 13px !important; } .acct-band { padding-bottom: 13px !important; } }
+@media (min-width: 901px) { body .nl { padding-bottom: 15px !important; } .acct-band { padding-bottom: 15px !important; } }
 /* Tom, 2026-12-02 : carrousel du haut agrandi sur téléphone (170 → 210 px, comme les portraits des auteurs) */
 @media (max-width: 900px) { .hero-marquee { height: 210px !important; } }
 </style>
