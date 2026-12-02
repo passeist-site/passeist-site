@@ -372,10 +372,10 @@ html, body { overscroll-behavior-y: auto !important; }
 .brand-head .portrait-caption { position: absolute !important; top: 100%; left: 0; right: 0; }
 .brand-head { margin-bottom: 64px !important; }
 /* En-tête en grille : nom centré sur la photo, légende dans le flux, même écart partout (Tom, déc. 2026) */
-.brand-head { display: grid !important; grid-template-columns: minmax(0, 1fr) min(44%, 220px); column-gap: 20px; row-gap: 0; align-items: center !important; margin: 0 0 32px !important; }
+.brand-head { display: grid !important; grid-template-columns: minmax(0, 1fr) min(44%, 220px); column-gap: 20px; row-gap: 0 !important; gap: 0 20px !important; align-items: center !important; margin: 0 0 32px !important; }
 .brand-head .brand-head-txt { grid-column: 1; grid-row: 1; align-self: center; }
 .brand-head .brand-portrait { display: contents !important; }
 .brand-head .brand-portrait img { grid-column: 2; grid-row: 1; display: block; }
 .brand-head .portrait-caption { grid-column: 2; grid-row: 2; position: static !important; margin-top: 6px !important; }
 .brand-head:not(:has(.brand-portrait)) { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 901px) { .brand-head { grid-template-columns: minmax(0, 1fr) 260px; column-gap: 40px; } }
+@media (min-width: 901px) { .brand-head { grid-template-columns: minmax(0, 1fr) 260px; gap: 0 40px !important; } }
