@@ -170,7 +170,9 @@
     '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.9vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
     '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
-    '.acct-sec{margin-top:30px}',
+    '.acct-sec{margin-top:40px}',
+    '.acct-page .acct-name{flex:0 1 200px;max-width:200px}',
+    '.acct-sec h3+.acct-card{margin-top:12px}',
     '.acct-aus{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
     '.acct-au{border:1px solid rgba(28,34,48,.25);background:transparent;color:#1C2230;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:300;cursor:pointer}',
     '.acct-au.on{background:#1C2230;color:#f4f1ec;border-color:#1C2230;font-weight:400}',
@@ -482,7 +484,7 @@
   function orderCard(o, full) {
     var first = o.items[0] || {};
     var p = byId(first.id);
-    var title = o.items.length > 1 ? o.items.length + T(' pièces', ' pieces') : (p ? (p.brand + ' · ' + (en() && p.type_en ? p.type_en : p.type)) : (first.label || o.what || T('Commande', 'Order')));
+    var title = o.items.length > 1 ? o.items.length + T(' pièces', ' pieces') : (p ? (titleCase(p.brand) + ' · ' + (en() && p.type_en ? p.type_en : p.type)) : (first.label || o.what || T('Commande', 'Order')));
     var stage = o.stage === 'pickup' ? 'shipped' : o.stage === 'problem' ? 'shipped' : o.stage;
     var idx = STAGES.indexOf(stage);
     var steps = '';
@@ -521,7 +523,7 @@
   function titleCase(b) {
     var k = String(b).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
     if (!BRAND_NAMES) { BRAND_NAMES = {}; document.querySelectorAll('.hbs-n').forEach(function (e) { var t = e.textContent.trim(); BRAND_NAMES[t.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '')] = t; }); }
-    return BRAND_NAMES[k] || String(b).toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); });
+    return BRAND_NAMES[k] || String(b).toLowerCase().replace(/(^|[\s-])\S/g, function (m) { return m.toUpperCase(); }).replace(/ By /g, ' by ');
   }
   function alertLabel(a) {
     var parts = [];
@@ -550,9 +552,11 @@
     w.innerHTML =
       '<div class="acct-hello">' + (nm ? T('bonjour ', 'hello ') + nm : T('bonjour', 'hello')) + '</div>' +
       '<div class="acct-mail">' + esc(me.email) + '</div>' +
-      (orders === null ? '' : current.map(function (o) { return orderCard(o, true); }).join('')) +
       '<div class="acct-sec"><h3>' + T('Mes commandes', 'My orders') + '</h3>' +
-        (orders === null ? '<p class="acct-muted">…</p>' : (orders.filter(function (o) { return current.indexOf(o) === -1; }).map(function (o) { return orderCard(o, false); }).join('') || (current.length ? '' : '<p class="acct-muted">' + T('Aucune commande pour l’instant.', 'No orders yet.') + '</p>'))) +
+        (orders === null ? '<p class="acct-muted">…</p>' : current.map(function (o) { return orderCard(o, true); }).join('') + (orders.filter(function (o) { return current.indexOf(o) === -1; }).map(function (o) { return orderCard(o, false); }).join('') || (current.length ? '' : '<div class="acct-row"><div>' + T('Aucune commande pour l’instant', 'No orders yet') + '<small>' + T('Leur suivi apparaîtra ici', 'Their tracking will appear here') + '</small></div></div>'))) +
+      '</div>' +
+      '<div class="acct-sec"><h3>' + T('Mes favoris', 'My favourites') + '</h3>' +
+        '<div class="acct-row"><div>' + (favN ? favN + (favN > 1 ? T(' pièces', ' pieces') : T(' pièce', ' piece')) : T('Aucun favori pour l’instant', 'No favourites yet')) + '<small>' + T('Sur tous vos appareils', 'On all your devices') + '</small></div><button class="acct-btn3" type="button" data-p="' + (favN ? 'favs' : 'shop') + '">' + (favN ? T('Voir', 'View') : T('Boutique', 'Shop')) + '</button></div>' +
       '</div>' +
       // Newsletter : un bouton S'abonner / Se désabonner (plus d'interrupteur, Tom, déc. 2026)
       '<div class="acct-sec"><h3>' + T('Newsletter', 'Newsletter') + '</h3>' +
@@ -572,11 +576,11 @@
         (otherAlerts.length ? '<div class="acct-row" style="display:block"><div>' + T('Alertes créées depuis la boutique', 'Alerts set from the shop') + '<small>' + T('Auteur, type de pièce, genre', 'Author, type of piece, gender') + '</small></div><div class="acct-aus">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div></div>' : '') +
       '</div>' +
       '<div class="acct-sec"><h3>' + T('Mon compte', 'My account') + '</h3>' +
-        '<div class="acct-row"><input class="acct-inl" id="acct-name" maxlength="60" autocomplete="given-name" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"><button class="acct-btn2" type="button" data-p="name">OK</button></div>' +
+        '<div class="acct-row"><div>' + T('Prénom', 'First name') + '<small id="acct-name-ok">' + T('Pour que passéist vous appelle par votre prénom', 'So passéist can call you by name') + '</small></div><input class="acct-inl acct-name" id="acct-name" maxlength="60" autocomplete="given-name" enterkeyhint="done" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"></div>' +
         (canFace ? '<div class="acct-row"><div>' + T('Se connecter avec Face ID', 'Sign in with Face ID') + '<small id="acct-face-msg">' + T('Sans code, sur cet appareil', 'No code, on this device') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div>'
           : hasFace ? '<div class="acct-row"><div>Face ID<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
       '</div>' +
-      '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="export">' + T('Mes données', 'My data') + '</button><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><button type="button" data-p="delete">' + T('Supprimer le compte', 'Delete account') + '</button></div>';
+      '<div class="acct-foot"><button type="button" data-p="logout">' + T('Se déconnecter', 'Sign out') + '</button><button type="button" data-p="export">' + T('Télécharger mes données', 'Download my data') + '</button><a href="/privacy">' + T('Confidentialité', 'Privacy') + '</a><button type="button" data-p="delete">' + T('Supprimer le compte', 'Delete account') + '</button></div>';
     void unread;
     if (canFace) prepPkRegister();
     w.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { pageAction(b.getAttribute('data-p'), b); }); });
@@ -589,6 +593,15 @@
         chips.forEach(function (c) { if (c.offsetTop > tops[1] && !c.classList.contains('on')) c.hidden = true; });
         var mb = w.querySelector('.acct-more'); if (mb) mb.hidden = false;
       }
+    }
+    var ni = w.querySelector('#acct-name');
+    if (ni) {
+      var saveName = function () {
+        var n = ni.value.trim(); if (n === (me.name || '')) return;
+        api('save', { name: n }).then(function (d) { if (d.me) { keepMe(Object.assign({}, me, { name: d.me.name })); lsSet('passeist_chat_name', d.me.name || ''); var h = w.querySelector('.acct-hello'); if (h) h.textContent = d.me.name ? T('bonjour ', 'hello ') + d.me.name : T('bonjour', 'hello'); var ok = w.querySelector('#acct-name-ok'); if (ok) ok.textContent = T('Enregistré', 'Saved'); } });
+      };
+      ni.addEventListener('change', saveName);
+      ni.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ni.blur(); } });
     }
     w.querySelectorAll('[data-au]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -627,6 +640,7 @@
   function pageAction(a, b) {
     if (a === 'close') closePage();
     else if (a === 'favs') { if (typeof openFavorites === 'function') openFavorites(); }
+    else if (a === 'shop') { if (typeof goPage === 'function') goPage('shop'); try { history.pushState({ t: 'page', p: 'shop' }, '', '/shop'); } catch (e) {} }
     else if (a === 'chat') { if (typeof openChat === 'function') openChat(); }
     else if (a === 'orders') { keepOpen('acct-d-orders'); var d = document.getElementById('acct-d-orders'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (a === 'face') pkRegister(b);
