@@ -830,7 +830,7 @@
     if (nav && !document.getElementById('mnav-acct')) {
       var a = document.createElement('a');
       a.id = 'mnav-acct'; a.className = 'mnav-acct'; a.href = '/compte';
-      a.innerHTML = I_USER + '<span class="t"></span>';
+      a.innerHTML = '<span class="t"></span>';
       a.addEventListener('click', function (e) { e.preventDefault(); var c = document.getElementById('mobile-nav-close'); if (c) c.click(); setTimeout(window.openAccount, 60); });
       var foot = nav.querySelector('.mobile-nav-foot');
       nav.insertBefore(a, foot || null);

@@ -87,6 +87,13 @@
     '.cart-toast-btn{background:' + C + '!important;color:' + N + '!important}' +
     '.btn.is-added,.buy-bar-cta.is-added{color:' + C + '!important}' +
     /* Page Contact : encart « Discuter avec nous » en bleu nuit comme les autres panneaux (Tom) */
+    /* App (fenêtre d'aide et bandeau) : panneau bleu nuit comme le panier et le chat (Tom, déc. 2026) */
+    '.app-guide-card,.install-hint{background:linear-gradient(160deg,rgba(40,48,66,.97),rgba(28,34,48,.95))!important;box-shadow:inset 0 0 0 1px rgba(244,241,236,.08),0 18px 40px -12px rgba(28,34,48,.5)!important}' +
+    '.app-guide-card,.app-guide-title,.app-guide-steps b,.app-guide-steps svg,.install-hint-txt strong,.install-hint-x{color:' + C + '!important}' +
+    '.app-guide-lead,.app-guide-steps li,.install-hint-txt{color:rgba(244,241,236,.75)!important}' +
+    '.app-guide-steps li{background:rgba(244,241,236,.06)!important}' +
+    '.app-guide-n,.install-hint-go{background:' + C + '!important;color:' + N + '!important}' +
+    '.install-hint-x{background:rgba(244,241,236,.1)!important}' +
     '.contact-card{background:linear-gradient(160deg,rgba(40,48,66,.97),rgba(28,34,48,.94))!important;box-shadow:0 18px 40px -16px rgba(28,34,48,.45)!important}' +
     '.contact-card,.contact-card *{color:' + C + '!important}.contact-card-lead{color:rgba(244,241,236,.8)!important}' +
     '.contact-chat-btn{background:' + C + '!important;color:' + N + '!important}.contact-chat-btn *{color:' + N + '!important;stroke:' + N + '!important}.contact-chat-btn:hover{background:#fff!important}' +
