@@ -2258,7 +2258,7 @@ body .nl-txt { font-size: 15px; line-height: 1.6; margin-bottom: 10px; text-wrap
 body .nl-form { max-width: 400px; margin: 0 auto; }
 /* Accueil lisible (Tom, déc. 2026) : 64 px au-dessus de chaque titre de section,
    56 px sous chaque bouton, filet entre les deux sections claires du haut */
-body[data-page="home"] .home-brands-strip { padding-top: 43px !important; padding-bottom: 56px !important; position: relative; }
+body[data-page="home"] .home-brands-strip { padding-top: 36px !important; padding-bottom: 56px !important; position: relative; }
 
 body[data-page="home"] .home-arrivals { padding-top: 64px !important; padding-bottom: 56px !important; }
 .hero-cta-below { position: relative; z-index: 5; text-align: center; }
@@ -3945,7 +3945,9 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 /* Tous les titres de section de l'accueil à la même taille que « les auteurs » (Tom, déc. 2026) */
 @media (max-width: 900px) { .acct-band .ttl, body .nl-title { font-size: 32px !important; } }
 /* Section auteurs : même espace sous le bandeau (jusqu'aux lettres du titre) que entre les boutons et les bandeaux, 56 px */
-@media (min-width: 901px) { body[data-page="home"] .home-brands-strip { padding-top: 39px !important; } }
+@media (min-width: 901px) { body[data-page="home"] .home-brands-strip { padding-top: 34px !important; } body .hbs-eyebrow { margin-bottom: 33px !important; } }
+/* « les auteurs » centré en hauteur entre le bandeau et les portraits */
+@media (max-width: 900px) { body .hbs-eyebrow { margin-bottom: 35px !important; } }
 /* Bandeau compte : mêmes marges que le bandeau newsletter (Tom, déc. 2026) */
 .acct-band { min-height: 226px !important; }
 @media (min-width: 901px) { .acct-band { min-height: 211px !important; } }
