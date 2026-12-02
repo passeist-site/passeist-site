@@ -2232,14 +2232,14 @@ body:not([data-page]) .nl, body:not([data-page]):not(.detail-open) .footer { dis
 .nl-txt { font-size: 13.5px; line-height: 1.55; color: var(--text-dim); margin-bottom: 14px; font-weight: 300; }
 .nl-form { display: flex; gap: 8px; }
 .nl-form input {
-  flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; font: inherit; font-size: 16px;
-  border-radius: 6px; border: 1px solid rgba(244,241,236,0.16); background: rgba(244,241,236,0.06); color: var(--ink); outline: none;
+  flex: 1; min-width: 0; min-height: 40px; padding: 0 14px; font: inherit; font-size: 16px;
+  border-radius: 4px; border: 1px solid rgba(244,241,236,0.16); background: rgba(244,241,236,0.06); color: var(--ink); outline: none;
 }
 .nl-form input:focus { border-color: rgba(244,241,236,0.4); }
 .nl-form button {
-  flex: 0 0 auto; min-height: 46px; padding: 0 18px; border: none; border-radius: 6px; cursor: pointer;
-  background: #f4f1ec; color: #1C2230; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 10px 20px -8px rgba(0,0,0,0.7);
+  /* même bouton qu'Explorer, Tout voir et Créer mon compte (Tom, déc. 2026) */
+  flex: 0 0 auto; min-height: 40px; padding: 0 22px; border: none; border-radius: 4px; cursor: pointer;
+  background: #f4f1ec; color: #1C2230; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
 }
 .nl-form .nl-hp, .alert-form .nl-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .nl-form button:disabled { opacity: 0.6; }
