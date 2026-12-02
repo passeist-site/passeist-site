@@ -3944,7 +3944,11 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .acct-band + .home-brands-strip { margin-top: 0 !important; }
 /* Espace sous « passéist. » ramené à 40 px, comme le reste de l'accueil (Tom, déc. 2026) */
 .hero-logo { margin-bottom: 40px !important; }
-@media (max-width: 900px) { .hero-logo { margin-bottom: 27px !important; } }
+@media (max-width: 900px) { .hero-logo { margin-bottom: 17px !important; } }
+/* Phrase et compteur resserrés (Tom, déc. 2026) */
+body .hero-content .hero-tagline { margin-bottom: 0 !important; }
+body .hero-content #hero-count { margin-top: 12px !important; }
+@media (max-width: 900px) { body .hero-content #hero-count { margin-top: 8px !important; } }
 /* Compteur au-dessus du haut (vide) des cartes du carrousel, sur ordinateur les cartes remontent jusqu'à lui */
 .hero-content { position: relative; z-index: 6; pointer-events: none; }
 .hero-content a, .hero-content button { pointer-events: auto; }
