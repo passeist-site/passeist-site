@@ -1984,6 +1984,7 @@ html[lang="fr"] .cookie-banner .lang-en { display: none !important; }
 .hbs-row { display: flex; gap: 10px; overflow-x: auto; overflow-anchor: none; scrollbar-width: none; scroll-snap-type: x proximity;
   width: 100vw; margin: 0 0 34px calc(50% - 50vw); padding: 0 20px 4px; scroll-padding-left: 20px; text-align: left; }
 .hbs-row::-webkit-scrollbar { display: none; }
+.hbs-row.hbs-auto { scroll-snap-type: none; }
 .hbs-p { flex: 0 0 auto; width: 158px; scroll-snap-align: start; color: var(--ink); text-decoration: none; }
 .hbs-im { display: block; width: 100%; aspect-ratio: 3 / 4; background: #dcdbd8; overflow: hidden; border-radius: 6px; }
 .hbs-im img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); }
@@ -8270,8 +8271,43 @@ document.getElementById('sort-select').addEventListener('change',   e => { activ
     });
     // Du plus grand nombre de pièces disponibles au plus petit (Tom, déc. 2026)
     const row = document.querySelector('.hbs-row');
-    if (row) { [...row.querySelectorAll('.hbs-p')].sort((a, b) => (+b.dataset.count || 0) - (+a.dataset.count || 0)).forEach(a => row.appendChild(a)); row.scrollLeft = 0; }
+    if (row) {
+      row.querySelectorAll('.hbs-clone').forEach(c => c.remove());
+      [...row.querySelectorAll('.hbs-p')].sort((a, b) => (+b.dataset.count || 0) - (+a.dataset.count || 0)).forEach(a => row.appendChild(a));
+      // Copie de la rangée à la suite, pour un défilement sans fin (invisible pour les lecteurs d'écran)
+      [...row.querySelectorAll('.hbs-p')].forEach(a => { const c = a.cloneNode(true); c.classList.add('hbs-clone'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; row.appendChild(c); });
+      row.scrollLeft = 0; window.__hbsPos = 0;
+      startAuthorsDrift(row);
+    }
   };
+  // Défilement automatique lent des portraits (Tom, déc. 2026). S'arrête dès qu'on touche la rangée
+  // ou qu'on la survole à la souris, reprend 3 s après ; seulement quand la rangée est à l'écran.
+  function startAuthorsDrift(row) {
+    if (row.dataset.drift) return; row.dataset.drift = '1';
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    row.classList.add('hbs-auto');
+    let visible = false, hold = 0, last = 0;
+    const pause = () => { hold = performance.now() + 3000; };
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => row.addEventListener(ev, pause, { passive: true }));
+    row.addEventListener('mouseenter', () => { hold = Infinity; });
+    row.addEventListener('mouseleave', pause);
+    row.addEventListener('scroll', () => { if (performance.now() < hold) window.__hbsPos = row.scrollLeft; }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(row); else visible = true;
+    const step = t => {
+      const dt = last ? Math.min(64, t - last) : 0; last = t;
+      if (visible && t >= hold && !document.hidden) {
+        const clone = row.querySelector('.hbs-clone'), first = row.querySelector('.hbs-p');
+        const loop = clone && first ? clone.offsetLeft - first.offsetLeft : 0;
+        if (loop > 0) {
+          let pos = (window.__hbsPos || 0) + dt * (window.innerWidth > 900 ? 0.03 : 0.022);
+          if (pos >= loop) pos -= loop;
+          window.__hbsPos = pos; row.scrollLeft = pos;
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   window.renderHeroCount = function () {
     const el = document.getElementById('hero-count');
     if (!el || typeof PRODUCTS === 'undefined') return;
