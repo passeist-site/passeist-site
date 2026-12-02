@@ -32,5 +32,10 @@
 [functions."account-cleanup"]
   schedule = "@weekly"
 
+# Import Vestiaire à 20h Paris : Netlify part à l'heure, GitHub retardait de plusieurs
+# heures (sync-vestiaire-trigger.js ; passe à 18h et 19h UTC, ne lance qu'à 20h Paris)
+[functions."sync-vestiaire-trigger"]
+  schedule = "0 18,19 * * *"
+
 
 # Notification « nouveautés » du dimanche arrêtée (Tom, oct. 2026)

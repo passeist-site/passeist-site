@@ -2,11 +2,15 @@ name: Sync Vestiaire
 
 on:
   schedule:
-    # 1×/jour à 20h Paris (Tom, 2026-12-02). GitHub ne connaît que l'UTC :
-    # 18h UTC = 20h Paris en été, 19h UTC = 20h Paris en hiver. Les deux créneaux
-    # sont programmés, le job « heure » ne laisse passer que le bon.
-    - cron: '0 18 * * *'
-    - cron: '0 19 * * *'
+    # 1×/jour à 20h Paris (Tom, 2026-12-02), lancé par Netlify
+    # (netlify/functions/sync-vestiaire-trigger.js → repository_dispatch) : le cron
+    # GitHub partait avec 3 à 8 h de retard. Ces deux créneaux GitHub (21h23 Paris,
+    # été / hiver) ne sont qu'un filet : ils ne lancent l'import que si celui de 20h
+    # n'a pas eu lieu.
+    - cron: '23 19 * * *'
+    - cron: '23 20 * * *'
+  repository_dispatch:
+    types: [sync-vestiaire]
   workflow_dispatch:
     inputs:
       full_scan:
@@ -25,6 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read     # job « heure » : l'import de 20h a-t-il déjà eu lieu ?
   contents: write   # pour commit/push les bascules SOLD
   issues: write     # pour ouvrir des issues si D1 ou E détectés
 
@@ -41,15 +46,20 @@ jobs:
         env:
           EV: ${{ github.event_name }}
           SLOT: ${{ github.event.schedule }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
-          # Lancement manuel : toujours. Programmé : seulement le créneau qui vaut 20h à Paris
-          # (décalage lu sur l'heure de Paris : +0200 en été, +0100 en hiver).
+          # Lancement manuel ou par Netlify (20h) : toujours.
+          # Filet GitHub : seulement le créneau de saison (+0200 été, +0100 hiver),
+          # et seulement si aucun lancement Netlify depuis 6 h.
           OFF=$(TZ=Europe/Paris date +%z)
           if [ "$EV" != "schedule" ]; then GO=true
-          elif [ "$OFF" = "+0200" ] && [ "$SLOT" = "0 18 * * *" ]; then GO=true
-          elif [ "$OFF" = "+0100" ] && [ "$SLOT" = "0 19 * * *" ]; then GO=true
+          elif { [ "$OFF" = "+0200" ] && [ "$SLOT" = "23 19 * * *" ]; } || { [ "$OFF" = "+0100" ] && [ "$SLOT" = "23 20 * * *" ]; }; then
+            SINCE=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)
+            N=$(gh api "repos/$REPO/actions/workflows/sync-vestiaire.yml/runs?event=repository_dispatch&created=>=$SINCE" --jq .total_count || echo 0)
+            if [ "${N:-0}" -gt 0 ]; then GO=false; echo "Import de 20h déjà lancé"; else GO=true; echo "Pas d'import à 20h : le filet le lance"; fi
           else GO=false; fi
-          echo "Paris $OFF, créneau « $SLOT » : $GO"
+          echo "$EV, Paris $OFF, créneau « $SLOT » : $GO"
           echo "go=$GO" >> "$GITHUB_OUTPUT"
 
   sync:
