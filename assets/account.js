@@ -180,7 +180,7 @@
     /* bandeau Compte de l'accueil (Tom, déc. 2026), entre le carrousel et les auteurs */
     /* Bandeau simplifié (Tom : « ça fait trop IA ») : la voix de l'accueil, un titre en italique
        comme « les auteurs », une phrase, un bouton */
-    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:0 24px;min-height:var(--band-h,330px);flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
+    '.acct-band{display:none;position:relative;z-index:2;background:#1C2230;color:#f4f1ec;text-align:center;padding:0 24px 6px;min-height:var(--band-h,330px);flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-sans,Inter,sans-serif);font-weight:300}',
     'body[data-page="home"] .acct-band{display:flex}',
     '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.6vw,38px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
