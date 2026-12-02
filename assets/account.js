@@ -563,10 +563,10 @@
       '<div class="acct-sec"><h3>' + T('Mes alertes', 'My alerts') + '</h3>' +
         '<div class="acct-row" style="display:block"><div>' + T('Un e-mail dès qu’arrive une pièce de ces auteurs', 'An email as soon as a piece arrives from these authors') + '<small>' + (picked.length ? T('Touchez un auteur pour l’ajouter ou le retirer', 'Tap an author to add or remove it') : T('Touchez les auteurs qui vous intéressent', 'Tap the authors you care about')) + '</small></div><div class="acct-aus">' +
           (function () {
-            var all = allBrands(), shown = moreAuthors ? all : all.slice(0, 6);
+            var all = allBrands(), shown = all.slice();
             picked.forEach(function (b) { if (shown.indexOf(b) === -1) shown.push(b); });
             return shown.map(function (b) { var on = picked.indexOf(b) !== -1; return '<button type="button" class="acct-au' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-au="' + esc(b) + '">' + esc(titleCase(b)) + '</button>'; }).join('') +
-              (all.length > shown.length ? '</div><button type="button" class="acct-more" data-p="more-authors">' + T('Voir plus', 'See more') + '</button><div>' : '');
+              (moreAuthors ? '' : '</div><button type="button" class="acct-more" data-p="more-authors" hidden>' + T('Voir plus', 'See more') + '</button><div>');
           })() +
         '</div></div>' +
         (otherAlerts.length ? '<div class="acct-row" style="display:block"><div>' + T('Alertes créées depuis la boutique', 'Alerts set from the shop') + '<small>' + T('Auteur, type de pièce, genre', 'Author, type of piece, gender') + '</small></div><div class="acct-aus">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div></div>' : '') +
@@ -580,6 +580,16 @@
     void unread;
     if (canFace) prepPkRegister();
     w.querySelectorAll('[data-p]').forEach(function (b) { b.addEventListener('click', function () { pageAction(b.getAttribute('data-p'), b); }); });
+    // Deux lignes d'auteurs, puis « Voir plus » (Tom, déc. 2026)
+    if (!moreAuthors) {
+      var chips = w.querySelectorAll('.acct-au'), tops = [];
+      chips.forEach(function (c) { if (tops.indexOf(c.offsetTop) === -1) tops.push(c.offsetTop); });
+      tops.sort(function (a, b) { return a - b; });
+      if (tops.length > 2) {
+        chips.forEach(function (c) { if (c.offsetTop > tops[1] && !c.classList.contains('on')) c.hidden = true; });
+        var mb = w.querySelector('.acct-more'); if (mb) mb.hidden = false;
+      }
+    }
     w.querySelectorAll('[data-au]').forEach(function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-au'), on = b.getAttribute('aria-pressed') !== 'true';
