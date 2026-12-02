@@ -148,7 +148,7 @@
     '.acct-fl.on svg{fill:currentColor}',
     /* menu et icône */
     '.topbar-icon-acct{position:relative}',
-    '.topbar-icon-acct i{position:absolute;right:6px;top:7px;width:7px;height:7px;border-radius:50%;background:#5984B0;display:none}',
+    '.topbar-icon-acct i{position:absolute;right:6px;top:7px;width:7px;height:7px;border-radius:50%;background:#5a7593;display:none}',
     '.topbar-icon-acct.on i{display:block}',
     /* iPhone : icône compte dans la barre du haut (Tom, déc. 2026), 3 colonnes de
        chaque côté pour garder le logo au centre : [menu][bulle][ ] logo [compte][panier][favoris] */
