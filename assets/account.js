@@ -184,7 +184,7 @@
     'body[data-page="home"] .acct-band{display:flex}',
     '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.6vw,38px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
-    '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
     '.mobile-nav a.mnav-acct svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'acct-css'; st.textContent = css; document.head.appendChild(st);
