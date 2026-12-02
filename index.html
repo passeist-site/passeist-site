@@ -2238,7 +2238,7 @@ body:not([data-page]) .nl, body:not([data-page]):not(.detail-open) .footer { dis
 .nl-form input:focus { border-color: rgba(244,241,236,0.4); }
 .nl-form button {
   /* même bouton qu'Explorer, Tout voir et Créer mon compte (Tom, déc. 2026) */
-  flex: 0 0 auto; min-height: 40px; padding: 0 22px; border: none; border-radius: 4px; cursor: pointer;
+  flex: 0 0 auto; min-height: 40px; padding: 0 22px; border: none; border-radius: 4px; cursor: pointer; font-family: var(--font-sans);
   background: #f4f1ec; color: #1C2230; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
 }
 .nl-form .nl-hp, .alert-form .nl-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -3937,6 +3937,8 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 /* clair sur fond foncé : paraît plus grand, on retire 2 px pour qu'ils aient l'air de la même taille */
 .acct-band .cta, .nl-form button, .nl-form input { height: 34px !important; min-height: 34px !important; }
 .hero-cta, .hbs-cta, .acct-band .cta, .nl-form button { min-width: 140px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box; justify-content: center; }
+/* La liste des auteurs remontait de 20 px sur téléphone et mordait sur le bandeau compte */
+.acct-band + .home-brands-strip { margin-top: 0 !important; }
 /* Bandeaux compte et newsletter : même espace au-dessus des lettres du titre que sous le bouton (Tom, déc. 2026) */
 @media (min-width: 901px) { body .nl { padding-bottom: 13px !important; } .acct-band { padding-bottom: 13px !important; } }
 /* Tom, 2026-12-02 : carrousel du haut agrandi sur téléphone (170 → 210 px, comme les portraits des auteurs) */
