@@ -322,3 +322,11 @@ html, body { overscroll-behavior-y: auto !important; }
 @media (max-width: 600px) { .brand-name, .brand-years { text-align: left !important; } .brand-portrait { margin: 0 0 24px !important; } .portrait-caption { text-align: left !important; } }
 .bc-meta, .bc-meta span { font-family: var(--font-sans) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 11.5px !important; }
 .brand-overview { margin-top: 0 !important; padding-top: 0 !important; }
+/* Ligne « X pièces vintage en vente » sous le nom */
+.brand-avail { margin: -16px 0 28px !important; font-size: 15px; }
+.brand-avail a { color: var(--ink) !important; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--text-dim); }
+/* Portrait en grand, cadré en hauteur comme sur l'accueil (Tom, déc. 2026) */
+.brand-portrait { float: none !important; width: 100% !important; max-width: 420px !important; margin: 0 0 28px !important; }
+.brand-portrait img { width: 100% !important; aspect-ratio: 3 / 4 !important; object-fit: cover !important; border-radius: 6px; }
+@media (min-width: 901px) { .brand-overview { display: grid !important; grid-template-columns: 300px 1fr; gap: 0 40px; align-items: start; } .brand-portrait { grid-column: 1; grid-row: 1 / span 3; margin: 6px 0 0 !important; } .brand-overview > .brand-bio { grid-column: 2; } .brand-overview > .brand-timeline, .brand-overview > div[style*="clear"] { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .brand-portrait { max-width: 240px !important; } }

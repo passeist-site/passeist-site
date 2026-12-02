@@ -762,6 +762,14 @@ function enrichBrandSeo(products, soldIds, publishDir) {
     // Portrait : texte de l'image lisible par Google Images (« Junko Koshino, portrait · passéist ») ;
     // portrait hébergé sur passeist.com = image de partage (og:image) au lieu du visuel générique
     html = html.replace(/(<img src="[^"]*" alt=")Portrait, [^"]*(")/, (m, a, b) => a + attr(name) + ', portrait · passéist' + b);
+    // Ligne visible sous le nom : ce que cherchent les gens (« X vintage »), avec le nombre réel de pièces
+    if (avail.length) html = html.replace(/(<h1 class="brand-name">[^<]*<\/h1>)/, (m) => m + `\n  <p class="brand-avail"><a href="/shop?brand=${encodeURIComponent(avail[0].brand)}"><span class="lang-fr">${avail.length} pièce${many ? 's' : ''} ${attr(name)} vintage en vente</span><span class="lang-en">${avail.length} vintage ${attr(name)} piece${many ? 's' : ''} for sale</span></a></p>`);
+    // Liste des pièces en vente pour Google (ItemList), en plus de la fiche de chaque pièce
+    if (avail.length) {
+      const il = { '@context': 'https://schema.org', '@type': 'ItemList', name: name + ' vintage en vente', numberOfItems: avail.length,
+        itemListElement: avail.slice(0, 30).map((p, k) => ({ '@type': 'ListItem', position: k + 1, url: 'https://passeist.com/product/' + productSlug(p), name: name + ' ' + p.type })) };
+      html = html.replace('</head>', () => '<script type="application/ld+json">' + JSON.stringify(il).replace(/</g, '\\u003c') + '</script>\n</head>');
+    }
     const pm = html.match(/<img src="(\/img\/portrait-[^"]+)" alt=/);
     if (pm) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="https://passeist.com${pm[1]}">`);
     fs.writeFileSync(file, html, 'utf8');
