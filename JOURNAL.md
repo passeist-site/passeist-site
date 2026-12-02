@@ -4,6 +4,26 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-02
+
+### SEO : suivi chiffré Search Console (à reprendre à chaque export, Tom : « tous les mois une nouvelle supposition »)
+Chiffres relevés dans les exports Search Console (« Indexation des pages ») :
+
+| Date | Dans l'index | Explorées non indexées | 404 | Impressions/jour |
+|---|---|---|---|---|
+| 2026-10-20 | 973 | ? | ? | ~280 |
+| 2026-11-04 (correctif « liens entre fiches ») | 763 | 1 118 | 688 | ~250 |
+| 2026-11-27 | 877 | 1 182 | 639 | ~250 |
+
+Bilan du correctif du 4/11 : index +15 % (763 → 877) mais toujours sous le niveau d'octobre (973) ; « explorées non indexées » stable ; impressions plates depuis fin octobre. Les 404 n'ont pas « disparu d'elles-mêmes » comme écrit le 4/11 : elles n'étaient pas redirigées (−7 % en un mois seulement).
+
+Ce qui a été trouvé dans les exports du 2/12 (listes d'URL, pas une supposition) :
+- 631 des 639 « 404 » = anciennes adresses Vestiaire `…/*.shtml` lues dans le catalogue (champ `path`). Désormais redirigées en 301 (`netlify/functions/legacy.js`) : 621 vers la fiche exacte, 10 vers la page auteur. 8 anciennes pages /marques redirigées (`_redirects`).
+- Parmi les 1 000 « explorées non indexées » exportées : 608 pièces vendues (normal), et des fiches en vente lues surtout via d'ANCIENNES adresses (ancien nom anglais `…-wool-maxi-skirt-…`, ancien type, « / » final) que le site servait en copie (200). Désormais : toute adresse de fiche non canonique → 301 vers l'adresse canonique (`netlify/functions/product-canon.js`, table `data/product-slugs.json` écrite au build). Testé sur les adresses de l'export : 778 redirigées.
+- Reste ~220 fiches en vente lues à la bonne adresse mais non gardées : jugement de contenu (ex. même paragraphe « JUN a été fondé en 1958… » sur toutes les fiches Jun), à traiter seulement si les chiffres ne bougent pas.
+
+Prochain contrôle : export Search Console vers le 23/12 (3 semaines). Attendu si les redirections font effet : 404 en forte baisse, « page avec redirection » en hausse, « explorées non indexées » en baisse, index en hausse. Ajouter une ligne au tableau ci-dessus, même si rien n'a bougé.
+
 ## 2026-11-06
 
 ### Écharpe A.A.R. 73332525 : photo 1 remise dans le bon sens (Tom)
