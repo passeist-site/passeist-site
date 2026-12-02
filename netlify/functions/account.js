@@ -356,6 +356,13 @@ exports.handler = async (event) => {
         newsletterOf(user.email).catch(() => null),
       ]);
       out.orders = orders; out.alerts = alerts; out.newsletter = nl;
+      // Dernier message de la discussion avec passéist, pour la page compte
+      try {
+        const conv = user.conv ? await getStore('passeist-chat').get('conv/' + user.conv, { type: 'json' }) : null;
+        const ms = conv && Array.isArray(conv.messages) ? conv.messages : [];
+        const last = ms[ms.length - 1];
+        out.chat = last ? { n: ms.length, from: last.from, text: String(last.text || '').slice(0, 120), photo: !!last.img, at: last.at } : null;
+      } catch (e) { out.chat = null; }
       if (Date.now() - (user.lastSeen || 0) > 3600e3) { user.lastSeen = Date.now(); await st.setJSON('u/' + uid, user); }
       return json(200, out);
     }

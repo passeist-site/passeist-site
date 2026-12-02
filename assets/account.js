@@ -171,7 +171,7 @@
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
     '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
     '.acct-sec{margin-top:40px}',
-    '.acct-page .acct-name{flex:0 1 200px;max-width:200px}',
+    '.acct-page .acct-name{flex:0 0 170px;width:170px}',
     '.acct-sec h3+.acct-card{margin-top:12px}',
     '.acct-aus{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
     '.acct-au{border:1px solid rgba(28,34,48,.25);background:transparent;color:#1C2230;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:300;cursor:pointer}',
@@ -473,7 +473,7 @@
   };
 
   // ───────────── Page « Mon compte » ─────────────
-  var page = null, moreAuthors = false;
+  var page = null, moreAuthors = false, chat = null;
   function byId(id) { try { return (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (p) { return String(p.id) === String(id); }); } catch (e) { return null; } }
   function fmtDate(t) { try { return new Date(t).toLocaleDateString(en() ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
   function money(n) { return (Math.round(n * 100) / 100).toLocaleString(en() ? 'en-GB' : 'fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
@@ -555,13 +555,12 @@
       '<div class="acct-sec"><h3>' + T('Mes commandes', 'My orders') + '</h3>' +
         (orders === null ? '<p class="acct-muted">…</p>' : current.map(function (o) { return orderCard(o, true); }).join('') + (orders.filter(function (o) { return current.indexOf(o) === -1; }).map(function (o) { return orderCard(o, false); }).join('') || (current.length ? '' : '<div class="acct-row"><div>' + T('Aucune commande pour l’instant', 'No orders yet') + '<small>' + T('Leur suivi apparaîtra ici', 'Their tracking will appear here') + '</small></div></div>'))) +
       '</div>' +
+      // Messagerie avec passéist (Tom, déc. 2026) : juste après les commandes
+      '<div class="acct-sec"><h3>' + T('Messagerie', 'Messages') + '</h3>' +
+        '<div class="acct-row"><div>' + (chat ? (chat.from === 'passeist' ? 'passéist : ' : T('Vous : ', 'You: ')) + esc(chat.photo && !chat.text ? T('une photo', 'a photo') : chat.text.length > 70 ? chat.text.slice(0, 70) + '…' : chat.text) + '<small>' + fmtDate(chat.at) + '</small>' : T('Une question sur une pièce, une taille ?', 'A question about a piece, a size?') + '<small>' + T('passéist vous répond ici', 'passéist answers you here') + '</small>') + '</div><button class="acct-btn3" type="button" data-p="chat">' + (chat ? T('Ouvrir', 'Open') : T('Écrire', 'Write')) + '</button></div>' +
+      '</div>' +
       '<div class="acct-sec"><h3>' + T('Mes favoris', 'My favourites') + '</h3>' +
         '<div class="acct-row"><div>' + (favN ? favN + (favN > 1 ? T(' pièces', ' pieces') : T(' pièce', ' piece')) : T('Aucun favori pour l’instant', 'No favourites yet')) + '<small>' + T('Sur tous vos appareils', 'On all your devices') + '</small></div><button class="acct-btn3" type="button" data-p="' + (favN ? 'favs' : 'shop') + '">' + (favN ? T('Voir', 'View') : T('Boutique', 'Shop')) + '</button></div>' +
-      '</div>' +
-      // Newsletter : un bouton S'abonner / Se désabonner (plus d'interrupteur, Tom, déc. 2026)
-      '<div class="acct-sec"><h3>' + T('Newsletter', 'Newsletter') + '</h3>' +
-        '<div class="acct-row"><div>' + T('Les nouvelles pièces de la semaine, par e-mail', 'The new pieces of the week, by email') + (newsletter ? '<small>' + T('Vous êtes abonné', 'You are subscribed') + '</small>' : '') + '</div>' +
-          (newsletter === null ? '' : newsletter ? '<button class="acct-btn3 lite" type="button" data-p="nl-off">' + T('Se désabonner', 'Unsubscribe') + '</button>' : '<button class="acct-btn3" type="button" data-p="nl-on">' + T('S’abonner', 'Subscribe') + '</button>') + '</div>' +
       '</div>' +
       // Alertes : un e-mail dès qu'arrive une pièce d'un auteur choisi (toutes les alertes au même endroit)
       '<div class="acct-sec"><h3>' + T('Mes alertes', 'My alerts') + '</h3>' +
@@ -575,8 +574,13 @@
         '</div></div>' +
         (otherAlerts.length ? '<div class="acct-row" style="display:block"><div>' + T('Alertes créées depuis la boutique', 'Alerts set from the shop') + '<small>' + T('Auteur, type de pièce, genre', 'Author, type of piece, gender') + '</small></div><div class="acct-aus">' + otherAlerts.map(function (a) { return '<span class="acct-chip">' + esc(alertLabel(a)) + '<button type="button" data-off="' + esc(a.t) + '" aria-label="' + T('Supprimer', 'Remove') + '">×</button></span>'; }).join('') + '</div></div>' : '') +
       '</div>' +
+      // Newsletter : un bouton S'abonner / Se désabonner (plus d'interrupteur, Tom, déc. 2026)
+      '<div class="acct-sec"><h3>' + T('Newsletter', 'Newsletter') + '</h3>' +
+        '<div class="acct-row"><div>' + T('Les nouvelles pièces de la semaine, par e-mail', 'The new pieces of the week, by email') + (newsletter ? '<small>' + T('Vous êtes abonné', 'You are subscribed') + '</small>' : '') + '</div>' +
+          (newsletter === null ? '' : newsletter ? '<button class="acct-btn3 lite" type="button" data-p="nl-off">' + T('Se désabonner', 'Unsubscribe') + '</button>' : '<button class="acct-btn3" type="button" data-p="nl-on">' + T('S’abonner', 'Subscribe') + '</button>') + '</div>' +
+      '</div>' +
       '<div class="acct-sec"><h3>' + T('Mon compte', 'My account') + '</h3>' +
-        '<div class="acct-row"><div>' + T('Prénom', 'First name') + '<small id="acct-name-ok">' + T('Pour que passéist vous appelle par votre prénom', 'So passéist can call you by name') + '</small></div><input class="acct-inl acct-name" id="acct-name" maxlength="60" autocomplete="given-name" enterkeyhint="done" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"></div>' +
+        '<div class="acct-row"><div>' + T('Prénom', 'First name') + '<small id="acct-name-ok">' + T('Pour vous appeler par votre prénom', 'So we can call you by name') + '</small></div><input class="acct-inl acct-name" id="acct-name" maxlength="60" autocomplete="given-name" enterkeyhint="done" value="' + nm + '" placeholder="' + T('Votre prénom', 'Your first name') + '"></div>' +
         (canFace ? '<div class="acct-row"><div>' + T('Se connecter avec Face ID', 'Sign in with Face ID') + '<small id="acct-face-msg">' + T('Sans code, sur cet appareil', 'No code, on this device') + '</small></div><button class="acct-btn2" type="button" data-p="face">' + T('Activer', 'Enable') + '</button></div>'
           : hasFace ? '<div class="acct-row"><div>Face ID<small>' + me.passkeys.map(function (p) { return esc(p.name || T('Appareil', 'Device')); }).join(', ') + '</small></div><button class="acct-btn2 lite" type="button" data-p="face-off">' + T('Retirer', 'Remove') + '</button></div>' : '') +
       '</div>' +
@@ -712,7 +716,7 @@
     api('me').then(function (d) {
       if (d._status !== 200) { if (d._status === 401) { forget(); closePage(); openSheet(); } return; }
       keepMe(Object.assign({}, d.me, { authorsAlert: me && me.authorsAlert }));
-      orders = d.orders || []; alerts = d.alerts || []; newsletter = d.newsletter === undefined ? null : d.newsletter;
+      orders = d.orders || []; chat = d.chat || null; alerts = d.alerts || []; newsletter = d.newsletter === undefined ? null : d.newsletter;
       var auto = alerts.find(function (x) { return x.auto; });
       me.authorsAlert = auto ? auto.brands : null;
       if (document.body.dataset.page === 'compte') renderPage();
