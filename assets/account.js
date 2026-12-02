@@ -743,7 +743,7 @@
     } else {
       band.innerHTML = '<div class="ttl">' + T('votre compte', 'your account') + '</div>' +
         '<p class="sub">' + T('Retrouvez vos favoris, votre panier et vos commandes sur tous vos appareils.', 'Find your favourites, your bag and your orders on all your devices.') + '</p>' +
-        '<button class="cta" type="button" data-b="open">' + T('Créer mon compte', 'Create my account') + '</button>';
+        '<button class="cta" type="button" data-b="open">' + T('Créer', 'Create') + '</button>';
     }
   }
 
