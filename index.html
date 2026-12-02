@@ -1977,6 +1977,21 @@ html[lang="fr"] .cookie-banner .lang-en { display: none !important; }
 
 
 /* ============ HOME BRANDS STRIP ============ */
+/* Auteurs en portraits (déc. 2026) : cartes de la taille des photos des carrousels
+   (iPhone 158 x 210, ordinateur --hero-card-h), on fait glisser du doigt */
+.hbs-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  width: 100vw; margin: 0 0 34px calc(50% - 50vw); padding: 0 20px 4px; scroll-padding-left: 20px; text-align: left; }
+.hbs-row::-webkit-scrollbar { display: none; }
+.hbs-p { flex: 0 0 auto; width: 158px; scroll-snap-align: start; color: var(--ink); text-decoration: none; }
+.hbs-im { display: block; width: 100%; aspect-ratio: 3 / 4; background: #dcdbd8; overflow: hidden; border-radius: 6px; }
+.hbs-im img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.05); }
+.hbs-n { display: block; margin-top: 8px; font-size: 13px; font-style: italic; font-weight: 300; line-height: 1.25; }
+.hbs-c { display: block; margin-top: 1px; font-size: 11px; color: var(--text-mute); }
+@media (min-width: 901px) {
+  .hbs-row { gap: 32px; padding: 0 56px 4px; scroll-padding-left: 56px; }
+  .hbs-p { width: var(--hbs-w, 381px); }
+  .hbs-n { font-size: 16px; margin-top: 12px; } .hbs-c { font-size: 12px; }
+}
 .home-brands-strip { display: none; }
 body[data-page="home"] .home-brands-strip { display: block; }
 .home-brands-strip {
@@ -3996,14 +4011,26 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 <section class="home-brands-strip">
   <div class="hbs-inner">
     <div class="hbs-eyebrow">les auteurs</div>
-    <div class="hbs-headliners">
-      <a href="/marques/45rpm">45RPM</a>
-      <a href="/marques/issey-miyake">Issey Miyake</a>
-      <a href="/marques/yohji-yamamoto">Yohji Yamamoto</a>
-      <a href="/marques/comme-des-garcons">Comme des Garçons</a>
-    </div>
-    <div class="hbs-others">
-      <a href="/marques/blue-blue-japan">Blue Blue Japan</a> · <a href="/marques/final-home">Final Home</a> · <a href="/marques/fumito-ganryu">Fumito Ganryu</a> · <a href="/marques/jun-men">Jun Men</a> · <a href="/marques/junko-koshino">Junko Koshino</a> · <a href="/marques/junya-watanabe">Junya Watanabe</a> · <a href="/marques/kansai-yamamoto">Kansai Yamamoto</a> · <a href="/marques/kijima-takayuki">Kijima Takayuki</a> · <a href="/marques/limi-feu">Limi Feu</a> · <a href="/marques/maison-mihara-yasuhiro">Maison Mihara Yasuhiro</a> · <a href="/marques/noir-kei-ninomiya">Noir Kei Ninomiya</a> · <a href="/marques/plantation">Plantation</a> · <a href="/marques/tigre-brocante">Tigre Brocante</a> · <a href="/marques/tsumori-chisato">Tsumori Chisato</a> · <a href="/marques/yoshiki-hishinuma">Yoshiki Hishinuma</a> · <a href="/marques/zucca">Zucca</a> …
+    <!-- Auteurs en portraits, même taille que les photos des carrousels (Tom, déc. 2026) -->
+    <div class="hbs-row">
+      <a class="hbs-p" href="/marques/45rpm"><span class="hbs-im"><img src="/img/portrait-45rpm-accueil.jpg" alt="Yasumi Inoue, 45RPM, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">45RPM</span><span class="hbs-c" data-n="45RPM"></span></a>
+      <a class="hbs-p" href="/marques/issey-miyake"><span class="hbs-im"><img src="/img/portrait-issey-miyake.jpg" alt="Issey Miyake, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Issey Miyake</span><span class="hbs-c" data-n="Issey Miyake"></span></a>
+      <a class="hbs-p" href="/marques/yohji-yamamoto"><span class="hbs-im"><img src="/img/portrait-yohji-yamamoto.jpg" alt="Yohji Yamamoto, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Yohji Yamamoto</span><span class="hbs-c" data-n="Yohji Yamamoto"></span></a>
+      <a class="hbs-p" href="/marques/comme-des-garcons"><span class="hbs-im"><img src="/img/portrait-comme-des-garcons.jpg" alt="Comme des Garçons, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Comme des Garçons</span><span class="hbs-c" data-n="Comme des Garçons"></span></a>
+      <a class="hbs-p" href="/marques/junko-koshino"><span class="hbs-im"><img src="/img/portrait-junko-koshino.jpg" alt="Junko Koshino, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Junko Koshino</span><span class="hbs-c" data-n="Junko Koshino"></span></a>
+      <a class="hbs-p" href="/marques/plantation"><span class="hbs-im"><img src="/img/portrait-plantation.jpg" alt="Plantation, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Plantation</span><span class="hbs-c" data-n="Plantation"></span></a>
+      <a class="hbs-p" href="/marques/tsumori-chisato"><span class="hbs-im"><img src="/img/portrait-tsumori-chisato.jpg" alt="Tsumori Chisato, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Tsumori Chisato</span><span class="hbs-c" data-n="Tsumori Chisato"></span></a>
+      <a class="hbs-p" href="/marques/kansai-yamamoto"><span class="hbs-im"><img src="/img/portrait-kansai-yamamoto.png" alt="Kansai Yamamoto, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Kansai Yamamoto</span><span class="hbs-c" data-n="Kansai Yamamoto"></span></a>
+      <a class="hbs-p" href="/marques/maison-mihara-yasuhiro"><span class="hbs-im"><img src="/img/portrait-mihara-yasuhiro.jpg" alt="Maison Mihara Yasuhiro, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Maison Mihara Yasuhiro</span><span class="hbs-c" data-n="Maison Mihara Yasuhiro"></span></a>
+      <a class="hbs-p" href="/marques/blue-blue-japan"><span class="hbs-im"><img src="/img/portrait-blue-blue-japan.jpg" alt="Blue Blue Japan, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Blue Blue Japan</span><span class="hbs-c" data-n="Blue Blue Japan"></span></a>
+      <a class="hbs-p" href="/marques/kijima-takayuki"><span class="hbs-im"><img src="/img/portrait-kijima-takayuki.jpg" alt="Kijima Takayuki, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Kijima Takayuki</span><span class="hbs-c" data-n="Kijima Takayuki"></span></a>
+      <a class="hbs-p" href="/marques/tigre-brocante"><span class="hbs-im"><img src="/img/portrait-tigre-brocante.jpg" alt="Tigre Brocante, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Tigre Brocante</span><span class="hbs-c" data-n="Tigre Brocante"></span></a>
+      <a class="hbs-p" href="/marques/yoshiki-hishinuma"><span class="hbs-im"><img src="/img/portrait-yoshiki-hishinuma.jpg" alt="Yoshiki Hishinuma, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Yoshiki Hishinuma</span><span class="hbs-c" data-n="Yoshiki Hishinuma"></span></a>
+      <a class="hbs-p" href="/marques/zucca"><span class="hbs-im"><img src="/img/portrait-zucca.jpg" alt="Zucca, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Zucca</span><span class="hbs-c" data-n="Zucca"></span></a>
+      <a class="hbs-p" href="/marques/limi-feu"><span class="hbs-im"><img src="/img/portrait-limi-feu.jpg" alt="Limi Feu, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Limi Feu</span><span class="hbs-c" data-n="Limi Feu"></span></a>
+      <a class="hbs-p" href="/marques/junya-watanabe"><span class="hbs-im"><img src="/img/portrait-junya-watanabe.webp" alt="Junya Watanabe, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Junya Watanabe</span><span class="hbs-c" data-n="Junya Watanabe"></span></a>
+      <a class="hbs-p" href="/marques/noir-kei-ninomiya"><span class="hbs-im"><img src="/img/portrait-kei-ninomiya.jpg" alt="Noir Kei Ninomiya, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Noir Kei Ninomiya</span><span class="hbs-c" data-n="Noir Kei Ninomiya"></span></a>
+      <a class="hbs-p" href="/marques/fumito-ganryu"><span class="hbs-im"><img src="/img/portrait-fumito-ganryu.jpg" alt="Fumito Ganryu, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Fumito Ganryu</span><span class="hbs-c" data-n="Fumito Ganryu"></span></a>
     </div>
     <a href="/marques" class="hbs-cta"><span>Tout voir</span><span class="arrow-symbol">→</span></a>
   </div>
@@ -8179,6 +8206,30 @@ document.getElementById('sort-select').addEventListener('change',   e => { activ
     return isFinite(t) && Date.now() - t < 7 * 86400000;
   };
   // Compteur sous le slogan : pièces en vente · auteurs
+  // Nombre de pièces en vente sous chaque portrait d'auteur (accueil)
+  // Largeur des portraits = celle des photos du carrousel du haut (ordinateur)
+  function sizeAuthors() {
+    const card = document.querySelector('.hero-marquee-card'), row = document.querySelector('.hbs-row');
+    if (card && row && window.innerWidth > 900) { const w = Math.round(card.getBoundingClientRect().width); if (w > 100) row.style.setProperty('--hbs-w', w + 'px'); }
+  }
+  window.addEventListener('resize', sizeAuthors);
+  window.renderAuthorCounts = function () {
+    sizeAuthors(); setTimeout(sizeAuthors, 800);
+    if (typeof PRODUCTS === 'undefined') return;
+    const key = v => String(v || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
+    const n = {};
+    PRODUCTS.forEach(p => { if (!isSold(p)) { const k = key(p.brand); n[k] = (n[k] || 0) + 1; } });
+    const en = window.__lang === 'en';
+    document.querySelectorAll('.hbs-c[data-n]').forEach(el => {
+      const k = key(el.dataset.n); let c = n[k] || 0;
+      if (!c) for (const b in n) if (b.startsWith(k) || k.startsWith(b)) c += n[b];
+      el.textContent = c ? c + (en ? (c > 1 ? ' pieces' : ' piece') : (c > 1 ? ' pièces' : ' pièce')) : '';
+      el.closest('.hbs-p').dataset.count = c;
+    });
+    // Du plus grand nombre de pièces disponibles au plus petit (Tom, déc. 2026)
+    const row = document.querySelector('.hbs-row');
+    if (row) [...row.querySelectorAll('.hbs-p')].sort((a, b) => (+b.dataset.count || 0) - (+a.dataset.count || 0)).forEach(a => row.appendChild(a));
+  };
   window.renderHeroCount = function () {
     const el = document.getElementById('hero-count');
     if (!el || typeof PRODUCTS === 'undefined') return;
@@ -8188,6 +8239,7 @@ document.getElementById('sort-select').addEventListener('change',   e => { activ
     el.textContent = en ? `${live.length} pieces · ${brands.size} designers` : `${live.length} pièces · ${brands.size} auteurs`;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => window.renderHeroCount()); else setTimeout(() => window.renderHeroCount(), 0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => window.renderAuthorCounts()); else setTimeout(() => window.renderAuthorCounts(), 0);
 
   // Nouveautés de l'accueil : les 12 dernières pièces en vente (identifiant le plus récent d'abord)
   window.renderArrivals = function () {
