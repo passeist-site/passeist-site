@@ -3368,7 +3368,13 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .chat-who { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: var(--tracking-narrow);
   color: var(--text-mute); margin: 6px 4px -4px; }
 .chat-who.client { align-self: flex-end; }
-.chat-who.passeist { align-self: flex-start; font-family: var(--font-sans); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.chat-who.passeist, .chat-who.client { font-family: var(--font-sans); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.chat-who.passeist { align-self: flex-start; }
+/* textes clairs sur le fond bleu nuit de la discussion */
+/* (teinte #f5f2ed : le thème clair convertit #f4f1ec en bleu nuit) */
+#chat-overlay .chat-pc, #chat-overlay .chat-pc b, #chat-overlay .chat-about, #chat-overlay .chat-about b, #chat-overlay .chat-about button { color: #f5f2ed !important; }
+#chat-overlay .chat-pc span, #chat-overlay .chat-about small { color: rgba(245,242,237,.66) !important; }
+#chat-overlay .chat-about b, #chat-overlay .chat-pc b { font-weight: 500; }
 .chat-msg.note { align-self: center; background: none; color: var(--text-mute); font-size: 12px; text-align: center; padding: 4px 8px; }
 .chat-form { display: flex; flex-direction: column; gap: 8px; }
 .chat-email, .chat-name, .chat-row textarea {
@@ -3410,11 +3416,19 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 .chat-send svg { width: 18px; height: 18px; fill: #1C2230; }
 /* Compte client (déc. 2026) : photo jointe, pièce citée, lien de connexion */
 .chat-cam { flex: 0 0 40px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.chat-cam svg { width: 24px; height: 24px; fill: none; stroke: #f4f1ec; stroke-width: 1.5; opacity: .85; }
+.chat-cam svg { width: 24px; height: 24px; fill: none; stroke: #f5f2ed; stroke-width: 1.5; opacity: .85; }
 .chat-msg.photo { padding: 4px; background: rgba(244,241,236,0.08); }
 .chat-msg.photo img { display: block; width: 180px; max-width: 100%; border-radius: 9px; cursor: zoom-in; }
 .chat-pc { display: flex; gap: 10px; align-items: center; max-width: 84%; padding: 7px; border-radius: 12px; background: rgba(244,241,236,0.08); color: var(--ink); text-decoration: none; font-size: 12.5px; line-height: 1.35; }
 .chat-pc.client { align-self: flex-end; }
+/* Pièce dont on parle, montrée avant l'envoi (Tom, déc. 2026) */
+.chat-form { flex-direction: column; align-items: stretch; }
+.chat-about { display: flex; gap: 10px; align-items: center; padding: 7px 8px; margin: 0 0 8px; border-radius: 12px; background: rgba(244,241,236,0.08); font-size: 12.5px; line-height: 1.35; color: var(--ink); }
+.chat-about[hidden] { display: none; }
+.chat-about img { width: 40px; height: 52px; object-fit: contain; background: #eeeeee; border-radius: 6px; flex: none; }
+.chat-about div { flex: 1; min-width: 0; }
+.chat-about small { display: block; color: var(--text-dim); font-size: 11.5px; }
+.chat-about button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(244,241,236,0.1); color: var(--ink); font-size: 12px; cursor: pointer; }
 .chat-pc img { width: 46px; height: 60px; object-fit: contain; background: #eeeeee; border-radius: 6px; flex: none; }
 .chat-pc b { display: block; font-weight: 600; font-size: 11.5px; letter-spacing: .04em; }
 .chat-pc span { color: var(--text-dim); }
@@ -4733,6 +4747,7 @@ body .hero-content #hero-count { margin-top: 12px !important; }
       <button type="button" class="chat-acct" id="chat-acct" onclick="if(window.acctLogin) acctLogin(openChat)">Déjà un compte ? Se connecter</button>
     </form>
     <form class="chat-form" id="chat-form">
+      <div class="chat-about" id="chat-about" hidden></div>
       <div class="chat-row">
         <label class="chat-cam" id="chat-cam" aria-label="Envoyer une photo" title="Photo"><input type="file" id="chat-photo" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
         <textarea id="chat-text" rows="1" placeholder="Votre message…" required></textarea>
@@ -9964,16 +9979,33 @@ function openChat() {
   document.getElementById('chat-acct').textContent = en ? 'Already have an account? Sign in' : 'Déjà un compte ? Se connecter';
   const ov = document.getElementById('chat-overlay');
   // Discussion ouverte seulement avec prénom ET e-mail (Tom, 2026-11-18 : réponse par e-mail si absent)
-  ov.classList.toggle('chat-ready', !!document.getElementById('chat-name').value.trim() && document.getElementById('chat-mail').checkValidity() && !!document.getElementById('chat-mail').value.trim());
+  const logged = !!(window.acctLogged && window.acctLogged());
+  ov.classList.toggle('chat-ready', (logged || !!document.getElementById('chat-name').value.trim()) && document.getElementById('chat-mail').checkValidity() && !!document.getElementById('chat-mail').value.trim());
   // Client qui revient (prénom connu) : directement la discussion
   if (ov.classList.contains('chat-ready') && !box.children.length) {
-    chatAdd({ from: 'passeist', at: 0, text: (en ? 'Hello ' : 'Bonjour ') + document.getElementById('chat-name').value.trim() + (en ? ', your question?' : ', votre question ?') });
+    const nm0 = document.getElementById('chat-name').value.trim();
+    chatAdd({ from: 'passeist', at: 0, text: (en ? 'Hello' : 'Bonjour') + (nm0 ? ' ' + nm0 : '') + (en ? ', your question?' : ', votre question ?') });
   }
+  // Pièce ouverte : elle accompagne la question, visible avant l'envoi (retirable)
+  chatAboutPid = (document.body.classList.contains('detail-open') && typeof currentProduct !== 'undefined' && currentProduct) ? String(currentProduct.id) : '';
+  paintChatAbout();
   ov.classList.add('open');
   chatPoll();
   clearInterval(chatTimer);
   chatTimer = setInterval(chatPoll, 4000);
   if (window.innerWidth > 600) setTimeout(() => document.getElementById(ov.classList.contains('chat-ready') ? 'chat-text' : 'chat-name').focus(), 50);
+}
+let chatAboutPid = '';
+function paintChatAbout() {
+  const box = document.getElementById('chat-about'); if (!box) return;
+  const p = chatAboutPid && typeof PRODUCTS !== 'undefined' ? PRODUCTS.find(x => String(x.id) === chatAboutPid) : null;
+  if (!p) { box.hidden = true; box.innerHTML = ''; return; }
+  const en = window.__lang === 'en';
+  box.innerHTML = '<img alt="" src="/img/' + p.id + '-0-sm.webp"><div><b></b><small></small></div><button type="button" aria-label="' + (en ? 'Remove' : 'Retirer') + '">✕</button>';
+  box.querySelector('b').textContent = p.brand + ' · ' + (en && p.type_en ? p.type_en : p.type) + ' · ' + p.price + ' €';
+  box.querySelector('small').textContent = en ? 'Your question is about this piece' : 'Votre question porte sur cette pièce';
+  box.querySelector('button').onclick = () => { chatAboutPid = ''; paintChatAbout(); };
+  box.hidden = false;
 }
 function closeChat() {
   document.getElementById('chat-overlay').classList.remove('open');
@@ -10021,12 +10053,14 @@ document.getElementById('chat-form').addEventListener('submit', e => {
   const text = ta.value.trim();
   if (!text) return;
   const conv = chatId();
-  const detailOpen = document.body.classList.contains('detail-open') && currentProduct;
-  const product = detailOpen ? currentProduct.brand + ', ' + currentProduct.type + ' (réf. ' + currentProduct.id + ')' : '';
+  const aboutP = chatAboutPid && typeof PRODUCTS !== 'undefined' ? PRODUCTS.find(x => String(x.id) === chatAboutPid) : null;
+  const product = aboutP ? aboutP.brand + ', ' + aboutP.type + ' (réf. ' + aboutP.id + ')' : '';
+  const sentPid = aboutP ? aboutP.id : undefined;
+  chatAboutPid = ''; paintChatAbout();
   ta.value = ''; ta.style.height = '';
   fetch(CHAT_API + '?action=send', {
     method: 'POST', headers: chatHeaders(),
-    body: JSON.stringify({ conv, text, product, pid: detailOpen ? currentProduct.id : undefined,
+    body: JSON.stringify({ conv, text, product, pid: sentPid,
       name: document.getElementById('chat-name').value.trim(),
       email: document.getElementById('chat-mail').value.trim(), lang: window.__lang === 'en' ? 'en' : 'fr',
     }),
@@ -10038,7 +10072,7 @@ document.getElementById('chat-form').addEventListener('submit', e => {
       localStorage.setItem('passeist_chat_name', document.getElementById('chat-name').value.trim());
     } catch (err) {}
     if (chatSkipEcho) { chatSkipEcho = false; chatShown.add('client' + d.at); }
-    else chatAdd({ from: 'client', text, at: d.at, pid: detailOpen ? currentProduct.id : undefined });
+    else chatAdd({ from: 'client', text, at: d.at, pid: sentPid });
     if (window.offerChatPush) offerChatPush(chatConv || conv);
   }).catch(() => {
     chatSkipEcho = false;
