@@ -1583,7 +1583,8 @@ body[data-page="favorites"] { overflow-x: clip; overflow-y: visible; height: aut
 }
 .detail-ref:hover { color: rgba(244,241,236,0.65); }
 .detail-ref.copied { color: #4a9; }
-.detail-ref.copied::after { content: ' ✓'; }
+.detail-ref.copied::after { content: ' (copiée)'; }
+html[lang="en"] .detail-ref.copied::after { content: ' (copied)'; }
 /* Numéro de l'annonce Vinted à côté de la réf. (Tom, 2026-11-16), même usage interne */
 /* Les deux sur une ligne : le parent empile ses enfants */
 .detail-refs { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
@@ -3912,6 +3913,23 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   #detail .detail-gallery .thumb { flex: 0 0 54px !important; width: 54px !important; border-radius: 4px; }
   #detail .detail-gallery .thumb img { border-radius: 0; }
 }
+
+/* Tom, 2026-12-02 : plus de petites capitales espacées en police machine (effet « gabarit »).
+   Étiquettes, tailles, panier, contact : police du site, casse normale, sans espacement. */
+.hero-count, .detail-back, .about-eyebrow, .about-info-label, .about-section-title, .attr-label,
+.product-size, .cart-line, .cart-total, .cart-shipping-row label, .cart-item-remove, .detail-ref,
+.cart-item-price {
+  font-family: var(--font-sans) !important; text-transform: none !important; letter-spacing: 0 !important;
+}
+.hero-count { font-size: 13px !important; }
+.detail-back { font-size: 13px !important; }
+.about-eyebrow, .about-section-title { font-size: 13px !important; }
+.about-info-label, .attr-label { font-size: 12px !important; }
+.product-size { font-size: 11.5px !important; }
+.cart-line, .cart-shipping-row label { font-size: 13px !important; }
+.cart-total { font-size: 15px !important; }
+.cart-item-remove { font-size: 12px !important; }
+.detail-ref { font-size: 11.5px !important; }
 </style>
 <script src="/assets/theme.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "760bd5eefd8943efa20c840107ff10c4"}'></script><!-- End Cloudflare Web Analytics -->
@@ -3961,7 +3979,6 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
   </defs>
 </svg>
 
-<div class="side-meta" aria-hidden="true">passeist, curation japonaise</div>
 
 
 <div class="topbar">
@@ -4315,7 +4332,7 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
 <!-- PRODUCT DETAIL -->
 <div class="detail" id="detail">
   <div class="detail-header">
-    <button class="detail-back" id="detail-back-btn" onclick="closeDetail()">← Retour à la boutique</button>
+    <button class="detail-back" id="detail-back-btn" onclick="closeDetail()">Retour à la boutique</button>
   </div>
   <div class="detail-main">
     <div class="detail-gallery" id="detail-gallery"></div>
@@ -4657,7 +4674,6 @@ html[lang="en"] .chat-sub .lang-fr, html[lang="fr"] .chat-sub .lang-en { display
       <div class="checkout-note">Nous vous répondons sous 24&nbsp;h avec un IBAN ou un lien de paiement sécurisé. Aucune donnée bancaire ne transite par le site. En envoyant, vous acceptez nos CGV.</div>
     </form>
     <div class="checkout-success" id="checkout-success">
-      <div class="checkout-success-icon">✓</div>
       <h3>Demande envoyée</h3>
       <p>Merci ! Votre demande a bien été transmise. Nous vous répondons sous 24&nbsp;h avec les coordonnées de paiement (IBAN, Wise, ou lien sécurisé).</p>
       <p class="checkout-ref" id="checkout-ref"></p>
@@ -9076,7 +9092,7 @@ function flyToCart() {
     if (!b || b.offsetParent === null) return;
     if (!b.dataset.label) b.dataset.label = b.textContent;
     b.classList.add('is-added');
-    b.textContent = EN ? '✓ Added' : '✓ Ajouté au panier';
+    b.textContent = EN ? 'Added' : 'Ajouté au panier';
     clearTimeout(b._addedT);
     b._addedT = setTimeout(() => { b.classList.remove('is-added'); b.textContent = b.dataset.label; delete b.dataset.label; }, 1800);
   });
@@ -11780,7 +11796,7 @@ window.sharePiece = function () {
       b.disabled = true;
       subscribe({ conv: conv }).then(function () {
         set('passeist_push_conv', conv);
-        b.innerHTML = bell + (en() ? 'You will be notified ✓' : 'Vous serez prévenu ✓');
+        b.innerHTML = bell + (en() ? 'You will be notified' : 'Vous serez prévenu');
       }).catch(function () { b.remove(); });
     };
     box.appendChild(b);
@@ -11873,7 +11889,7 @@ window.subscribeNewsletter = function (e) {
       'sort.newest': 'Nouveautés', 'sort.oldest': 'Plus anciennes', 'sort.price_asc': 'Prix croissant',
       'sort.price_desc': 'Prix décroissant', 'sort.random': 'Aléatoire',
       'cart.title': 'Panier', 'cart.total': 'Total',
-      'detail.back': '← Retour à la boutique',
+      'detail.back': 'Retour à la boutique',
       'sold': 'Vendu', 'vendu.badge': 'VENDU',
       // Termes filtre dynamiques (genre, catégorie), passés tels quels en FR
       'gender.Femme': 'Femme', 'gender.Homme': 'Homme', 'gender.': 'Accessoires',
@@ -11917,7 +11933,7 @@ window.subscribeNewsletter = function (e) {
       'sort.newest': 'Newest', 'sort.oldest': 'Oldest', 'sort.price_asc': 'Price low to high',
       'sort.price_desc': 'Price high to low', 'sort.random': 'Random',
       'cart.title': 'Cart', 'cart.total': 'Total',
-      'detail.back': '← Back to shop',
+      'detail.back': 'Back to shop',
       'sold': 'Sold', 'vendu.badge': 'SOLD',
       'gender.Femme': 'Women', 'gender.Homme': 'Men', 'gender.': 'Accessories',
       'cat.Hauts': 'Tops', 'cat.Pantalons': 'Trousers', 'cat.Jupes': 'Skirts', 'cat.Vestes': 'Jackets',

@@ -295,7 +295,7 @@
         '<form id="acct-f-mail" novalidate>' +
           '<input class="acct-in" id="acct-mail" type="email" inputmode="email" autocomplete="email" placeholder="' + T('Votre e-mail', 'Your email') + '" maxlength="200" required value="' + esc(pendingEmail || lsGet('passeist_chat_email') || lsGet('passeist_alert_email')) + '">' +
           '<input class="acct-hp" id="acct-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-          '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir chaque semaine la sélection des nouvelles pièces', 'Get the weekly selection of new pieces') + '<small>' + T('Facultatif · désinscription en un clic', 'Optional · unsubscribe in one click') + '</small></span></label>' +
+          '<label class="acct-opt"><input type="checkbox" id="acct-nl"' + (nlOpt ? ' checked' : '') + '><span>' + T('Recevoir chaque semaine la sélection des nouvelles pièces', 'Get the weekly selection of new pieces') + '</span></label>' +
           '<p class="acct-err" id="acct-err" hidden></p>' +
           '<button class="acct-btn cream" type="submit" id="acct-send">' + T('Recevoir mon code', 'Get my code') + '</button>' +
         '</form>' +
