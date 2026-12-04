@@ -11,7 +11,13 @@
 // Filet de sécurité : sync-vestiaire.yml garde un créneau GitHub plus tardif qui
 // ne lance l'import que si celui de 20h n'a pas eu lieu.
 
+const brevo = require('../lib/brevo');
 const GITHUB_REPO = process.env.GITHUB_REPO || 'passeist-site/passeist-site';
+
+// En cas d'échec, e-mail à Tom avec la réponse de GitHub (les journaux Netlify ne la montrent pas)
+async function alertTom(msg) {
+  try { await brevo.sendOne({ to: process.env.ORDER_NOTIFY_EMAIL || 'info@passeist.com', subject: 'Import Vestiaire de 20h non lancé', html: '<p>' + msg.replace(/[<>&]/g, '') + '</p><p>Le filet de sécurité GitHub le lancera plus tard.</p>' }); } catch (e) { console.error('alerte e-mail :', e.message); }
+}
 
 function parisHour(d) {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', hourCycle: 'h23' }).formatToParts(d);
@@ -26,6 +32,7 @@ exports.handler = async () => {
   }
   if (!process.env.GITHUB_TOKEN) {
     console.error('sync-vestiaire-trigger : GITHUB_TOKEN absent');
+    await alertTom('GITHUB_TOKEN absent dans Netlify.');
     return { statusCode: 500, body: 'no token' };
   }
   const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
@@ -39,7 +46,9 @@ exports.handler = async () => {
     body: JSON.stringify({ event_type: 'sync-vestiaire' }),
   });
   if (r.status !== 204) {
-    console.error('sync-vestiaire-trigger : GitHub a répondu', r.status, (await r.text()).slice(0, 300));
+    const t = (await r.text()).slice(0, 300);
+    console.error('sync-vestiaire-trigger : GitHub a répondu', r.status, t);
+    await alertTom('GitHub a répondu ' + r.status + ' : ' + t);
     return { statusCode: 502, body: 'github ' + r.status };
   }
   console.log('sync-vestiaire-trigger : import lancé');

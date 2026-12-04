@@ -4,11 +4,13 @@ on:
   schedule:
     # 1×/jour à 20h Paris (Tom, 2026-12-02), lancé par Netlify
     # (netlify/functions/sync-vestiaire-trigger.js → repository_dispatch) : le cron
-    # GitHub partait avec 3 à 8 h de retard. Ces deux créneaux GitHub (21h23 Paris,
-    # été / hiver) ne sont qu'un filet : ils ne lancent l'import que si celui de 20h
-    # n'a pas eu lieu.
+    # GitHub partait avec 3 à 8 h de retard (et en saute parfois). Ces créneaux GitHub
+    # ne sont qu'un filet : chacun lance l'import sauf si un import a déjà réussi
+    # dans les 12 dernières heures (job « heure »). Plusieurs créneaux, car GitHub
+    # peut en sauter un.
     - cron: '23 19 * * *'
     - cron: '23 20 * * *'
+    - cron: '47 22 * * *'
   repository_dispatch:
     types: [sync-vestiaire]
   workflow_dispatch:
@@ -50,16 +52,20 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           # Lancement manuel ou par Netlify (20h) : toujours.
-          # Filet GitHub : seulement le créneau de saison (+0200 été, +0100 hiver),
-          # et seulement si aucun lancement Netlify depuis 6 h.
-          OFF=$(TZ=Europe/Paris date +%z)
-          if [ "$EV" != "schedule" ]; then GO=true
-          elif { [ "$OFF" = "+0200" ] && [ "$SLOT" = "23 19 * * *" ]; } || { [ "$OFF" = "+0100" ] && [ "$SLOT" = "23 20 * * *" ]; }; then
-            SINCE=$(date -u -d '-6 hours' +%Y-%m-%dT%H:%M:%SZ)
-            N=$(gh api "repos/$REPO/actions/workflows/sync-vestiaire.yml/runs?event=repository_dispatch&created=>=$SINCE" --jq .total_count || echo 0)
-            if [ "${N:-0}" -gt 0 ]; then GO=false; echo "Import de 20h déjà lancé"; else GO=true; echo "Pas d'import à 20h : le filet le lance"; fi
-          else GO=false; fi
-          echo "$EV, Paris $OFF, créneau « $SLOT » : $GO"
+          # Créneau GitHub (filet) : lance l'import sauf si un import a déjà réussi
+          # dans les 12 dernières heures. En cas de doute (API muette), on lance :
+          # un import en trop ne coûte rien, un import manqué bloque les ventes.
+          if [ "$EV" != "schedule" ]; then GO=true; echo "Lancement $EV"
+          else
+            SINCE=$(date -u -d '-12 hours' +%Y-%m-%dT%H:%M:%SZ)
+            DONE=0
+            for R in $(gh api "repos/$REPO/actions/workflows/sync-vestiaire.yml/runs?per_page=30&created=>=$SINCE" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" 2>/dev/null); do
+              C=$(gh api "repos/$REPO/actions/runs/$R/jobs" --jq '[.jobs[] | select(.name=="sync" and .conclusion=="success")] | length' 2>/dev/null || echo 0)
+              [ "${C:-0}" -gt 0 ] && DONE=1 && echo "Import déjà réussi (run $R)" && break
+            done
+            if [ "$DONE" = 1 ]; then GO=false; else GO=true; echo "Pas d'import réussi depuis 12 h : le filet le lance"; fi
+          fi
+          echo "$EV, créneau « $SLOT » : $GO"
           echo "go=$GO" >> "$GITHUB_OUTPUT"
 
   sync:
