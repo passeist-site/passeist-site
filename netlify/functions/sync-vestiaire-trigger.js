@@ -33,7 +33,7 @@ exports.handler = async () => {
   if (!process.env.GITHUB_TOKEN) {
     console.error('sync-vestiaire-trigger : GITHUB_TOKEN absent');
     await alertTom('GITHUB_TOKEN absent dans Netlify.');
-    return { statusCode: 500, body: 'no token' };
+    return { statusCode: 200, body: 'no token' };
   }
   const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/dispatches`, {
     method: 'POST',
@@ -49,7 +49,7 @@ exports.handler = async () => {
     const t = (await r.text()).slice(0, 300);
     console.error('sync-vestiaire-trigger : GitHub a répondu', r.status, t);
     await alertTom('GitHub a répondu ' + r.status + ' : ' + t);
-    return { statusCode: 502, body: 'github ' + r.status };
+    return { statusCode: 200, body: 'github ' + r.status };  // 200 : sinon Netlify relance et Tom reçoit 3 e-mails
   }
   console.log('sync-vestiaire-trigger : import lancé');
   return { statusCode: 200, body: 'ok' };
