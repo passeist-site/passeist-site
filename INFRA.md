@@ -64,6 +64,9 @@ compter sur lui pour une heure précise.
 ## Outils (`tools/`)
 
 - `check_layout.js` : contrôle de mise en page (voir CLAUDE.md).
+- `site_tests.js` : tests avant mise en ligne (fonctions qui se chargent, frais de port et pays
+  identiques site / paiement, prix identiques site / paiement, panier FR/BE/US, tri par prix,
+  recherche « Réf. VC », changement de photo d'une fiche, erreurs JavaScript).
 - `synchro_vestiaire.py`, `import_vestiaire.py`, `brand_detector.py`, `export_products.py`,
   `vinted_match.py` : import et rapprochements.
 - Session cloud neuve : `npm install` avant de charger les fonctions ; pour construire en local,

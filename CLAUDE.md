@@ -33,7 +33,8 @@ Quand il dit « fais le meilleur truc », on décide et on fait, sans lui poser 
   lot de changements. Commit et push sur la branche de travail : toujours permis.
   Avant chaque mise en ligne : fusionner `origin/main`, charger chaque fonction
   (`node -e "require('./netlify/functions/X.js')"`, `npm install` si la machine est neuve),
-  construire, contrôle de mise en page complet (voir plus haut) pour tout changement visuel,
+  construire, `node tools/site_tests.js` (port, prix, panier, tri, recherche, photos ; doit finir
+  par « pas d'erreur »), contrôle de mise en page complet (voir plus haut) pour tout changement visuel,
   puis vérifier que `origin/main` = `HEAD`.
 - **Aperçu avant tout** : montrer une capture (téléphone 393 px, et ordinateur si utile)
   avant de proposer de mettre en ligne.

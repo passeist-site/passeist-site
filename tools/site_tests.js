@@ -1,0 +1,109 @@
+// Tests du site avant chaque mise en ligne (recréés le 2026-12-06 : les anciens vivaient
+// hors du dépôt et ont été perdus). Complète tools/check_layout.js (mise en page).
+//
+//   python3 -m http.server 8765 &      (à la racine du dépôt)
+//   node tools/site_tests.js           (ou : node tools/site_tests.js http://localhost:8767)
+//
+// Dernière ligne : « Tests : pas d'erreur » ou la liste des échecs (code de sortie 1).
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const BASE = process.argv.find(a => /^https?:/.test(a)) || 'http://localhost:8765';
+const fails = [];
+const ok = (cond, msg) => { if (!cond) fails.push(msg); };
+
+// 1. Fonctions Netlify : toutes se chargent
+function testFunctions() {
+  process.env.STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || 'sk_test_x';
+  for (const f of fs.readdirSync(path.join(ROOT, 'netlify/functions')).filter(f => f.endsWith('.js'))) {
+    try { require(path.join(ROOT, 'netlify/functions', f)); }
+    catch (e) { fails.push('fonction ' + f + ' ne se charge pas : ' + e.message.split('\n')[0]); }
+  }
+}
+
+// 2. Frais de port : mêmes zones et mêmes montants côté site (panier) et côté paiement (Stripe)
+function serverShipping() {
+  const src = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
+  const amt = k => Number((src.match(new RegExp(k + ':\\s*\\{\\s*amount:\\s*(\\d+)')) || [])[1]) / 100;
+  const eu = (src.match(/EU_COUNTRIES = new Set\(\[([\s\S]*?)\]\)/) || [])[1] || '';
+  return { FR: amt('FR'), EU: amt('EU'), WORLD: amt('WORLD'), eu: (eu.match(/'([A-Z]{2})'/g) || []).map(s => s.slice(1, 3)).sort() };
+}
+
+(async () => {
+  testFunctions();
+  const srv = serverShipping();
+  const serverProducts = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/products.json'), 'utf8'));
+
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 393, height: 850 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('passeist_cookie_consent', 'rejected'); localStorage.setItem('passeist_lang', 'fr'); } catch (e) {} });
+  await ctx.route('**/.netlify/functions/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"ids":[],"messages":[]}' }));
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(500);
+
+  // 2bis. Zones et montants identiques site / paiement
+  const site = await p.evaluate(() => ({ FR: PASSEIST_SHIPPING.FR.amount, EU: PASSEIST_SHIPPING.EU.amount, WORLD: PASSEIST_SHIPPING.WORLD.amount, eu: [...PASSEIST_EU].sort() }));
+  for (const k of ['FR', 'EU', 'WORLD']) ok(site[k] === srv[k], `port ${k} : ${site[k]} € sur le site, ${srv[k]} € au paiement`);
+  ok(JSON.stringify(site.eu) === JSON.stringify(srv.eu), 'pays de la zone Europe différents entre le site et le paiement');
+
+  // 3. Prix : chaque pièce en vente a le même prix sur le site et côté paiement
+  const prices = await p.evaluate(() => PRODUCTS.filter(x => !isSold(x)).map(x => [String(x.id), String(x.price)]));
+  let bad = 0;
+  for (const [id, pr] of prices) { const s = serverProducts[id]; if (!s || String(s.price) !== pr) { bad++; if (bad <= 5) fails.push(`prix ${id} : ${pr} € sur le site, ${s ? s.price + ' €' : 'absent'} au paiement`); } }
+  ok(prices.length > 50, 'moins de 50 pièces en vente : données produits suspectes (' + prices.length + ')');
+
+  // 4. Panier : sous-total, port et total pour France, Belgique, États-Unis
+  for (const [cc, zone] of [['FR', 'FR'], ['BE', 'EU'], ['US', 'WORLD']]) {
+    const r = await p.evaluate(cc => {
+      cart.length = 0; const x = PRODUCTS.find(q => !isSold(q)); addToCart(x.id);
+      const s = document.getElementById('cart-country'); if (s) { populateCartCountry(); s.value = cc; }
+      localStorage.setItem('passeist_country', cc); updateCartTotals();
+      const n = id => parseInt(document.getElementById(id).textContent, 10);
+      const out = { price: parseInt(x.price, 10), sub: n('cart-subtotal'), ship: n('cart-shipping'), tot: n('cart-total') };
+      cart.length = 0; updateCartTotals(); return out;
+    }, cc);
+    ok(r.sub === r.price, `panier ${cc} : sous-total ${r.sub} € au lieu de ${r.price} €`);
+    ok(r.ship === srv[zone], `panier ${cc} : port ${r.ship} € au lieu de ${srv[zone]} €`);
+    ok(r.tot === r.price + srv[zone], `panier ${cc} : total ${r.tot} € au lieu de ${r.price + srv[zone]} €`);
+  }
+
+  // 5. Tri de la boutique par prix
+  await p.evaluate(() => goPage('shop')); await p.waitForTimeout(600);
+  for (const v of ['price-asc', 'price-desc']) {
+    const seq = await p.evaluate(v => {
+      const s = document.getElementById('sort-select'); s.value = v; s.dispatchEvent(new Event('change'));
+      const by = Object.fromEntries(PRODUCTS.map(x => [String(x.id), parseInt(x.price, 10)]));
+      return [...document.querySelectorAll('#grid .product-card')].slice(0, 40).map(a => by[a.dataset.id]).filter(n => !isNaN(n));
+    }, v);
+    const sorted = [...seq].sort((a, c) => v === 'price-asc' ? a - c : c - a);
+    ok(seq.length > 5 && JSON.stringify(seq) === JSON.stringify(sorted), `tri ${v} incorrect : ${seq.slice(0, 8).join(', ')}`);
+  }
+  await p.evaluate(() => { const s = document.getElementById('sort-select'); s.value = 'newest'; s.dispatchEvent(new Event('change')); });
+
+  // 6. Recherche par référence : « Réf. VC <numéro> » trouve la pièce
+  const rid = await p.evaluate(() => String(PRODUCTS.find(x => !isSold(x)).id));
+  await p.evaluate(id => { const i = document.getElementById('search-input'); i.value = 'Réf. VC ' + id; i.dispatchEvent(new Event('input', { bubbles: true })); }, rid);
+  await p.waitForTimeout(500);
+  const first = await p.evaluate(() => { const a = document.querySelector('#grid .product-card'); return a ? a.dataset.id : ''; });
+  ok(first === rid, `recherche « Réf. VC ${rid} » : première pièce ${first || 'aucune'}`);
+  await p.evaluate(() => { const i = document.getElementById('search-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
+
+  // 7. Fiche : la photo suivante s'affiche (sans erreur)
+  const pid = await p.evaluate(() => String(PRODUCTS.find(x => !isSold(x) && (x.n || 0) >= 2).id));
+  await p.evaluate(id => openDetail(id), pid); await p.waitForTimeout(1200);
+  const before = await p.evaluate(() => { const m = document.querySelector('#detail .main-photo, .main-photo'); return m ? m.getAttribute('src') : ''; });
+  await p.evaluate(() => { const n = document.querySelector('.main-arrow.next'); if (n) n.click(); });
+  await p.waitForTimeout(2500);
+  const after = await p.evaluate(() => { const m = document.querySelector('#detail .main-photo, .main-photo'); return m ? m.getAttribute('src') : ''; });
+  ok(before && after && before !== after, `fiche ${pid} : la photo ne change pas (flèche suivante)`);
+
+  ok(!errs.length, 'erreurs JavaScript : ' + errs.slice(0, 3).join(' | '));
+  await b.close();
+
+  if (fails.length) { console.log('ÉCHECS :\n - ' + fails.join('\n - ')); process.exit(1); }
+  console.log('Tests : pas d\'erreur (fonctions, port, prix de ' + prices.length + ' pièces, panier, tri, recherche, photos)');
+})().catch(e => { console.log('ÉCHEC du test : ' + e.message); process.exit(1); });
