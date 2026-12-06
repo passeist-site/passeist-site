@@ -50,6 +50,15 @@ Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md.
 - Correction : filet GitHub à 3 créneaux qui lance l'import sauf si un import a réussi dans les 12 dernières heures ; e-mail unique à Tom si le lancement de 20h échoue.
 - 2026-12-06 : Tom a créé une nouvelle clé GitHub (fine-grained, Contents : Read and write, 1 an) et l'a mise dans Netlify. Elle sert aussi à passer en vendu une pièce payée sur le site. À renouveler avant fin 2027.
 
+### À savoir (repris des notes de session, 2026-12-06)
+- **Google Images** : « JUN — Wool pull » (photo d'un long sweat gris) et « ISSEY MIYAKE me — Blouse » (photo d'un sac noir) étaient d'anciennes associations ; pages correctes depuis, Tom a demandé leur indexation dans Search Console (« Détectée, actuellement non indexée »).
+- **Search Console au 27/11** : non indexées par motif : noindex 1071, redirection 844, 404 639 (dont 631 adresses .shtml, redirigées depuis), canonique 52, explorées non indexées 1182 (608 pièces vendues ; beaucoup de pièces en vente vues sous une ancienne adresse, redirigées depuis), détectées non indexées 164, doublons 5. Environ 220 fiches en vente canoniques restent non indexées : probablement les paragraphes de description répétés d'une fiche à l'autre (à traiter si les chiffres ne bougent pas).
+- **Pourquoi Gaijin (Tokyo) sort si bien sur Google sans boutique en ligne** : liens depuis des médias (Time Out, Pen, Yokogao), fiche Google Business, ancienneté. Conseils donnés à Tom : créer une fiche Google Business Profile, démarcher la presse et les blogs, mettre le lien passeist.com partout (Instagram, Vestiaire, Vinted, signatures), demander l'indexation des pages clés.
+- **À tester par Tom sur le vrai site** : une ancienne adresse de fiche (ex. /product/yohji-yamamoto-wool-maxi-skirt-68564200 doit arriver sur …/yohji-yamamoto-jupe-longue-en-laine-68564200) ; connexion par code sur iPhone ; discussion lancée depuis une fiche.
+- **Depuis les sessions Claude en ligne**, passeist.com n'est pas joignable (réseau bloqué) : on vérifie sur une copie construite en local, et Tom vérifie le vrai site.
+- **Outils perdus** : les petits tests lancés avant chaque mise en ligne (prix et frais de port, tri de la boutique, changement de photo d'une fiche, recherche par référence, bandeaux) et un faux serveur qui simulait Stripe et Brevo pour tester comptes et discussion vivaient dans le dossier temporaire de la session et ont disparu au renouvellement de la machine (6/12). À refaire dans `tools/` (dépôt) pour qu'ils durent.
+- **Thème clair** : `assets/theme.js` réécrit les couleurs du CSS au chargement (`#f4f1ec` → bleu nuit, `#131826/#262d3c/#313847` → gris clairs) et force certaines règles en `!important` (ex. boutons de l'accueil) : une règle CSS qui « ne marche pas » est souvent écrasée là.
+
 ### Organisation
 - 2026-12-06 : règles de Tom écrites dans CLAUDE.md, infrastructure dans INFRA.md, pour le nouveau « projet » Claude (qui ne lit pas les anciennes discussions, seulement le dépôt).
 - Tâches programmées : vérification de l'import le 7/12 à 20h15 ; rappel Search Console le 23/12.
