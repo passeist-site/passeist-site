@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page introuvable — passéist</title>
+<title>Page introuvable · passéist</title>
 <meta name="description" content="Cette page n'existe pas ou plus. Retournez à l'accueil pour parcourir la sélection passéist.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://passeist.com/">
@@ -11,171 +11,51 @@
 <meta name="theme-color" content="#1C2230">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #1C2230;
-    --ink: #f4f1ec;
-    --text-dim: #d6d2cc;
-    --text-mute: #a8a6a1;
-    --line: rgba(244,241,236,0.18);
-    --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    --tracking-narrow: 1.5px;
-    --topbar-h: 80px;
-    --topbar-h-mobile: 60px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-weight: 300;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
-
-  /* Topbar minimal */
-  .topbar {
-    height: var(--topbar-h);
-    padding: 0 32px;
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--bg);
-    position: relative;
-  }
-  .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-    background: linear-gradient(90deg, transparent 10%, rgba(244,241,236,0.12) 28%, rgba(244,241,236,0.55) 50%, rgba(244,241,236,0.12) 72%, transparent 90%); }
-  .topbar a.logo {
-    font-family: var(--font-sans);
-    font-weight: 200;
-    font-size: 26px;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .topbar a.logo .dot { display: inline-block; color: #5a7593; font-weight: 400; font-size: 1.4em; line-height: 0.6; vertical-align: baseline; }
-
-  /* Main */
-  main {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 60px 32px;
-    gap: 20px;
-  }
-  .err-code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--text-mute);
-  }
-  .err-title {
-    font-family: var(--font-sans);
-    font-style: italic;
-    font-weight: 300;
-    font-size: clamp(36px, 5vw, 64px);
-    letter-spacing: -0.025em;
-    line-height: 1.05;
-    max-width: 720px;
-  }
-  .err-body {
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--text-dim);
-    max-width: 540px;
-  }
-  .err-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .err-actions a {
-    font-family: var(--font-sans);
-    font-size: 11px; font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    min-height: 46px; padding: 0 20px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 6px;
-    color: var(--ink);
-    background: rgba(244,241,236,0.06);
-    border: 1px solid rgba(244,241,236,0.16);
-    transition: background 0.25s;
-  }
-  .err-actions a:hover { background: rgba(244,241,236,0.12); }
-  .err-actions a.primary {
-    background: #f4f1ec; color: #1C2230; border-color: #f4f1ec;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 12px 24px -8px rgba(0,0,0,0.7);
-  }
-  .err-actions a.primary:hover { background: #ffffff; }
-
-  /* Footer (identique au site) */
-  footer.footer {
-    margin-top: 0; padding: 36px 40px;
-    background: var(--bg);
-    font-family: var(--font-sans);
-    font-size: 12px;
-    color: var(--text-mute);
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 400;
-    flex-shrink: 0;
-  }
-  .footer a { color: var(--ink); text-decoration: none; opacity: 0.7; transition: opacity 0.2s; }
-  .footer a:hover { opacity: 1; }
-  .footer-nav { display: flex; gap: 28px; flex-wrap: wrap; }
-
-  @media (max-width: 760px) {
-    .topbar { height: var(--topbar-h-mobile); padding: 0 20px; }
-    .topbar a.logo { font-size: 22px; }
-    main { padding: 40px 24px; gap: 16px; }
-    .err-title { font-size: clamp(28px, 9vw, 44px); }
-    .err-body { font-size: 13.5px; }
-    .err-actions { gap: 10px; flex-direction: column; width: 100%; max-width: 320px; }
-    footer.footer {
-      flex-direction: column; gap: 6px; text-align: center;
-      padding: 16px; font-size: 11.5px;
-      justify-content: center; align-items: center;
-    }
-    .footer-nav { gap: 14px; justify-content: center; }
-  }
-
-  /* EN version (display by lang attr) */
-  html[lang="en"] [data-fr] { display: none; }
-  html[lang="fr"] [data-en] { display: none; }
+/* Page introuvable au style du site (thème clair, boutons de l'accueil), Tom déc. 2026 */
+:root { --bg: #eeeeee; --ink: #1C2230; --dim: #3b4152; --line: rgba(28,34,48,.14); --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+html:lang(fr) [data-en], html:lang(en) [data-fr] { display: none; }
+.topbar { background: #1C2230; height: 64px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px -14px rgba(0,0,0,.45); }
+.logo { font-size: 29px; font-weight: 200; letter-spacing: -0.045em; line-height: 0.86; color: #f4f1ec; text-decoration: none; white-space: nowrap; }
+.logo .dot { display: inline-block; color: #5a7593; font-weight: 400; font-size: 1.4em; line-height: 0.6; vertical-align: baseline; }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 72px 24px; max-width: 560px; margin: 0 auto; }
+.err-title { font-size: clamp(28px, 2.9vw, 44px); font-weight: 300; font-style: italic; letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 18px; }
+.err-body { font-size: 16px; line-height: 1.6; color: var(--dim); font-weight: 300; margin-bottom: 40px; }
+.err-actions { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.err-actions .primary { display: inline-flex; align-items: center; justify-content: center; min-width: 140px; height: 36px; padding: 0 18px; background: #1C2230; color: #f4f1ec; text-decoration: none; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; border-radius: 4px; }
+.err-actions .primary:hover { background: #2c3446; }
+.err-links { display: flex; gap: 28px; }
+.err-links a { color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(28,34,48,.35); }
+.footer { padding: 32px 24px 40px; text-align: center; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); }
+.footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; }
+.footer-nav a { color: var(--dim); text-decoration: none; }
 </style>
 </head>
 <body>
 
 <header class="topbar">
-  <a class="logo" href="/" aria-label="passéist — Accueil">passéist<span class="dot">.</span></a>
+  <a class="logo" href="/" aria-label="passéist, accueil">passéist<span class="dot">.</span></a>
 </header>
 
 <main>
-  <div class="err-code">404 · NOT FOUND</div>
   <h1 class="err-title">
-    <span data-fr>Cette page n'existe pas — ou plus.</span>
-    <span data-en>This page doesn't exist — or no longer does.</span>
+    <span data-fr>Cette page n'existe pas, ou plus.</span>
+    <span data-en>This page doesn't exist, or no longer does.</span>
   </h1>
   <p class="err-body">
-    <span data-fr>L'URL est peut-être mal écrite, ou la pièce que vous cherchiez a été vendue. Continuez votre exploration de la mode d'auteur japonaise.</span>
-    <span data-en>The URL may be misspelled, or the piece you were looking for has been sold. Continue exploring author Japanese fashion.</span>
+    <span data-fr>L'adresse est peut-être mal écrite, ou la pièce que vous cherchiez a été vendue.</span>
+    <span data-en>The address may be misspelled, or the piece you were looking for has been sold.</span>
   </p>
   <div class="err-actions">
-    <a class="primary" href="/shop"><span data-fr>Voir la boutique</span><span data-en>Browse the shop</span></a>
-    <a href="/"><span data-fr>Accueil</span><span data-en>Home</span></a>
-    <a href="/marques"><span data-fr>Les Auteurs</span><span data-en>Authors</span></a>
+    <a class="primary" href="/shop"><span data-fr>Boutique</span><span data-en>Shop</span></a>
+    <div class="err-links">
+      <a href="/"><span data-fr>Accueil</span><span data-en>Home</span></a>
+      <a href="/marques"><span data-fr>Les auteurs</span><span data-en>Authors</span></a>
+    </div>
   </div>
 </main>
 

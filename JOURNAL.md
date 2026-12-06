@@ -62,6 +62,7 @@ Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md.
 ### Analyse du projet (2026-12-07) : corrections faites
 - Accueil plus léger sur téléphone (13,1 → 8,7 Mo en local, avant compression) : portraits des auteurs réduits à leur taille d'affichage (4,3 → 1,6 Mo, Kansai et 45RPM passés en JPEG) ; la 2e photo des cartes Boutique (zoom) se charge à la demande (avant, 48 photos chargées sur l'accueil alors que la Boutique est cachée). Le carrousel du haut garde son préchargement complet (demande de Tom du 10/11 : pas de blanc au défilement).
 - Adresse de fiche inconnue : vraie page « introuvable » (404) au lieu de l'accueil (product-canon.js) ; si la table des adresses ne se charge pas, comportement d'avant.
+- Page « introuvable » (404.html) remise au style du site : fond clair, titre en italique fin, bouton Boutique de l'accueil, liens Accueil et Les auteurs ; plus de « 404 · NOT FOUND » en lettres machine ni d'ancien thème bleu nuit.
 - Restent à décider par Tom : dépôt GitHub public (journal, liste Vinted lisibles par tous : passer en privé demande de vérifier le quota GitHub Actions et de réserver la recherche par lien Vinted à Tom) ; CGV (médiateur de la consommation obligatoire à choisir, lien vers la plateforme européenne des litiges fermée en juillet 2025 à retirer) ; photo Vestiaire dans le panier (règles photos) ; titres et boutons de fiche sur deux lignes sur ordinateur ; 605 descriptions qui répètent le nom de l'auteur ; vide au-dessus des résultats de recherche.
 
 ### Organisation
