@@ -73,6 +73,16 @@ Quand il dit « fais le meilleur truc », on décide et on fait, sans lui poser 
   retard de plusieurs heures) n'est qu'un filet : il lance l'import sauf si un import a
   réussi dans les 12 dernières heures. Si le lancement de 20h échoue, Tom reçoit un e-mail.
   Lancement à la main : `gh api -X POST repos/passeist-site/passeist-site/actions/workflows/sync-vestiaire.yml/dispatches -f ref=main`.
+- **Références (vocabulaire de Tom)** : sur chaque fiche, en petit, deux références
+  cliquables (clic = copie) pour son usage interne :
+  « Réf. VC 73092053 » = numéro de la pièce, le même que l'annonce Vestiaire Collective ;
+  « Réf. V 1234567890 » = la **ref Vinted**, numéro de l'annonce Vinted de la même pièce.
+  La ref Vinted vient du registre `data/vinted-links.json` (numéro du site → numéro Vinted),
+  rempli chaque soir par l'import en rapprochant les descriptions (`tools/vinted_match.py`,
+  `tools/export_products.py`) ; une fois trouvée, elle n'est plus recalculée, sauf si la
+  description ne correspond plus. Coller un lien ou un numéro Vinted ou Vestiaire dans la
+  recherche du site ouvre directement la pièce. Le mot « Vinted » n'apparaît jamais aux clients.
+  « Réf. modèle » = référence lue sur l'étiquette (Yohji, Issey), `data/style-refs.json`.
 - **Pièce payée sur le site** : `stripe-webhook.js` la passe en vendu (même `GITHUB_TOKEN`).
 - **SEO** : suivi chiffré Search Console dans JOURNAL.md (ajouter une ligne à chaque export,
   même si rien n'a bougé ; comparer honnêtement au lieu d'inventer une nouvelle théorie).
