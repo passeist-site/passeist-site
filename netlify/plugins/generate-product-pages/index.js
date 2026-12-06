@@ -462,6 +462,26 @@ ${productUrls.join('\n')}
 `;
 }
 
+// ── sitemap-sold.xml : les fiches vendues, sans photo ─────────────────────
+// Elles sont en « noindex » mais hors du sitemap, donc Google n'y repassait
+// presque jamais : il gardait dans Google Images leurs anciens noms (« 45RPM —
+// Sweat » pour 14 pièces) et mélangeait photos et pages (Tom, déc. 2026).
+// Ce sitemap le fait repasser pour lire le noindex et les retirer.
+// À retirer quand Search Console ne montre plus d'anciens noms (suivi JOURNAL.md).
+function buildSoldSitemap(products, soldIds) {
+  const urls = products
+    .filter(p => p.id && p.type && (soldIds.has(p.id) || p.sold === true))
+    .map(p => `  <url>
+    <loc>https://passeist.com/product/${productSlug(p)}</loc>
+    <lastmod>${SEO_NAMES_DATE}</lastmod>
+  </url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>
+`;
+}
+
 // ── Google Merchant Center feed (RSS 2.0 + g: namespace) ──────────────────
 
 // Zones et délais d'expédition : source de vérité = CGV (§6) et
@@ -1420,6 +1440,9 @@ module.exports = {
     // ── Generate sitemap.xml (replaces the old static, never-updated file) ─
     const sitemap = buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap.xml'), sitemap, 'utf8');
+    const soldMap = buildSoldSitemap(products, soldIds);
+    fs.writeFileSync(path.join(publishDir, 'sitemap-sold.xml'), soldMap, 'utf8');
+    console.log('[generate-product-pages] sitemap-sold.xml : ' + (soldMap.match(/<loc>/g) || []).length + ' fiches vendues');
     // Adresse canonique de chaque fiche (référence → nom de la page) : la fonction product-canon
     // redirige en 301 les anciennes adresses (autre nom, « / » final) au lieu de servir une copie
     // (Search Console, déc. 2026 : ~300 fiches en vente « explorées, non indexées » via d'anciennes adresses)

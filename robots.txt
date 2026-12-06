@@ -13,3 +13,5 @@ Crawl-delay: 1
 # dans Google Images (Tom, 2026-11-23).
 
 Sitemap: https://passeist.com/sitemap.xml
+# Fiches vendues (noindex) : pour que Google repasse et retire leurs anciens noms
+Sitemap: https://passeist.com/sitemap-sold.xml
