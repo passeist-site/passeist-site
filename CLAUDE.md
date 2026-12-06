@@ -88,5 +88,6 @@ Quand il dit « fais le meilleur truc », on décide et on fait, sans lui poser 
   même si rien n'a bougé ; comparer honnêtement au lieu d'inventer une nouvelle théorie).
   `sitemap-sold.xml` (fiches vendues) sert à faire retirer les anciens noms de Google Images :
   à enlever quand Search Console n'en montre plus.
+- **Où tourne quoi** (fonctions Netlify, workflows GitHub, noms des clés et secrets) : INFRA.md.
 - **Autres règles techniques** issues d'incidents : RULES.md. Historique des décisions :
-  JOURNAL.md.
+  JOURNAL.md (tenir à jour à chaque changement : la prochaine session ne connaît que le dépôt).

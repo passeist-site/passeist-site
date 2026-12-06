@@ -4,6 +4,57 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-02 → 2026-12-06 · Grand récapitulatif (session Claude « zen-davinci »)
+
+Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md. Règles : CLAUDE.md.
+
+### Accueil
+- Tous les espacements à 40 px (logo, phrase, compteur, vêtements, Explorer, bandeaux, auteurs, newsletter) ; même espace au-dessus du titre d'un bandeau que sous son bouton.
+- Titres de section à la même taille (`clamp(28px,2.9vw,44px)`, 32 px téléphone) ; boutons Explorer, Tout voir, Créer, S'inscrire à la même taille (140 × 36, 34 px pour les clairs) ; S'inscrire dans la police du site.
+- Carrousel du haut : 60 dernières pièces, sombres et claires en alternance ; plus grand sur téléphone (210 px).
+- Portraits des auteurs : défilement automatique fluide (animation CSS, pause au toucher 3 s) ; portrait Plantation = affiche fournie par Tom.
+- Bandeau compte : libellé « Créer » ; la liste des auteurs ne mord plus dessus.
+- Retrait du look « IA » : plus de police mono en capitales espacées, plus de flèches ←, plus de ✓.
+
+### Compte client (/compte)
+- Vraie page du site (et non une fenêtre) : fond clair, boutons de l'accueil, logo et menu ramènent à l'accueil, panier et discussion s'ouvrent par-dessus.
+- Ordre : bonjour + e-mail, Mes commandes, Messagerie (dernier message, Ouvrir / Écrire), Mes favoris, Mes alertes (auteurs en pastilles, 2 lignes puis « Voir plus »), Newsletter (bouton S'abonner / Se désabonner avec confirmation), Mon compte (prénom enregistré seul, Face ID), pied (déconnexion, données, confidentialité, suppression).
+- Pas de tailles (refus de Tom). Codes de connexion : un e-mail par minute au plus (« Renvoyer le code dans N s »), les 3 derniers codes restent valables.
+- Favoris : « Tous les articles » en lien discret.
+
+### Discussion (chat) et messagerie de Tom
+- Carte de la pièce au-dessus du champ (pièce ouverte, retirable) ; un lien passeist.com collé disparaît et devient la carte ; clic sur la carte = fiche. Client connecté : pas de nom ni d'e-mail à redonner.
+- Messagerie de Tom : vignette de la pièce dans la liste ; e-mail de réponse avec image de la pièce et « Répondez directement à cet e-mail, ou retrouvez vos messages dans votre compte ».
+
+### Fiche produit
+- Plus de sursaut au premier changement de photo (la photo suivante s'affiche une fois chargée).
+
+### Pages Auteurs
+- Mises au style du site (variables de couleur, italique fin, noms en casse normale, plus de police machine) ; index /marques en portraits avec nombre de pièces.
+- En-tête : nom + « X pièces en vente » (sans « vintage ») centrés sur la photo à droite ; légende sous la photo ; écart identique (32 px) sur toutes les pages (grille CSS).
+- Faits vérifiés et corrigés (FR/EN) : Issey Miyake, Comme des Garçons, Jun, Junko Koshino, 45RPM (fondée en 1977 à Aoyama par Hiroshi Masuyama et Yasumi Inoue), Mihara, Noir, Plantation (1981), Tsumori, Yohji, Zucca, Kijima Takayuki. Non vérifiable donc non ajouté : détails Tigre Brocante (Fukuoka, Yakuin).
+- **Jun et Jun Men réunis** : une seule page /marques/jun (/marques/jun-men redirige), pièces « JUN MEN » renommées « JUN » (anciennes adresses de fiches redirigées), compteur corrigé (Jun ne compte plus Junko Koshino ni Junya Watanabe), carrousel qui montrait des pièces Yohji corrigé. Bio complétée d'après Monocle (Ropé 1968, Café de Ropé, A.P.C., 47 marques) et l'entretien Nikkei Business 2023 (Tadashi Sasaki né en 1932, maillot à 980 yens, origine du nom, golf 1975, Château Jun 1979, coentreprise A.P.C. 1992, SOPH. 2013). Portrait : Tadashi Sasaki, fondateur (photo de Tom).
+
+### Couleurs (2026-12-02)
+- Un seul bleu clair : `#5a7593` (point du logo). L'ancien `#5984B0` (page compte, pastille du compte) et les variables de l'ancienne palette ramenés à ce bleu ; messagerie aussi. Pastille du compte à la taille du point du logo (5,75 px téléphone, 5,25 px ordinateur). Erreur de Claude (pastille d'un autre bleu) reconnue.
+- Menu : « Mon compte » sans icône (aligné). Fenêtre et bandeau « L'app passéist » en bleu nuit comme le panier.
+
+### SEO
+- 639 anciennes adresses en 404 (format Vestiaire .shtml, anciens auteurs) redirigées en 301 (fonction `legacy`) ; anciennes adresses de fiches (autre nom, « / » final) redirigées vers l'adresse canonique (fonction `product-canon`, `data/product-slugs.json`).
+- 2026-12-06 : `sitemap-sold.xml` (770 fiches vendues, sans photo) pour que Google repasse, lise le noindex et retire de Google Images les anciens noms (« 45RPM — Sweat » × 14 avant le 28/11) qui mélangeaient photos et pages. Tom doit l'ajouter dans Search Console. À retirer quand il n'y a plus d'anciens noms.
+- Suivi chiffré : entrée 2026-12-02 ci-dessous ; prochain point le 23/12 (tâche programmée qui demande les exports à Tom).
+
+### Import Vestiaire (incident du 3-4 décembre)
+- Le cron GitHub (« 21h ») partait en réalité entre 0h et 5h. Décision : 20h Paris, lancé par la fonction Netlify `sync-vestiaire-trigger`.
+- 3/12 : échec, la clé `GITHUB_TOKEN` de Netlify était invalide (401 « Bad credentials ») ; et le filet GitHub, arrivé avec 14 h de retard sur un seul créneau, a été écarté par une vérification d'heure trop stricte : aucun import du 2 au 4 décembre (erreur de Claude). Imports lancés à la main le 4 (5 vendues) et le 6 (3 vendues).
+- Correction : filet GitHub à 3 créneaux qui lance l'import sauf si un import a réussi dans les 12 dernières heures ; e-mail unique à Tom si le lancement de 20h échoue.
+- 2026-12-06 : Tom a créé une nouvelle clé GitHub (fine-grained, Contents : Read and write, 1 an) et l'a mise dans Netlify. Elle sert aussi à passer en vendu une pièce payée sur le site. À renouveler avant fin 2027.
+
+### Organisation
+- 2026-12-06 : règles de Tom écrites dans CLAUDE.md, infrastructure dans INFRA.md, pour le nouveau « projet » Claude (qui ne lit pas les anciennes discussions, seulement le dépôt).
+- Tâches programmées : vérification de l'import le 7/12 à 20h15 ; rappel Search Console le 23/12.
+- Reste à faire : menu ordinateur à 1024 px (« À propos » passe à la ligne, panier coupé) ; textes répétés des fiches si Search Console ne bouge pas.
+
 ## 2026-12-02
 
 ### SEO : suivi chiffré Search Console (à reprendre à chaque export, Tom : « tous les mois une nouvelle supposition »)
