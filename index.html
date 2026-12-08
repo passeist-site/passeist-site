@@ -4124,6 +4124,7 @@ body .hero-content #hero-count { margin-top: 12px !important; }
       <a class="hbs-p" href="/marques/junya-watanabe"><span class="hbs-im"><img src="/img/portrait-junya-watanabe.webp" alt="Junya Watanabe, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Junya Watanabe</span><span class="hbs-c" data-n="Junya Watanabe"></span></a>
       <a class="hbs-p" href="/marques/noir-kei-ninomiya"><span class="hbs-im"><img src="/img/portrait-kei-ninomiya.jpg" alt="Noir Kei Ninomiya, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Noir Kei Ninomiya</span><span class="hbs-c" data-n="Noir Kei Ninomiya"></span></a>
       <a class="hbs-p" href="/marques/fumito-ganryu"><span class="hbs-im"><img src="/img/portrait-fumito-ganryu.jpg" alt="Fumito Ganryu, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Fumito Ganryu</span><span class="hbs-c" data-n="Fumito Ganryu"></span></a>
+      <a class="hbs-p" href="/marques/monitaly"><span class="hbs-im"><img src="/img/portrait-monitaly.jpg" alt="Monitaly, portrait" loading="lazy" decoding="async" draggable="false"></span><span class="hbs-n">Monitaly</span><span class="hbs-c" data-n="Monitaly"></span></a>
     </div>
     <a href="/marques" class="hbs-cta"><span>Tout voir</span></a>
   </div>
@@ -8533,7 +8534,7 @@ function openDetail(id) {
   {
     const bEl = document.getElementById('d-brand');
     const bs = window.slugify ? window.slugify(p.brand) : '';
-    const BP = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
+    const BP = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','monitaly','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
     bEl.textContent = '';
     if (BP.includes(bs)) { const a = document.createElement('a'); a.href = '/marques/' + bs; a.className = 'd-brand-link'; a.textContent = p.brand; bEl.appendChild(a); }
     else bEl.textContent = p.brand;
@@ -11186,7 +11187,7 @@ window.updateSEO = function(p) {
     // BreadcrumbList Schema pour la fiche produit (passeist › Boutique › {brand} › {produit})
     const cat = (typeof getCategory === 'function') ? getCategory(p.type) : '';
     const brandSlug = slugify(p.brand);
-    const BRAND_PAGES = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
+    const BRAND_PAGES = ['45rpm','blue-blue-japan','comme-des-garcons','final-home','fumito-ganryu','issey-miyake','jun','junko-koshino','junya-watanabe','kansai-yamamoto','kijima-takayuki','limi-feu','maison-mihara-yasuhiro','monitaly','noir-kei-ninomiya','plantation','tigre-brocante','tsumori-chisato','yohji-yamamoto','yoshiki-hishinuma','zucca'];
     const brandItem = BRAND_PAGES.includes(brandSlug) ? BASE + '/marques/' + brandSlug : BASE + '/shop?brand=' + encodeURIComponent(p.brand);
     const breadcrumb = {
       '@context': 'https://schema.org',

@@ -4,6 +4,14 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-08
+
+### Nouvel auteur : Monitaly (/marques/monitaly)
+- Page `marques/monitaly.html` (gabarit Kijima Takayuki), portrait fourni par Tom passé en noir et blanc, EXIF retiré (`img/portrait-monitaly.jpg`).
+- Ajouté à l'index des auteurs, à l'accueil, à `BRAND_PAGES`/`BP` (index.html), `BRAND_PAGE_SLUGS` et sitemap (plugin), `AUTHORS` (legacy.js) : le nom de la marque sur les 8 fiches Monitaly mène à la page.
+- Bio sourcée : Our South Bay (Osaka, Californie à 18 ans, Rose Bowl, Meg Company 1989 du nom de Megumi, Monitaly du nom de sa fille Monica), Mr Porter 2018 (Yuketen 1989, arrivée chez Mr Porter), Gear Patrol et Heddels (Monitaly 1995, coupes, toiles de tente de l'armée), Moda Operandi (Vancloth, Modern Mill, Yuketen années 30-40).
+- Attention : les descriptions des pièces et la newsletter disent « Monitaly fondée en 1989 » ; 1989 est la date de Meg Company et de Yuketen, Monitaly date de 1995.
+
 ## 2026-12-02 → 2026-12-06 · Grand récapitulatif (session Claude « zen-davinci »)
 
 Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md. Règles : CLAUDE.md.
