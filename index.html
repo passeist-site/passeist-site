@@ -11119,7 +11119,9 @@ window.updateSEO = function(p) {
   // on ne les réécrit pas (c'est ce que Google lit).
   // Onglet en anglais pour un visiteur anglophone (les robots ont la page en
   // français, ses balises restent celles du build)
-  const _titleEN = p ? p.brand + ', ' + (p.type_en || p.type) + ' · ' + (p.size_en || p.size) + ' · Japanese vintage, passéist' : '';
+  // Nom unique aussi en anglais : le robot de Google lit le site réglé en anglais, et ce titre
+  // générique (« 45RPM, Sweatshirt · M ») était le même pour des dizaines de pièces (déc. 2026)
+  const _titleEN = p ? (p.sn ? p.sn + ' · passéist' : p.brand + ', ' + (p.type_en || p.type) + ' · ' + (p.size_en || p.size) + ', ref. ' + p.id + ' · passéist') : '';
   if (p && head.querySelector('script[data-seo="product"][data-pid="' + p.id + '"]')) { if (window.__lang === 'en') document.title = _titleEN; return; }
   // Nettoie les éventuels JSON-LD Product / fil d'Ariane précédents
   head.querySelectorAll('script[data-seo="product"]').forEach(el => el.remove());
@@ -11131,7 +11133,7 @@ window.updateSEO = function(p) {
     const url = BASE + '/product/' + productSlug(p);
     // Nom unique de la pièce (champ « sn » du catalogue, le même que la fiche construite) :
     // « Marque, Type » était commun à des dizaines de pièces et Google les fusionnait (déc. 2026)
-    const title = window.__lang === 'en' ? _titleEN : (p.sn ? p.sn + ' · passéist' : p.brand + ', ' + p.type + ' · ' + p.size + ' · Vintage japonais, passéist');
+    const title = window.__lang === 'en' ? _titleEN : (p.sn ? p.sn + ' · passéist' : p.brand + ', ' + p.type + ' · ' + p.size + ', réf. ' + p.id + ' · passéist');
     const short = (p.desc || '').replace(/\s+/g, ' ').trim().slice(0, 155);
     const desc = short || ('Pièce vintage japonais ' + p.brand + ', ' + p.type + ' taille ' + p.size + '. Archive mode authentifiée par passéist.');
     // Mots-clés produit ciblés SEO
