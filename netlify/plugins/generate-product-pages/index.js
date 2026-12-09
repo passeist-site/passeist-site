@@ -427,9 +427,8 @@ function buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, 
     <priority>${r.priority}</priority>
   </url>`);
 
-  // Uniquement les pièces disponibles : les fiches vendues sont en
-  // robots "noindex,follow" (cf applyProductSEO), donc pas de raison
-  // de les pousser dans le sitemap non plus.
+  // Uniquement les pièces disponibles : les fiches vendues ont leur propre
+  // sitemap (sitemap-sold.xml, avec leurs photos).
   const productUrls = products
     .filter(p => p.id && !soldIds.has(p.id) && p.sold !== true)
     .map(p => {
@@ -463,14 +462,12 @@ ${productUrls.join('\n')}
 }
 
 // ── sitemap-sold.xml : les fiches vendues, sans photo ─────────────────────
-// Elles sont en « noindex » mais hors du sitemap, donc Google n'y repassait
-// presque jamais : il gardait dans Google Images leurs anciens noms (« 45RPM —
-// Sweat » pour 14 pièces) et mélangeait photos et pages (Tom, déc. 2026).
-// Ce sitemap le fait repasser pour lire le noindex et les retirer.
-// À retirer quand Search Console ne montre plus d'anciens noms (suivi JOURNAL.md).
+// Hors du sitemap principal, Google n'y repassait presque jamais : il gardait dans
+// Google Images leurs anciens noms (« 45RPM — Sweat » pour 14 pièces) et mélangeait
+// photos et pages (Tom, déc. 2026). Ce sitemap le fait repasser.
 function buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir) {
-  // Photos listées aussi : Google revient les chercher, lit leur en-tête noindex
-  // (cf. _headers, généré au build) et les retire de Google Images (déc. 2026)
+  // Photos listées aussi : Google revient sur chaque page vendue et relie ses photos à
+  // elle, et non plus à une autre fiche (déc. 2026)
   const SOLD_DATE = '2026-12-09';
   const urls = products
     .filter(p => p.id && p.type && (soldIds.has(p.id) || p.sold === true))
@@ -1095,7 +1092,11 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   const descLong = (intro + (descRaw ? ' ' + descRaw : '')).slice(0, 4900);
   // Pièce vendue : hors de Google, mais ses liens (articles similaires,
   // disponibles) sont suivis, au lieu d'un cul-de-sac (« nofollow » avant)
-  const robots = sold ? 'noindex,follow' : 'index,follow';
+  // Pièce vendue indexable (Tom, 2026-12-09 : garder ses photos dans Google Images, reliées à
+  // SA page). En « noindex », Google gardait la photo sans pouvoir la relier à sa page et
+  // l'accrochait à une autre fiche (photos mélangées). Sans fiche produit (cf. JSON-LD) :
+  // pas de carte « Non disponible » à prix.
+  const robots = 'index,follow';
 
   // Ensure image URL is absolute for og:image, twitter:image and JSON-LD
   const imgAbs = img ? (img.startsWith('/') ? 'https://passeist.com' + img : img) : '';
@@ -1460,15 +1461,6 @@ module.exports = {
     const soldMap = buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap-sold.xml'), soldMap, 'utf8');
     console.log('[generate-product-pages] sitemap-sold.xml : ' + (soldMap.match(/<loc>/g) || []).length + ' fiches vendues');
-    // Photos des pièces vendues : plus dans Google Images (en-tête noindex, adresses inchangées).
-    // Elles nourrissaient les cartes « Non disponible » mélangées (Tom, déc. 2026).
-    try {
-      const hp = path.join(publishDir, '_headers');
-      const soldList = products.filter(p => p.id && (soldIds.has(p.id) || p.sold === true)).map(p => String(p.id));
-      const rules = soldList.map(id => '/img/' + id + '-*\n  X-Robots-Tag: noindex').join('\n');
-      fs.appendFileSync(hp, '\n# Pièces vendues : photos hors de Google Images (généré au build)\n' + rules + '\n');
-      console.log('[generate-product-pages] _headers : photos de ' + soldList.length + ' pièces vendues en noindex');
-    } catch (e) { console.warn('[generate-product-pages] _headers : ' + e.message); }
     // Adresse canonique de chaque fiche (référence → nom de la page) : la fonction product-canon
     // redirige en 301 les anciennes adresses (autre nom, « / » final) au lieu de servir une copie
     // (Search Console, déc. 2026 : ~300 fiches en vente « explorées, non indexées » via d'anciennes adresses)

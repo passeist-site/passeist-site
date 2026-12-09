@@ -87,8 +87,11 @@ Quand il dit « fais le meilleur truc », on décide et on fait, sans lui poser 
 - **Pièce payée sur le site** : `stripe-webhook.js` la passe en vendu (même `GITHUB_TOKEN`).
 - **SEO** : suivi chiffré Search Console dans JOURNAL.md (ajouter une ligne à chaque export,
   même si rien n'a bougé ; comparer honnêtement au lieu d'inventer une nouvelle théorie).
-  `sitemap-sold.xml` (fiches vendues) sert à faire retirer les anciens noms de Google Images :
-  à enlever quand Search Console n'en montre plus.
+  Pièces vendues (décision de Tom, 2026-12-09) : pages indexables, nom unique, **sans fiche produit
+  JSON-LD** (pas de carte « Non disponible »), photos gardées dans Google Images ; listées avec leurs
+  photos dans `sitemap-sold.xml`. Le nom unique de chaque pièce (champ `sn` du catalogue) sert aussi
+  au code du navigateur (`updateSEO` dans index.html) : ne jamais y remettre un nom générique
+  « Marque, Type », c'était la cause des photos mélangées dans Google Images.
 - **Où tourne quoi** (fonctions Netlify, workflows GitHub, noms des clés et secrets) : INFRA.md.
 - **Autres règles techniques** issues d'incidents : RULES.md. Historique des décisions :
   JOURNAL.md (tenir à jour à chaque changement : la prochaine session ne connaît que le dépôt).
