@@ -65,6 +65,14 @@ Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md.
 - Page « introuvable » (404.html) remise au style du site : fond clair, titre en italique fin, bouton Boutique de l'accueil, liens Accueil et Les auteurs ; plus de « 404 · NOT FOUND » en lettres machine ni d'ancien thème bleu nuit.
 - Restent à décider par Tom : dépôt GitHub public (journal, liste Vinted lisibles par tous : passer en privé demande de vérifier le quota GitHub Actions et de réserver la recherche par lien Vinted à Tom) ; CGV (médiateur de la consommation obligatoire à choisir, lien vers la plateforme européenne des litiges fermée en juillet 2025 à retirer) ; photo Vestiaire dans le panier (règles photos) ; titres et boutons de fiche sur deux lignes sur ordinateur ; 605 descriptions qui répètent le nom de l'auteur ; vide au-dessus des résultats de recherche.
 
+### Google Images : photos mélangées, la vraie cause (2026-12-09)
+- Constat de Tom : dans Google Images, des photos (ex. un long sweat gris 45RPM) ressortent sous un autre nom (« 45RPM — Sweat », « YOHJI YAMAMOTO — Tee shirt », « 45RPM, Flip flops · 36.5 · Vintag… ») et mènent presque toujours à une pièce vendue.
+- Cause 1 (vérifiée) : le code du navigateur (`updateSEO`, index.html) remplaçait le nom unique des pages construites par un nom générique « Marque, Type · Taille · Japanese vintage » dès que le navigateur est en anglais (le robot de Google l'est) ; et jusqu'au 2/12 les anciennes adresses servaient le site, où ce code fabriquait aussi des fiches produit « Marque, Type ». Google recevait donc des dizaines de produits au même nom et les fusionnait. Le nom unique du 28/11 était écrasé : c'est pourquoi il n'avait rien changé.
+- Cause 2 : pièces vendues en « noindex » mais avec fiche produit et photos dans Google Images : Google gardait les photos sans pouvoir les relier à leur page, et les accrochait à une autre fiche.
+- Corrections : nom unique dans le catalogue (`sn`) utilisé par le navigateur (FR et EN) ; pièces vendues indexables, sans fiche produit, photos gardées et listées dans `sitemap-sold.xml` (décision de Tom : garder les photos des pièces vendues, mais reliées à leur page).
+- Preuve sans attendre : Search Console → inspection d'une fiche vendue → « Tester l'URL en direct » → la page testée doit montrer le nom unique.
+- Erreur de Claude le même jour : une piste « descriptions presque identiques » lancée puis annulée (elle n'expliquait pas un sac relié à un sweat).
+
 ### Organisation
 - 2026-12-06 : règles de Tom écrites dans CLAUDE.md, infrastructure dans INFRA.md, pour le nouveau « projet » Claude (qui ne lit pas les anciennes discussions, seulement le dépôt).
 - Tâches programmées : vérification de l'import le 7/12 à 20h15 ; rappel Search Console le 23/12.
