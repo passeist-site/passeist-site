@@ -11129,7 +11129,9 @@ window.updateSEO = function(p) {
     // Photo xl : la version propre à la fiche (cf. PHOTOS.md § 7)
     const img = (typeof imgUrl === 'function') ? imgUrl(p, 0, {size: 'xl'}) : '';
     const url = BASE + '/product/' + productSlug(p);
-    const title = window.__lang === 'en' ? _titleEN : p.brand + ', ' + p.type + ' · ' + p.size + ' · Vintage japonais, passéist';
+    // Nom unique de la pièce (champ « sn » du catalogue, le même que la fiche construite) :
+    // « Marque, Type » était commun à des dizaines de pièces et Google les fusionnait (déc. 2026)
+    const title = window.__lang === 'en' ? _titleEN : (p.sn ? p.sn + ' · passéist' : p.brand + ', ' + p.type + ' · ' + p.size + ' · Vintage japonais, passéist');
     const short = (p.desc || '').replace(/\s+/g, ' ').trim().slice(0, 155);
     const desc = short || ('Pièce vintage japonais ' + p.brand + ', ' + p.type + ' taille ' + p.size + '. Archive mode authentifiée par passéist.');
     // Mots-clés produit ciblés SEO
@@ -11154,7 +11156,7 @@ window.updateSEO = function(p) {
     const ld = {
       '@context': 'https://schema.org',
       '@type': 'Product',
-      name: p.brand + ', ' + p.type,
+      name: p.sn || (p.brand + ', ' + p.type + ', réf. ' + p.id),
       brand: { '@type': 'Brand', name: p.brand },
       image: img ? [img] : undefined,
       description: desc,
@@ -11177,11 +11179,14 @@ window.updateSEO = function(p) {
     // Nettoie les undefined avant JSON.stringify (sinon ils deviennent "undefined" string)
     Object.keys(ld).forEach(k => ld[k] === undefined && delete ld[k]);
     Object.keys(ld.offers).forEach(k => ld.offers[k] === undefined && delete ld.offers[k]);
-    const s = document.createElement('script');
-    s.type = 'application/ld+json';
-    s.setAttribute('data-seo', 'product');
-    s.textContent = JSON.stringify(ld);
-    head.appendChild(s);
+    // Pièce vendue : pas de fiche produit pour Google (comme la page construite)
+    if (!sold) {
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.setAttribute('data-seo', 'product');
+      s.textContent = JSON.stringify(ld);
+      head.appendChild(s);
+    }
 
     // BreadcrumbList Schema pour la fiche produit (passeist › Boutique › {brand} › {produit})
     const cat = (typeof getCategory === 'function') ? getCategory(p.type) : '';
