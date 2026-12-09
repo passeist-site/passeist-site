@@ -73,6 +73,12 @@ Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md.
 - Preuve sans attendre : Search Console → inspection d'une fiche vendue → « Tester l'URL en direct » → la page testée doit montrer le nom unique.
 - Erreur de Claude le même jour : une piste « descriptions presque identiques » lancée puis annulée (elle n'expliquait pas un sac relié à un sweat).
 
+### Google Images : méthode à partir du 2026-12-09 (Tom : « une nouvelle raison à chaque fois »)
+- Mis en ligne le 9/12 (après vérification de toutes les fiches, du code navigateur FR/EN et du robot Google simulé). Vérifié en vrai par le Claude du Mac de Tom : petites photos (-sm, -md) en x-robots-tag noindex, grande photo (-xl) indexable ; fiches et JSON-LD pointent vers -xl.
+- Règle : plus aucun changement sur ce sujet sans le test en direct de Search Console (avant et après). Pas de nouvelle théorie.
+- Un seul chiffre : recherche Google Images « passeist 45rpm », nombre de résultats passéist sur les 10 premiers avec un ancien titre « Marque — Type ». Le 9/12 : 6 sur 10. À remesurer le 23/12 puis fin janvier.
+- Demandes d'indexation lancées le 9/12 : sweat 73092990, cartable Issey 69169610, puis quelques 45RPM et Yohji vendues.
+
 ### Organisation
 - 2026-12-06 : règles de Tom écrites dans CLAUDE.md, infrastructure dans INFRA.md, pour le nouveau « projet » Claude (qui ne lit pas les anciennes discussions, seulement le dépôt).
 - Tâches programmées : vérification de l'import le 7/12 à 20h15 ; rappel Search Console le 23/12.
