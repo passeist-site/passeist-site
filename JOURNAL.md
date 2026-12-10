@@ -4,6 +4,9 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-10
+- Blouse Issey Miyake 74846877 : photo 1 remplacée par la photo de Tom (Vestiaire avait abîmé la sienne, corrigée chez eux après l'import). Carré blanc autour du vêtement (seul du fond blanc retiré), mêmes adresses sm/md/xl, sans EXIF. L'import du soir ne retouche pas les photos d'une pièce déjà importée.
+
 ## 2026-12-02 → 2026-12-06 · Grand récapitulatif (session Claude « zen-davinci »)
 
 Tout est en ligne sauf mention contraire. Infrastructure détaillée : INFRA.md. Règles : CLAUDE.md.
