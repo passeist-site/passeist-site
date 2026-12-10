@@ -427,9 +427,8 @@ function buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, 
     <priority>${r.priority}</priority>
   </url>`);
 
-  // Uniquement les pièces disponibles : les fiches vendues sont en
-  // robots "noindex,follow" (cf applyProductSEO), donc pas de raison
-  // de les pousser dans le sitemap non plus.
+  // Uniquement les pièces disponibles : les fiches vendues ont leur propre
+  // sitemap (sitemap-sold.xml, avec leurs photos).
   const productUrls = products
     .filter(p => p.id && !soldIds.has(p.id) && p.sold !== true)
     .map(p => {
@@ -463,20 +462,29 @@ ${productUrls.join('\n')}
 }
 
 // ── sitemap-sold.xml : les fiches vendues, sans photo ─────────────────────
-// Elles sont en « noindex » mais hors du sitemap, donc Google n'y repassait
-// presque jamais : il gardait dans Google Images leurs anciens noms (« 45RPM —
-// Sweat » pour 14 pièces) et mélangeait photos et pages (Tom, déc. 2026).
-// Ce sitemap le fait repasser pour lire le noindex et les retirer.
-// À retirer quand Search Console ne montre plus d'anciens noms (suivi JOURNAL.md).
-function buildSoldSitemap(products, soldIds) {
+// Hors du sitemap principal, Google n'y repassait presque jamais : il gardait dans
+// Google Images leurs anciens noms (« 45RPM — Sweat » pour 14 pièces) et mélangeait
+// photos et pages (Tom, déc. 2026). Ce sitemap le fait repasser.
+function buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir) {
+  // Photos listées aussi : Google revient sur chaque page vendue et relie ses photos à
+  // elle, et non plus à une autre fiche (déc. 2026)
+  const SOLD_DATE = '2026-12-09';
   const urls = products
     .filter(p => p.id && p.type && (soldIds.has(p.id) || p.sold === true))
-    .map(p => `  <url>
+    .map(p => {
+      const imgs = [];
+      for (let i = 0; i < Math.min(p.n || 0, 6); i++) {
+        const u = productImgUrl(p, i, 1600, imgReorder, imgSuffix, validatedLocal, publishDir);
+        if (u && u.startsWith('/')) imgs.push('https://passeist.com' + u);
+      }
+      const imgXml = imgs.map(u => `\n    <image:image><image:loc>${xmlesc(u)}</image:loc></image:image>`).join('');
+      return `  <url>
     <loc>https://passeist.com/product/${productSlug(p)}</loc>
-    <lastmod>${SEO_NAMES_DATE}</lastmod>
-  </url>`);
+    <lastmod>${SOLD_DATE}</lastmod>${imgXml}
+  </url>`;
+    });
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.join('\n')}
 </urlset>
 `;
@@ -1084,7 +1092,11 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   const descLong = (intro + (descRaw ? ' ' + descRaw : '')).slice(0, 4900);
   // Pièce vendue : hors de Google, mais ses liens (articles similaires,
   // disponibles) sont suivis, au lieu d'un cul-de-sac (« nofollow » avant)
-  const robots = sold ? 'noindex,follow' : 'index,follow';
+  // Pièce vendue indexable (Tom, 2026-12-09 : garder ses photos dans Google Images, reliées à
+  // SA page). En « noindex », Google gardait la photo sans pouvoir la relier à sa page et
+  // l'accrochait à une autre fiche (photos mélangées). Sans fiche produit (cf. JSON-LD) :
+  // pas de carte « Non disponible » à prix.
+  const robots = 'index,follow';
 
   // Ensure image URL is absolute for og:image, twitter:image and JSON-LD
   const imgAbs = img ? (img.startsWith('/') ? 'https://passeist.com' + img : img) : '';
@@ -1174,7 +1186,9 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   // le SPA ne réécrit pas ces balises à l'arrivée sur la fiche (cf updateSEO).
   html = html.replace(
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    () => `<script type="application/ld+json" data-seo="product" data-pid="${esc(p.id)}">${jsonld}</script>\n<script type="application/ld+json" data-seo="product" data-pid="${esc(p.id)}">${breadcrumb}</script>`
+    // Pièce vendue : plus de fiche produit pour Google (elle entretenait les cartes
+    // « Non disponible » mélangées de Google Images), seulement le fil d'Ariane
+    () => (sold ? '' : `<script type="application/ld+json" data-seo="product" data-pid="${esc(p.id)}">${jsonld}</script>\n`) + `<script type="application/ld+json" data-seo="product" data-pid="${esc(p.id)}">${breadcrumb}</script>`
   );
 
   // Version anglaise déclarée à Google (même page, ?lang=en)
@@ -1292,6 +1306,11 @@ module.exports = {
 
     // ── Phrase unique par pièce (FR/EN), ajoutée au catalogue ─────────
     products.forEach(p => { const it = buildIntro(p); p.intro = it.fr; p.intro_en = it.en; });
+    // Nom Google unique de chaque pièce, aussi dans le catalogue (champ « sn ») : le code du site
+    // l'utilise quand il décrit une fiche à Google, au lieu de « 45RPM, Sweat » commun à
+    // toutes les pièces du même type, qui les faisait fusionner (Google Images, déc. 2026)
+    UNIQUE_NAMES = buildUniqueNames(products);
+    products.forEach(p => { if (p.id && p.type) p.sn = uniqueName(p); });
     products.forEach(p => {
       const sy = seasonYear(p.desc || '');
       const fr = shortSeason(sy, false), en = shortSeason(sy, true), line = visibleLineOf(p);
@@ -1402,7 +1421,6 @@ module.exports = {
     fs.mkdirSync(productDir, { recursive: true });
 
     SIM_CTX = { products, soldIds };
-    UNIQUE_NAMES = buildUniqueNames(products);
     { // Contrôle : jamais deux pièces en vente avec le même nom pour Google
       const seenN = new Map();
       for (const p of products) {
@@ -1440,7 +1458,7 @@ module.exports = {
     // ── Generate sitemap.xml (replaces the old static, never-updated file) ─
     const sitemap = buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap.xml'), sitemap, 'utf8');
-    const soldMap = buildSoldSitemap(products, soldIds);
+    const soldMap = buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap-sold.xml'), soldMap, 'utf8');
     console.log('[generate-product-pages] sitemap-sold.xml : ' + (soldMap.match(/<loc>/g) || []).length + ' fiches vendues');
     // Adresse canonique de chaque fiche (référence → nom de la page) : la fonction product-canon
