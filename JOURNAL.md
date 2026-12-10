@@ -5,7 +5,24 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 ---
 
 ## 2026-12-10
+<<<<<<< HEAD
 - Blouse Issey Miyake 74846877 : photo 1 remplacée par la photo de Tom (Vestiaire avait abîmé la sienne, corrigée chez eux après l'import). Carré blanc autour du vêtement (seul du fond blanc retiré), mêmes adresses sm/md/xl, sans EXIF. L'import du soir ne retouche pas les photos d'une pièce déjà importée.
+=======
+
+### Nouvel auteur : Jipijapa (/marques/jipijapa)
+- Page `marques/jipijapa.html` (gabarit Monitaly). Portrait `img/portrait-seiichi-kaga.jpg` : recadré d'une capture de l'interview Isetan Men's (imn.jp) envoyée par Tom, passé en noir et blanc, sans EXIF. Tom la trouve « pas fameuse » : à remplacer si une meilleure photo est trouvée. Sur la page, la liste des auteurs et le carrousel de l'accueil.
+- Ajouté à l'index des auteurs, `BP`/`BRAND_PAGES` (index.html), `BRAND_PAGE_SLUGS` et sitemap (plugin), `AUTHORS` (legacy.js).
+- Bio sourcée : fukudb.jp (fondée en 1992, 加賀清一, nom d'une paille d'Amérique du Sud), Openers 2009 (KAGA Seiichi, mode américaine dans les années 1960, États-Unis à 27 ans, vente à Harajuku, « mettre un chapeau à son cœur », chemises à boutons multicolores, citation), YM Fashion Research 2021 (né en 1950 à Nippori, Isetan Men's depuis plus de 20 ans, atelier de chemises depuis ~30 ans).
+- À signaler à Tom : sa description dit « baptisée d'après la ville équatorienne » ; les sources parlent de la paille (toquilla) des chapeaux Panama. Non vérifié, laissé de côté : passage au nom « Ji. » en 2009 (fukudb, contredit par des articles plus récents), Harrods, Liam Gallagher.
+
+## 2026-12-08
+
+### Nouvel auteur : Monitaly (/marques/monitaly)
+- Page `marques/monitaly.html` (gabarit Kijima Takayuki), portrait fourni par Tom passé en noir et blanc, EXIF retiré (`img/portrait-monitaly.jpg`).
+- Ajouté à l'index des auteurs, à l'accueil, à `BRAND_PAGES`/`BP` (index.html), `BRAND_PAGE_SLUGS` et sitemap (plugin), `AUTHORS` (legacy.js) : le nom de la marque sur les 8 fiches Monitaly mène à la page.
+- Bio sourcée : Our South Bay (Osaka, Californie à 18 ans, Rose Bowl, Meg Company 1989 du nom de Megumi, Monitaly du nom de sa fille Monica), Mr Porter 2018 (Yuketen 1989, arrivée chez Mr Porter), Gear Patrol et Heddels (Monitaly 1995, coupes, toiles de tente de l'armée), Moda Operandi (Vancloth, Modern Mill, Yuketen années 30-40).
+- Date : la marque revendique 1989 (« SINCE 1989 » sur l'étiquette, vérifiée par Tom) = création de Meg Company et Yuketen ; la presse (Gear Patrol, Heddels) date la ligne de vêtements de 1995. La page dit les deux. Descriptions des pièces (« fondée en 1989 ») gardées telles quelles.
+>>>>>>> origin/main
 
 ## 2026-12-02 → 2026-12-06 · Grand récapitulatif (session Claude « zen-davinci »)
 
