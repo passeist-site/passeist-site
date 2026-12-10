@@ -7,7 +7,7 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 ## 2026-12-10
 
 ### Nouvel auteur : Jipijapa (/marques/jipijapa)
-- Page `marques/jipijapa.html` (gabarit Monitaly). Pas de portrait : photo 1 de la chemise 74847397 en attendant (comme Final Home) ; pas sur le carrousel « les auteurs » de l'accueil tant qu'il n'y a pas de portrait.
+- Page `marques/jipijapa.html` (gabarit Monitaly). Portrait `img/portrait-seiichi-kaga.jpg` : recadré d'une capture de l'interview Isetan Men's (imn.jp) envoyée par Tom, passé en noir et blanc, sans EXIF. Tom la trouve « pas fameuse » : à remplacer si une meilleure photo est trouvée. Sur la page, la liste des auteurs et le carrousel de l'accueil.
 - Ajouté à l'index des auteurs, `BP`/`BRAND_PAGES` (index.html), `BRAND_PAGE_SLUGS` et sitemap (plugin), `AUTHORS` (legacy.js).
 - Bio sourcée : fukudb.jp (fondée en 1992, 加賀清一, nom d'une paille d'Amérique du Sud), Openers 2009 (KAGA Seiichi, mode américaine dans les années 1960, États-Unis à 27 ans, vente à Harajuku, « mettre un chapeau à son cœur », chemises à boutons multicolores, citation), YM Fashion Research 2021 (né en 1950 à Nippori, Isetan Men's depuis plus de 20 ans, atelier de chemises depuis ~30 ans).
 - À signaler à Tom : sa description dit « baptisée d'après la ville équatorienne » ; les sources parlent de la paille (toquilla) des chapeaux Panama. Non vérifié, laissé de côté : passage au nom « Ji. » en 2009 (fukudb, contredit par des articles plus récents), Harrods, Liam Gallagher.
