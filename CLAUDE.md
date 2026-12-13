@@ -92,6 +92,7 @@ Quand il dit « fais le meilleur truc », on décide et on fait, sans lui poser 
   photos dans `sitemap-sold.xml`. Le nom unique de chaque pièce (champ `sn` du catalogue) sert aussi
   au code du navigateur (`updateSEO` dans index.html) : ne jamais y remettre un nom générique
   « Marque, Type », c'était la cause des photos mélangées dans Google Images.
+- **Newsletter** : comment composer et envoyer une édition : NEWSLETTER.md.
 - **Où tourne quoi** (fonctions Netlify, workflows GitHub, noms des clés et secrets) : INFRA.md.
 - **Autres règles techniques** issues d'incidents : RULES.md. Historique des décisions :
   JOURNAL.md (tenir à jour à chaque changement : la prochaine session ne connaît que le dépôt).
