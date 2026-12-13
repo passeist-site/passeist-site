@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-13",
+  "subject": {
+    "fr": "Nouveautés : Limi Feu, Jipijapa, Yohji Yamamoto, Issey Miyake, Comme des Garçons, Tsumori Chisato",
+    "en": "New in: Limi Feu, Jipijapa, Yohji Yamamoto, Issey Miyake, Comme des Garçons, Tsumori Chisato"
+  },
+  "preheader": {
+    "fr": "Limi Feu revient chez passéist, un nouvel auteur, Jipijapa, et les dernières pièces arrivées",
+    "en": "Limi Feu is back at passéist, a new designer, Jipijapa, and the latest arrivals"
+  },
+  "intro": {
+    "fr": "Cette semaine, passéist vous propose trois mises en avant :",
+    "en": "This week, passéist presents three highlights:"
+  },
+  "introList": {
+    "fr": [
+      {
+        "label": "Limi Feu revient",
+        "text": "Un top patchwork et une veste courte"
+      },
+      {
+        "label": "Nouvel auteur : Jipijapa",
+        "text": "Trois chemises de Seiichi Kaga"
+      },
+      {
+        "label": "Les nouveautés",
+        "text": "Un blouson, deux chemises, un chapeau, une cagoule et un sac"
+      }
+    ],
+    "en": [
+      {
+        "label": "Limi Feu is back",
+        "text": "A patchwork top and a short jacket"
+      },
+      {
+        "label": "New designer: Jipijapa",
+        "text": "Three shirts by Seiichi Kaga"
+      },
+      {
+        "label": "New in",
+        "text": "A jacket, two shirts, a hat, a balaclava and a bag"
+      }
+    ]
+  },
+  "cover": {
+    "cols": 5,
+    "photos": [
+      {
+        "img": "nl-cover-74955533.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74955533"
+      },
+      {
+        "img": "nl-cover-74955476.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74955476"
+      },
+      {
+        "img": "nl-cover-74952469.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74952469"
+      },
+      {
+        "img": "nl-cover-74952531.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74952531"
+      },
+      {
+        "img": "nl-cover-74847397.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74847397"
+      },
+      {
+        "img": "nl-cover-74952806.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74952806"
+      },
+      {
+        "img": "nl-cover-74952933.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74952933"
+      },
+      {
+        "img": "nl-cover-74955317.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74955317"
+      },
+      {
+        "img": "nl-cover-74955238.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74955238"
+      },
+      {
+        "img": "nl-cover-74846996.webp",
+        "alt": {
+          "fr": "",
+          "en": ""
+        },
+        "link": "74846996"
+      }
+    ]
+  },
+  "numbered": true,
+  "sections": [
+    {
+      "title": {
+        "fr": "Limi Feu revient",
+        "en": "Limi Feu is back"
+      },
+      "lead": {
+        "fr": "Limi Feu revient chez passéist, avec de nombreuses pièces à découvrir dans les mois à venir. La maison de Limi Yamamoto, fille de Yohji Yamamoto, fondée en 2000 : du noir, des asymétries, des volumes amples. Pour commencer, un top en coton patchwork de 2022 et une veste courte en laine.",
+        "en": "Limi Feu is back at passéist, with many pieces to discover in the coming months. The label of Limi Yamamoto, Yohji Yamamoto’s daughter, founded in 2000: black, asymmetry, loose volumes. To begin, a 2022 patchwork cotton top and a short wool jacket."
+      },
+      "items": [
+        {
+          "id": "74955533",
+          "name": {
+            "fr": "Top patchwork",
+            "en": "Patchwork top"
+          }
+        },
+        {
+          "id": "74955476",
+          "name": {
+            "fr": "Veste courte à un bouton",
+            "en": "One-button short jacket"
+          }
+        }
+      ],
+      "more": {
+        "label": {
+          "fr": "Voir les pièces Limi Feu",
+          "en": "See the Limi Feu pieces"
+        },
+        "href": "/shop?brand=LIMI%20FEU"
+      }
+    },
+    {
+      "title": {
+        "fr": "Nouvel auteur : Jipijapa",
+        "en": "New designer: Jipijapa"
+      },
+      "lead": {
+        "fr": "Jipijapa (on prononce « hipihapa ») est la marque fondée à Tokyo en 1992 par Seiichi Kaga. Des chemises classiques en apparence, cousues au Japon, avec toujours un détail inattendu : des boutons de toutes les couleurs, une broderie, des carreaux assemblés.",
+        "en": "Jipijapa (pronounced “hipihapa”) is the label Seiichi Kaga founded in Tokyo in 1992. Shirts that look classic, sewn in Japan, always with an unexpected detail: buttons in every colour, embroidery, pieced-together checks."
+      },
+      "items": [
+        {
+          "id": "74952469",
+          "name": {
+            "fr": "Chemise en jean aux boutons multicolores",
+            "en": "Denim shirt with multicoloured buttons"
+          },
+          "big": true
+        },
+        {
+          "id": "74952531",
+          "name": {
+            "fr": "Chemise en jean brodée",
+            "en": "Embroidered denim shirt"
+          }
+        },
+        {
+          "id": "74847397",
+          "name": {
+            "fr": "Chemise à carreaux assemblés",
+            "en": "Pieced check shirt"
+          }
+        }
+      ],
+      "more": {
+        "label": {
+          "fr": "Voir les pièces Jipijapa",
+          "en": "See the Jipijapa pieces"
+        },
+        "href": "/marques/jipijapa"
+      }
+    },
+    {
+      "title": {
+        "fr": "Les nouveautés",
+        "en": "New in"
+      },
+      "items": [
+        {
+          "id": "74952806",
+          "name": {
+            "fr": "Blouson en cuir Y-3",
+            "en": "Y-3 leather jacket"
+          },
+          "big": true
+        },
+        {
+          "id": "74846996",
+          "name": {
+            "fr": "Chemise patchwork à carreaux",
+            "en": "Patchwork check shirt"
+          }
+        },
+        {
+          "id": "74846968",
+          "name": {
+            "fr": "Chemise patchwork lilas",
+            "en": "Lilac patchwork shirt"
+          }
+        },
+        {
+          "id": "74955317",
+          "name": {
+            "fr": "Chapeau en maille chinée",
+            "en": "Marled knit hat"
+          }
+        },
+        {
+          "id": "74955238",
+          "name": {
+            "fr": "Cagoule rayée",
+            "en": "Striped balaclava"
+          }
+        },
+        {
+          "id": "74952933",
+          "name": {
+            "fr": "Petit sac en cuir à bandoulière",
+            "en": "Small leather crossbody bag"
+          },
+          "big": true
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,10 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-13 — Newsletter du 13 décembre préparée (en attente du push de Tom)
+- Édition `tools/newsletter-drafts/edition-2026-12-13.json`, copiée vers `netlify/functions/newsletter-edition.json`. 3 parties, 11 pièces : Limi Feu revient (top patchwork, veste courte ; « de nombreuses pièces à découvrir dans les mois à venir »), Nouvel auteur : Jipijapa (3 chemises), Les nouveautés (blouson Y-3, 2 chemises Tsumori Chisato, chapeau Issey Miyake, cagoule CDG, sac Y's). Pièces choisies par Tom sur ses captures.
+- 10 photos d'ouverture `img/nl-cover-<id>.webp`. Outil de contrôle refait : `tools/newsletter_check.js`.
+
 ## 2026-12-10
 - Blouse Issey Miyake 74846877 : photo 1 remplacée par la photo de Tom (Vestiaire avait abîmé la sienne, corrigée chez eux après l'import). Carré blanc autour du vêtement (seul du fond blanc retiré), mêmes adresses sm/md/xl, sans EXIF. L'import du soir ne retouche pas les photos d'une pièce déjà importée.
 

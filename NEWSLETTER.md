@@ -31,8 +31,11 @@ Historique des éditions : JOURNAL.md (8/11, 15/11…).
      cliquables), `more` (lien « Voir les pièces … »).
 3. **Contrôler avant de montrer** : rendre l'édition en FR et EN à 3 largeurs (téléphone,
    tablette, ordinateur) : pas de chevauchement, toutes les photos chargées, tous les liens
-   vers de vraies fiches en vente. (L'ancien script de contrôle était hors dépôt et a été
-   perdu le 6/12 : le refaire dans `tools/` si besoin.) Envoyer une capture à Tom.
+   vers de vraies fiches en vente : `python3 -m http.server 8765 &` puis
+   `node tools/newsletter_check.js` (doit finir par « pas d'erreur » ; captures dans
+   /tmp/newsletter-check/). Envoyer une capture à Tom.
+   Photos d'ouverture (`nl-cover-<id>.webp`, 300 × 400) : photo 1 de la pièce, détourée du blanc,
+   posée au centre sur fond blanc.
 4. **Mettre en ligne** le fichier (« push » de Tom, procédure de CLAUDE.md).
 5. **Tom envoie lui-même**, dans sa messagerie (passeist.com/messagerie) :
    « Aperçu et e-mail de test » d'abord, puis **« Envoyer maintenant »** (confirmation avec le

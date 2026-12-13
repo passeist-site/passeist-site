@@ -1,153 +1,129 @@
 {
-  "date": "2026-11-15",
+  "date": "2026-12-13",
   "subject": {
-    "fr": "Nouveautés : Issey Miyake, Yohji Yamamoto, 45RPM, Comme des Garçons, Missoni, Junko Koshino",
-    "en": "New in: Issey Miyake, Yohji Yamamoto, 45RPM, Comme des Garçons, Missoni, Junko Koshino"
+    "fr": "Nouveautés : Limi Feu, Jipijapa, Yohji Yamamoto, Issey Miyake, Comme des Garçons, Tsumori Chisato",
+    "en": "New in: Limi Feu, Jipijapa, Yohji Yamamoto, Issey Miyake, Comme des Garçons, Tsumori Chisato"
   },
   "preheader": {
-    "fr": "Un pantalon en cuir Issey Miyake du défilé hiver 1998, une doudoune Y’s for men et le pied-de-poule de Yohji Yamamoto",
-    "en": "Issey Miyake leather trousers from the winter 1998 runway, a Y’s for men down jacket and Yohji Yamamoto’s houndstooth"
+    "fr": "Limi Feu revient chez passéist, un nouvel auteur, Jipijapa, et les dernières pièces arrivées",
+    "en": "Limi Feu is back at passéist, a new designer, Jipijapa, and the latest arrivals"
   },
   "intro": {
-    "fr": "Cette semaine, passéist vous propose quatre mises en avant :",
-    "en": "This week, passéist presents four highlights:"
+    "fr": "Cette semaine, passéist vous propose trois mises en avant :",
+    "en": "This week, passéist presents three highlights:"
   },
   "introList": {
     "fr": [
       {
-        "label": "Pièce de défilé",
-        "text": "Issey Miyake, hiver 1998"
+        "label": "Limi Feu revient",
+        "text": "Un top patchwork et une veste courte"
       },
       {
-        "label": "Pour l’hiver",
-        "text": "Une doudoune, un duffle-coat et quatre pulls"
+        "label": "Nouvel auteur : Jipijapa",
+        "text": "Trois chemises de Seiichi Kaga"
       },
       {
-        "label": "Motif pied-de-poule",
-        "text": "Yohji Yamamoto, hiver 2003"
-      },
-      {
-        "label": "Collatio",
-        "text": "Trois pièces rapprochées"
+        "label": "Les nouveautés",
+        "text": "Un blouson, deux chemises, un chapeau, une cagoule et un sac"
       }
     ],
     "en": [
       {
-        "label": "Runway piece",
-        "text": "Issey Miyake, winter 1998"
+        "label": "Limi Feu is back",
+        "text": "A patchwork top and a short jacket"
       },
       {
-        "label": "For winter",
-        "text": "A down jacket, a duffle coat and four jumpers"
+        "label": "New designer: Jipijapa",
+        "text": "Three shirts by Seiichi Kaga"
       },
       {
-        "label": "Houndstooth pattern",
-        "text": "Yohji Yamamoto, winter 2003"
-      },
-      {
-        "label": "Collatio",
-        "text": "Three pieces brought together"
+        "label": "New in",
+        "text": "A jacket, two shirts, a hat, a balaclava and a bag"
       }
     ]
   },
   "cover": {
-    "cols": 6,
+    "cols": 5,
     "photos": [
       {
-        "img": "nl-cover-73735043.webp",
+        "img": "nl-cover-74955533.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73735043"
+        "link": "74955533"
       },
       {
-        "img": "nl-cover-73734748.webp",
+        "img": "nl-cover-74955476.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734748"
+        "link": "74955476"
       },
       {
-        "img": "nl-cover-73734541.webp",
+        "img": "nl-cover-74952469.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734541"
+        "link": "74952469"
       },
       {
-        "img": "nl-cover-73734884.webp",
+        "img": "nl-cover-74952531.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734884"
+        "link": "74952531"
       },
       {
-        "img": "nl-cover-73734677.webp",
+        "img": "nl-cover-74847397.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734677"
+        "link": "74847397"
       },
       {
-        "img": "nl-cover-73734969.webp",
+        "img": "nl-cover-74952806.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734969"
+        "link": "74952806"
       },
       {
-        "img": "nl-cover-73734801.webp",
+        "img": "nl-cover-74952933.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734801"
+        "link": "74952933"
       },
       {
-        "img": "nl-cover-66437502.webp",
+        "img": "nl-cover-74955317.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "66437502"
+        "link": "74955317"
       },
       {
-        "img": "nl-cover-73734078.webp",
+        "img": "nl-cover-74955238.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734078"
+        "link": "74955238"
       },
       {
-        "img": "nl-cover-73734574.webp",
+        "img": "nl-cover-74846996.webp",
         "alt": {
           "fr": "",
           "en": ""
         },
-        "link": "73734574"
-      },
-      {
-        "img": "nl-cover-73734344.webp",
-        "alt": {
-          "fr": "",
-          "en": ""
-        },
-        "link": "73734344"
-      },
-      {
-        "img": "nl-cover-73734504.webp",
-        "alt": {
-          "fr": "",
-          "en": ""
-        },
-        "link": "73734504"
+        "link": "74846996"
       }
     ]
   },
@@ -155,211 +131,128 @@
   "sections": [
     {
       "title": {
-        "fr": "Pièce de défilé",
-        "en": "Runway piece"
+        "fr": "Limi Feu revient",
+        "en": "Limi Feu is back"
       },
-      "hero": true,
+      "lead": {
+        "fr": "Limi Feu revient chez passéist, avec de nombreuses pièces à découvrir dans les mois à venir. La maison de Limi Yamamoto, fille de Yohji Yamamoto, fondée en 2000 : du noir, des asymétries, des volumes amples. Pour commencer, un top en coton patchwork de 2022 et une veste courte en laine.",
+        "en": "Limi Feu is back at passéist, with many pieces to discover in the coming months. The label of Limi Yamamoto, Yohji Yamamoto’s daughter, founded in 2000: black, asymmetry, loose volumes. To begin, a 2022 patchwork cotton top and a short wool jacket."
+      },
       "items": [
         {
-          "id": "73735043",
+          "id": "74955533",
           "name": {
-            "fr": "Pantalon en cuir ocre",
-            "en": "Ochre leather trousers"
-          }
-        }
-      ],
-      "photos": [
-        {
-          "img": "nl-73735043-defile-1.webp",
-          "alt": {
-            "fr": "Le pantalon lors du défilé Issey Miyake Men",
-            "en": "The trousers on the Issey Miyake Men runway"
+            "fr": "Top patchwork",
+            "en": "Patchwork top"
           }
         },
         {
-          "img": "nl-73735043-defile-2.webp",
-          "alt": {
-            "fr": "Le pantalon lors du défilé Issey Miyake Men",
-            "en": "The trousers on the Issey Miyake Men runway"
+          "id": "74955476",
+          "name": {
+            "fr": "Veste courte à un bouton",
+            "en": "One-button short jacket"
           }
         }
       ],
-      "caption": {
-        "fr": "Défilé Issey Miyake Men, hiver 1998",
-        "en": "Issey Miyake Men runway, winter 1998"
-      },
-      "text": {
-        "fr": "Un pantalon en cuir ocre issu du défilé Issey Miyake Men de l’hiver 1998, où il formait un ensemble avec sa veste. Une pièce très rare, qu’on ne voit presque jamais en dehors des archives.",
-        "en": "Ochre leather trousers from the Issey Miyake Men winter 1998 runway, where they formed a set with their jacket. A very rare piece, almost never seen outside the archives."
+      "more": {
+        "label": {
+          "fr": "Voir les pièces Limi Feu",
+          "en": "See the Limi Feu pieces"
+        },
+        "href": "/shop?brand=LIMI%20FEU"
       }
     },
     {
       "title": {
-        "fr": "Pour l’hiver",
-        "en": "For winter"
-      },
-      "items": [
-        {
-          "id": "73734574",
-          "name": {
-            "fr": "Pull chiné",
-            "en": "Marled jumper"
-          }
-        },
-        {
-          "id": "73734541",
-          "name": {
-            "fr": "Pull à hexagones",
-            "en": "Hexagon jumper"
-          },
-          "scale": 0.97
-        },
-        {
-          "id": "73734677",
-          "name": {
-            "fr": "Doudoune grise et orange",
-            "en": "Grey and orange down jacket"
-          },
-          "big": true
-        },
-        {
-          "id": "73734801",
-          "name": {
-            "fr": "Pull en maille 3D",
-            "en": "3D-knit jumper"
-          },
-          "scale": 0.97
-        },
-        {
-          "id": "73734884",
-          "name": {
-            "fr": "Pull marine à côtes",
-            "en": "Ribbed navy jumper"
-          }
-        },
-        {
-          "id": "73734969",
-          "name": {
-            "fr": "Duffle-coat tartan",
-            "en": "Tartan duffle coat"
-          },
-          "big": true
-        }
-      ]
-    },
-    {
-      "title": {
-        "fr": "Motif pied-de-poule",
-        "en": "Houndstooth pattern"
-      },
-      "items": [
-        {
-          "id": "73734748",
-          "name": {
-            "fr": "Bonnet pied-de-poule noir",
-            "en": "Black houndstooth beanie"
-          }
-        },
-        {
-          "id": "73734705",
-          "name": {
-            "fr": "Bonnet pied-de-poule marine",
-            "en": "Navy houndstooth beanie"
-          }
-        }
-      ],
-      "photos": [
-        {
-          "img": "nl-yohji-aw2003-defile.webp",
-          "w": 240,
-          "link": "66437502",
-          "alt": {
-            "fr": "Défilé Yohji Yamamoto automne-hiver 2003",
-            "en": "Yohji Yamamoto autumn-winter 2003 runway"
-          }
-        }
-      ],
-      "caption": {
-        "fr": "Défilé Yohji Yamamoto femme, automne-hiver 2003",
-        "en": "Yohji Yamamoto women’s runway, autumn-winter 2003"
+        "fr": "Nouvel auteur : Jipijapa",
+        "en": "New designer: Jipijapa"
       },
       "lead": {
-        "fr": "En automne-hiver 2003, le pied-de-poule envahit le défilé Yohji Yamamoto. De cette saison : deux bonnets en laine et une grande écharpe de 2,60 m.",
-        "en": "In autumn-winter 2003, houndstooth took over the Yohji Yamamoto show. From that season: two wool beanies and a large 2.60 m scarf."
+        "fr": "Jipijapa (on prononce « hipihapa ») est la marque fondée à Tokyo en 1992 par Seiichi Kaga. Des chemises classiques en apparence, cousues au Japon, avec toujours un détail inattendu : des boutons de toutes les couleurs, une broderie, des carreaux assemblés.",
+        "en": "Jipijapa (pronounced “hipihapa”) is the label Seiichi Kaga founded in Tokyo in 1992. Shirts that look classic, sewn in Japan, always with an unexpected detail: buttons in every colour, embroidery, pieced-together checks."
+      },
+      "items": [
+        {
+          "id": "74952469",
+          "name": {
+            "fr": "Chemise en jean aux boutons multicolores",
+            "en": "Denim shirt with multicoloured buttons"
+          },
+          "big": true
+        },
+        {
+          "id": "74952531",
+          "name": {
+            "fr": "Chemise en jean brodée",
+            "en": "Embroidered denim shirt"
+          }
+        },
+        {
+          "id": "74847397",
+          "name": {
+            "fr": "Chemise à carreaux assemblés",
+            "en": "Pieced check shirt"
+          }
+        }
+      ],
+      "more": {
+        "label": {
+          "fr": "Voir les pièces Jipijapa",
+          "en": "See the Jipijapa pieces"
+        },
+        "href": "/marques/jipijapa"
       }
     },
     {
       "title": {
-        "fr": "",
-        "en": ""
+        "fr": "Les nouveautés",
+        "en": "New in"
       },
-      "suite": true,
       "items": [
         {
-          "id": "66437502",
+          "id": "74952806",
           "name": {
-            "fr": "Grande écharpe pied-de-poule",
-            "en": "Large houndstooth scarf"
+            "fr": "Blouson en cuir Y-3",
+            "en": "Y-3 leather jacket"
           },
-          "big": true,
-          "img": "nl-66437502-h.webp"
-        }
-      ]
-    },
-    {
-      "title": {
-        "fr": "Collatio",
-        "en": "Collatio"
-      },
-      "look": true,
-      "items": [
+          "big": true
+        },
         {
-          "id": "73734078",
+          "id": "74846996",
           "name": {
-            "fr": "Sweat écru",
-            "en": "Ecru hoodie"
+            "fr": "Chemise patchwork à carreaux",
+            "en": "Patchwork check shirt"
           }
         },
         {
-          "id": "73734344",
+          "id": "74846968",
           "name": {
-            "fr": "Jupe à fils brillants",
-            "en": "Shimmer skirt"
+            "fr": "Chemise patchwork lilas",
+            "en": "Lilac patchwork shirt"
           }
         },
         {
-          "id": "73734504",
+          "id": "74955317",
           "name": {
-            "fr": "Rangers à revers",
-            "en": "Combat boots"
+            "fr": "Chapeau en maille chinée",
+            "en": "Marled knit hat"
           }
-        }
-      ],
-      "lead": {
-        "fr": "Trois pièces rapprochées.",
-        "en": "Three pieces brought together."
-      },
-      "w": 480,
-      "parts": [
-        [
-          {
-            "img": "nl-look-a.webp",
-            "w": 480,
-            "link": "73734078"
+        },
+        {
+          "id": "74955238",
+          "name": {
+            "fr": "Cagoule rayée",
+            "en": "Striped balaclava"
           }
-        ],
-        [
-          {
-            "img": "nl-look-b.webp",
-            "w": 305,
-            "link": "73734344"
+        },
+        {
+          "id": "74952933",
+          "name": {
+            "fr": "Petit sac en cuir à bandoulière",
+            "en": "Small leather crossbody bag"
           },
-          {
-            "img": "nl-look-c.webp",
-            "w": 175,
-            "link": "73734504"
-          }
-        ]
+          "big": true
+        }
       ]
     }
   ]
