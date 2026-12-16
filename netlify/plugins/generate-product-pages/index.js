@@ -1035,7 +1035,8 @@ function buildUniqueNames(products) {
     if (list.length === 1) { out.set(list[0].id, b); continue; }
     const bySize = new Map();
     for (const p of list) {
-      const n = b + (p.size ? ', taille ' + sizeFR(p.size) : '');
+      const sz = p.size ? sizeFR(p.size) : '';
+      const n = b + (sz ? (sz === 'Taille unique' ? ', taille unique' : ', taille ' + sz) : '');
       if (!bySize.has(n)) bySize.set(n, []);
       bySize.get(n).push(p);
     }
