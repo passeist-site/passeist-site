@@ -101,9 +101,36 @@ function serverShipping() {
   const after = await p.evaluate(() => { const m = document.querySelector('#detail .main-photo, .main-photo'); return m ? m.getAttribute('src') : ''; });
   ok(before && after && before !== after, `fiche ${pid} : la photo ne change pas (flèche suivante)`);
 
+  // 8. Noms uniques pour Google (Tom, 16/12/2026) : chaque pièce, nouvelles comprises, a son
+  // nom unique (sn) ; le texte de la photo de la fiche le reprend (Google Images s'en sert
+  // pour ses légendes). Jamais un « Marque Type vintage » commun à plusieurs pièces.
+  const sn = await p.evaluate(() => PRODUCTS.map(x => [String(x.id), x.sn || '']));
+  const noSn = sn.filter(([, n]) => !n).map(([i]) => i);
+  ok(!noSn.length, `${noSn.length} pièces sans nom unique (sn) : ${noSn.slice(0, 5).join(', ')}`);
+  const seen = new Map(); const dupSn = [];
+  for (const [i, n] of sn) { if (n && seen.has(n)) dupSn.push(n); seen.set(n, i); }
+  ok(!dupSn.length, `noms uniques en double : ${dupSn.slice(0, 3).join(' | ')}`);
+  const newest = await p.evaluate(() => PRODUCTS.slice(0, 3).map(x => String(x.id)));
+  for (const id of newest.concat(pid)) {
+    await p.evaluate(i => openDetail(i), id); await p.waitForTimeout(800);
+    const r = await p.evaluate(i => ({ alt: (document.querySelector('.main-photo') || {}).alt || '', sn: (PRODUCTS.find(x => String(x.id) === i) || {}).sn || '' }), id);
+    ok(r.sn && r.alt.startsWith(r.sn), `fiche ${id} : texte de la photo « ${r.alt} » au lieu du nom unique`);
+  }
+  // Pages construites (si présentes) : titre, og:title et texte de la photo tous différents
+  const pdir = path.join(ROOT, 'product');
+  if (fs.existsSync(pdir)) {
+    const cnt = { title: new Map(), og: new Map(), alt: new Map() };
+    for (const fn of fs.readdirSync(pdir).filter(x => x.endsWith('.html'))) {
+      const h = fs.readFileSync(path.join(pdir, fn), 'utf8');
+      const v = { title: (h.match(/<title>([^<]*)/) || [])[1], og: (h.match(/property="og:title" content="([^"]*)"/) || [])[1], alt: (h.match(/class="main-photo"[^>]*alt="([^"]*)"/) || [])[1] };
+      for (const k in v) if (v[k]) cnt[k].set(v[k], (cnt[k].get(v[k]) || 0) + 1);
+    }
+    for (const k in cnt) { const d = [...cnt[k]].filter(([, c]) => c > 1); ok(!d.length, `pages construites : ${d.length} ${k} en double (ex. « ${d[0] && d[0][0]} »)`); }
+  }
+
   ok(!errs.length, 'erreurs JavaScript : ' + errs.slice(0, 3).join(' | '));
   await b.close();
 
   if (fails.length) { console.log('ÉCHECS :\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('Tests : pas d\'erreur (fonctions, port, prix de ' + prices.length + ' pièces, panier, tri, recherche, photos)');
+  console.log('Tests : pas d\'erreur (fonctions, port, prix de ' + prices.length + ' pièces, panier, tri, recherche, photos, noms uniques Google)');
 })().catch(e => { console.log('ÉCHEC du test : ' + e.message); process.exit(1); });
