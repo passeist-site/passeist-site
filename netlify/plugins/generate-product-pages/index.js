@@ -88,9 +88,10 @@ function buildGalleryHtml(p, sold, imgReorder, imgSuffix, validatedLocal, publis
     photos.push(productImgUrl(p, i, 1600, imgReorder, imgSuffix, validatedLocal, publishDir));
   }
 
-  // Texte alternatif riche (Google Images) : marque, type, couleur, n° de photo
-  // « passéist » dans le texte des photos : recherche « passeist » dans Google Images
-  const altBase = esc([p.brand, p.type, p.color && colorFR(p.color)].filter(Boolean).join(' ') + ' vintage, passéist');
+  // Texte des photos (Google Images) = nom UNIQUE de la pièce (même que <title> et JSON-LD).
+  // Avant : « 45RPM Short vintage, passéist », commun à toutes les pièces du même type :
+  // Google Images légendait une veste « 45RPM Short vintage » (capture de Tom, 16/12/2026).
+  const altBase = esc(uniqueName(p) + ' · passéist');
   // fetchpriority : la grande photo passe avant tout le reste (fichier du site, vignettes)
   const mainHtml = `<img class="main-photo" src="${photos[0]}" data-idx="0" loading="eager" fetchpriority="high" decoding="async" alt="${altBase} — photo 1" onerror="this.style.display='none'">`;
 
@@ -1155,7 +1156,7 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   html = html.replace(/<meta\s+property="og:type"[^>]*>/,
     `<meta property="og:type" content="product">`);
   html = html.replace(/<meta\s+property="og:title"[^>]*>/,
-    `<meta property="og:title" content="${esc(titleEN)}">`);
+    `<meta property="og:title" content="${esc(title)}">`);
   html = html.replace(/<meta\s+property="og:description"[^>]*>/,
     `<meta property="og:description" content="${esc(desc)}">`);
   html = html.replace(/<meta\s+property="og:url"[^>]*>/,
@@ -1163,7 +1164,7 @@ function applyProductSEO(html, p, sold, imgReorder, imgSuffix, validatedLocal, p
   if (imgAbs) html = html.replace(/<meta\s+property="og:image"[^>]*>/,
     `<meta property="og:image" content="${imgAbs}">`);
   html = html.replace(/<meta\s+name="twitter:title"[^>]*>/,
-    `<meta name="twitter:title" content="${esc(titleEN)}">`);
+    `<meta name="twitter:title" content="${esc(title)}">`);
   html = html.replace(/<meta\s+name="twitter:description"[^>]*>/,
     `<meta name="twitter:description" content="${esc(desc)}">`);
   if (imgAbs) html = html.replace(/<meta\s+name="twitter:image"[^>]*>/,

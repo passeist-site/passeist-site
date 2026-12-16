@@ -4,6 +4,12 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-16
+### Google Images : texte des photos encore commun (cause restante)
+- Capture de Tom (recherche « passeist 45rpm ») : une veste noire légendée « 45RPM Short vintage · passéist ». Vérifié sur le vrai site : la photo d'une fiche avait pour texte « 45RPM Short vintage, passéist — photo 1 », écrit par le code du navigateur (`altBase`, index.html) et commun à toutes les pièces du même type. Le nom unique du 9/12 avait été mis dans le titre et la fiche produit, pas dans le texte des photos, que Google Images utilise pour ses légendes.
+- Correction : texte des photos = nom unique (`sn`) dans index.html et dans les pages construites ; og:title et twitter:title aussi au nom unique (avant : « 45RPM vintage Jacket in cotton » commun à 11 pièces, 139 noms partagés). Contrôle sur la copie construite : 1 615 fiches, 0 doublon de titre, d'og:title ou de texte de photo.
+- Restent : 294 fiches vendues anciennes dont les photos sont encore celles de Vestiaire (pas de copie sur le site). Google met à jour ses légendes seulement en repassant sur les pages : demander l'indexation des fiches concernées et renvoyer sitemap-sold.xml dans Search Console.
+
 ## 2026-12-10
 - Blouse Issey Miyake 74846877 : photo 1 remplacée par la photo de Tom (Vestiaire avait abîmé la sienne, corrigée chez eux après l'import). Carré blanc autour du vêtement (seul du fond blanc retiré), mêmes adresses sm/md/xl, sans EXIF. L'import du soir ne retouche pas les photos d'une pièce déjà importée.
 
