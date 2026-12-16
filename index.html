@@ -37,6 +37,13 @@ gtag('config', 'G-J3DSYD6B68'); // ancienne propriété, gardée pour l'historiq
 <meta name="author" content="passéist">
 <meta name="p:domain_verify" content="e1ec02f3225627d0694c068471ed5628">
 <link rel="canonical" href="https://passeist.com/">
+<script>/* Description écrite dans le HTML de la page (fiche, Boutique, Vendu…) : gardée telle quelle
+   par le code du site à l'arrivée sur la page, au lieu d'un texte commun (SEO, déc. 2026) */
+window.__seo0={path:location.pathname,desc:(document.querySelector('meta[name="description"]')||{}).content||''};
+window.seoDesc0=function(){var s=window.__seo0;return(s&&s.desc&&location.pathname===s.path&&window.__lang!=='en')?s.desc:'';};
+/* Pages de la grille (?page=N) : N × 48 pièces, chaque page a sa propre adresse canonique */
+window.qsNow=function(){var s=window.__seo0;return location.search||((s&&location.pathname===s.path)?(window.__qs0||''):'');};
+window.gridPageParam=function(){try{var q=new URLSearchParams(window.qsNow());if(q.get('brand'))return 1;var n=parseInt(q.get('page'),10);return n>1&&n<100?n:1;}catch(e){return 1;}};</script>
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="passéist">
@@ -2348,6 +2355,7 @@ body.fav-few #shop-page .filter-bar { display: none !important; }
   background: rgba(244,241,236,0.06); color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); transition: background 0.25s; }
 .grid-more-btn:hover { background: rgba(244,241,236,0.12); }
+a.grid-more-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
 
 /* Bas de page : typo du site (Inter), minuscules, plus petit et plus discret (Tom) */
 html[lang="en"] .footer .lang-fr, html[lang="fr"] .footer .lang-en { display: none !important; }
@@ -8175,7 +8183,9 @@ function renderGrid() {
   // garde au moins autant de pièces affichées, pour ne pas faire sauter la page.
   const gridKey = [activeView, activeBrand, activeCat, activeGender, activeColor, activeSearch, activeSort].join('|');
   const prev = window.__grid;
-  const keep = (prev && prev.key === gridKey && activeSort !== 'random') ? prev.shown : 0;
+  let keep = (prev && prev.key === gridKey && activeSort !== 'random') ? prev.shown : 0;
+  // Adresse ?page=N (lien « Voir plus » suivi par Google) : N × 48 pièces d'emblée
+  if ((activeView === 'shop' || activeView === 'archive') && window.gridPageParam) keep = Math.max(keep, window.gridPageParam() * GRID_BATCH);
   window.__grid = { list: filtered, shown: 0, html: cardHtml, key: gridKey };
   grid.innerHTML = '';
   // Favoris : tout d'un coup, on défile toute sa sélection sans « Voir plus » (Tom)
@@ -8224,6 +8234,7 @@ function gridWatch() {
     grid.parentNode.insertBefore(gridMoreBox, grid.nextSibling);
     gridMoreBox.addEventListener('click', (e) => {
       if (!e.target.closest('.grid-more-btn')) return;
+      e.preventDefault();
       gridMore();
     });
   }
@@ -8234,7 +8245,21 @@ function gridWatch() {
   gridMoreBox.innerHTML =
     '<div class="grid-more-count">' + shown + (en ? ' of ' : ' sur ') + total + '</div>' +
     '<div class="grid-more-bar"><span style="width:' + Math.round(shown / total * 100) + '%"></span></div>' +
-    '<button type="button" class="grid-more-btn">' + (en ? 'See more pieces' : 'Voir plus de pièces') + '</button>';
+    gridMoreLink(shown) + (en ? 'See more pieces' : 'Voir plus de pièces') + (gridMoreHref(shown) ? '</a>' : '</button>');
+}
+// « Voir plus » = vrai lien vers la page suivante (/shop?page=2, /archive?page=2) :
+// Google n'appuie pas sur les boutons ; sans ce lien il ne voyait que 48 des
+// 800 pièces depuis la Boutique. Pour le visiteur, rien ne change (le clic
+// ajoute les pièces sur place, comme avant).
+function gridMoreHref(shown) {
+  const pg = window.currentPageName ? window.currentPageName() : '';
+  if (pg !== 'shop' && pg !== 'archive') return '';
+  if (new URLSearchParams(window.qsNow ? window.qsNow() : location.search).get('brand')) return '';
+  return '/' + pg + '?page=' + (Math.ceil(shown / GRID_BATCH) + 1);
+}
+function gridMoreLink(shown) {
+  const h = gridMoreHref(shown);
+  return h ? '<a class="grid-more-btn" href="' + h + '">' : '<button type="button" class="grid-more-btn">';
 }
 
 // Wire dropdown events once (selects are re-populated but the elements persist)
@@ -11239,7 +11264,7 @@ window.updateSEO = function(p) {
     // « Marque, Type » était commun à des dizaines de pièces et Google les fusionnait (déc. 2026)
     const title = window.__lang === 'en' ? _titleEN : (p.sn ? p.sn + ' · passéist' : p.brand + ', ' + p.type + ' · ' + p.size + ', réf. ' + p.id + ' · passéist');
     const short = (p.desc || '').replace(/\s+/g, ' ').trim().slice(0, 155);
-    const desc = short || ('Pièce vintage japonais ' + p.brand + ', ' + p.type + ' taille ' + p.size + '. Archive mode authentifiée par passéist.');
+    const desc = (window.seoDesc0 && window.seoDesc0()) || short || ('Pièce vintage japonais ' + p.brand + ', ' + p.type + ' taille ' + p.size + '. Archive mode authentifiée par passéist.');
     // Mots-clés produit ciblés SEO
     const kw = [p.brand, p.type, p.color || '', 'vintage japonais', 'archive', 'mode',
                 'Yohji Yamamoto', 'Comme des Garçons', 'Issey Miyake'].filter(Boolean).join(', ');
@@ -11323,10 +11348,11 @@ window.updateSEO = function(p) {
     // comme dans leur HTML généré : avant, toutes reprenaient ceux de l'accueil.
     const pg = (window.currentPageName && window.currentPageName()) || 'home';
     const t = (window.pageTitle && window.pageTitle(pg)) || 'passéist, Mode japonaise vintage & archive : Yohji Yamamoto, Comme des Garçons, Issey Miyake';
-    const d = 'passéist : curation passéiste de mode japonaise vintage et archive à Paris. Yohji Yamamoto, Comme des Garçons, Issey Miyake, Junya Watanabe, Kansai Yamamoto, Pleats Please, 45rpm, pièces rares chinées et authentifiées.';
+    const d = (window.seoDesc0 && window.seoDesc0()) || 'passéist : curation passéiste de mode japonaise vintage et archive à Paris. Yohji Yamamoto, Comme des Garçons, Issey Miyake, Junya Watanabe, Kansai Yamamoto, Pleats Please, 45rpm, pièces rares chinées et authentifiées.';
     document.title = t;
     setMeta('meta[name="description"]', 'content', d);
-    setLink('canonical', BASE + (pg === 'home' ? '/' : '/' + pg));
+    const gp = (pg === 'shop' || pg === 'archive') && window.gridPageParam ? window.gridPageParam() : 1;
+    setLink('canonical', BASE + (pg === 'home' ? '/' : '/' + pg) + (gp > 1 ? '?page=' + gp : ''));
     setMeta('meta[property="og:type"]', 'content', 'website');
     setMeta('meta[property="og:title"]', 'content', 'passéist, Mode japonaise vintage & archive');
     setMeta('meta[property="og:description"]', 'content', d);
@@ -12258,8 +12284,9 @@ window.subscribeNewsletter = function (e) {
     // Meta
     if (!document.querySelector('.detail.detail-open') && !document.body.classList.contains('detail-open')) {
       document.title = window.pageTitle(window.currentPageName());
-      setMeta('meta[name="description"]', 'content', t('desc'));
-      setMeta('meta[property="og:description"]', 'content', t('desc'));
+      const d0 = (window.seoDesc0 && window.seoDesc0()) || t('desc');
+      setMeta('meta[name="description"]', 'content', d0);
+      setMeta('meta[property="og:description"]', 'content', d0);
     }
 
     // Top nav
@@ -12416,7 +12443,8 @@ window.subscribeNewsletter = function (e) {
     // visiteur passé en anglais par son téléphone reste sur la page normale.
     let urlLang = null;
     try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
-    const canonUrl = (lang === 'en' && urlLang === 'en') ? baseUrl + '?lang=en' : baseUrl;
+    const pgN = /^\/(shop|archive)$/.test(location.pathname) && window.gridPageParam ? window.gridPageParam() : 1;
+    const canonUrl = (lang === 'en' && urlLang === 'en') ? baseUrl + '?lang=en' : baseUrl + (pgN > 1 ? '?page=' + pgN : '');
     setMeta('link[rel="canonical"]', 'href', canonUrl);
   }
 

@@ -4,6 +4,13 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-16 · SEO : ce que Google voit vraiment (vérifié sur le site en ligne)
+- **Boutique** : Google n'appuie pas sur les boutons ; « Voir plus de pièces » était un bouton, il ne voyait donc que 48 des 812 pièces depuis /shop (et 0 dans le HTML brut). Désormais un vrai lien `/shop?page=2`, `/archive?page=2`… ; à l'arrivée sur `?page=N` la grille montre N × 48 pièces, canonique `/shop?page=N`. Pour le visiteur rien ne change (le clic ajoute les pièces sur place). Pas de lien de page avec `?brand=` (le filtre n'est pas une page à indexer).
+- **Page /marques** : sa canonique était celle de l'accueil (marques.html n'en avait pas, le HTML de l'accueil restait) : Google la prenait pour un doublon. Canonique, og:url, og:title propres ; titre « Les auteurs : créateurs japonais vintage · passéist ».
+- **Descriptions** : le code du site remplaçait la description écrite au build (fiche, Boutique, Vendu, À propos) par un texte commun ou par le début brut de la description. À l'arrivée sur une page, la description du HTML est gardée (`window.seoDesc0`, en tête d'index.html).
+- Le routage efface la requête de l'adresse : lire `window.qsNow()` (ou `__qs0`), pas `location.search`, pour un paramètre d'arrivée.
+- Vérifié sur une copie construite (robot Google simulé) : /shop?page=2 → 96 liens de fiches et lien vers page 3 ; /marques canonique propre ; mise en page OK ; site_tests sans erreur.
+
 ## 2026-12-10
 - Blouse Issey Miyake 74846877 : photo 1 remplacée par la photo de Tom (Vestiaire avait abîmé la sienne, corrigée chez eux après l'import). Carré blanc autour du vêtement (seul du fond blanc retiré), mêmes adresses sm/md/xl, sans EXIF. L'import du soir ne retouche pas les photos d'une pièce déjà importée.
 
