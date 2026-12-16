@@ -544,13 +544,21 @@ function googleCategory(type, kind) {
     return 'Apparel & Accessories > Handbags, Wallets & Cases > Handbags';
   }
   if (kind !== 'clothing') return GOOGLE_CATEGORY[kind];
+  // Types que productKind() laisse en « vêtement » mais que Google range ailleurs
+  // (flux uniquement ; avant : bobs, cagoules, mules, porte-cartes, chaussettes
+  // en « Shirts & Tops », déc. 2026)
+  if (/\bbob\b/.test(t)) return GOOGLE_CATEGORY.hat;
+  if (/cagoule|balaclava/.test(t)) return 'Apparel & Accessories > Clothing Accessories > Balaclavas';
+  if (/\bmules?\b|sabots?\b|chaussons?\b/.test(t)) return GOOGLE_CATEGORY.shoes;
+  if (/porte-cartes|porte cartes|porte-monnaie/.test(t)) return 'Apparel & Accessories > Handbags, Wallets & Cases > Wallets & Money Clips';
+  if (/chaussettes?/.test(t)) return C + ' > Underwear & Socks > Socks';
   if (/costume|tailleur/.test(t)) return C + ' > Suits';
   if (/combinaison|salopette|jumpsuit/.test(t)) return C + ' > One-Pieces > Jumpsuits & Rompers';
   if (/veste|blouson|manteau|parka|caban|puffer|doudoune|trench|imperm|blazer|jacket|coat/.test(t)) return C + ' > Outerwear > Coats & Jackets';
   if (/robe|tunique|tunic|dress/.test(t)) return C + ' > Dresses';
   if (/jupe|skirt/.test(t)) return C + ' > Skirts';
   if (/short|bermuda/.test(t)) return C + ' > Shorts';
-  if (/pantalon|jean|harem|legging|chino|trouser|pants/.test(t)) return C + ' > Pants';
+  if (/pantalon|jean|harem|sarouel|legging|chino|trouser|pants/.test(t)) return C + ' > Pants';
   return C + ' > Shirts & Tops';
 }
 const KIND_FR = { clothing: 'Vêtements', shoes: 'Chaussures', bag: 'Sacs', hat: 'Chapeaux',

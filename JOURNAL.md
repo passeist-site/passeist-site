@@ -9,6 +9,7 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 - **Page /marques** : sa canonique était celle de l'accueil (marques.html n'en avait pas, le HTML de l'accueil restait) : Google la prenait pour un doublon. Canonique, og:url, og:title propres ; titre « Les auteurs : créateurs japonais vintage · passéist ».
 - **Descriptions** : le code du site remplaçait la description écrite au build (fiche, Boutique, Vendu, À propos) par un texte commun ou par le début brut de la description. À l'arrivée sur une page, la description du HTML est gardée (`window.seoDesc0`, en tête d'index.html).
 - Le routage efface la requête de l'adresse : lire `window.qsNow()` (ou `__qs0`), pas `location.search`, pour un paramètre d'arrivée.
+- **Merchant Center** (déjà actif, compte de Tom) : rapport de novembre 806 pièces approuvées, 0 refusée, 2 690 impressions, 10 clics. Flux : 795/812 pièces avec 8 photos. Catégories Google corrigées dans le flux : bobs → Hats, cagoules → Balaclavas, mules → Shoes, porte-cartes → Wallets, chaussettes → Socks, sarouel → Pants (avant : « Shirts & Tops »). Noms vérifiés dans la taxonomie Google officielle. Restent à régler par Tom dans Merchant Center : retours (délai, frais) et livraison de certains pays.
 - Vérifié sur une copie construite (robot Google simulé) : /shop?page=2 → 96 liens de fiches et lien vers page 3 ; /marques canonique propre ; mise en page OK ; site_tests sans erreur.
 
 ## 2026-12-10
