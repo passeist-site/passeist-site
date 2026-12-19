@@ -417,7 +417,8 @@ const STATIC_ROUTES = [
 ];
 
 // À changer seulement quand le nom Google de toutes les fiches change.
-const SEO_NAMES_DATE = '2026-11-28';
+// 2026-12-16 : texte des photos et og:title passés au nom unique sur toutes les fiches.
+const SEO_NAMES_DATE = '2026-12-16';
 
 function buildSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir) {
   // Pas de <lastmod> : la date du build n'est pas une vraie date de
@@ -469,7 +470,8 @@ ${productUrls.join('\n')}
 function buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir) {
   // Photos listées aussi : Google revient sur chaque page vendue et relie ses photos à
   // elle, et non plus à une autre fiche (déc. 2026)
-  const SOLD_DATE = '2026-12-09';
+  // 2026-12-16 : texte des photos au nom unique (vraie date de changement des pages)
+  const SOLD_DATE = '2026-12-16';
   const urls = products
     .filter(p => p.id && p.type && (soldIds.has(p.id) || p.sold === true))
     .map(p => {

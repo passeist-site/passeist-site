@@ -4,6 +4,12 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-19
+### Google Images : sacs sous « Y's Cardigan », « PLANTATION — Gilet long », « 45RPM Short vintage »
+- Captures de Tom : dans Google Images, des photos d'autres pièces (sacs Issey Miyake 70830198 et 69169528, veste, pulls) sous le nom d'une autre fiche. « PLANTATION — Gilet long » et « 45RPM Short vintage · passéist » sont des noms d'avant le 28/11 et le 16/12 : Google montre ce qu'il a vu lors d'un ancien passage.
+- Vérifié sur une copie construite du site : 1 615 fiches, aucune ne contient une photo indexable d'une autre pièce (pages construites et 40 fiches affichées comme par Google) ; carrousel, grilles et pièces similaires en sm/md « noindex ». Le site n'est plus en cause, c'est Google qui n'est pas repassé.
+- Pour le faire repasser : date de mise à jour (lastmod) des plans du site passée au 2026-12-16, vraie date du dernier changement de toutes les fiches (avant : 28/11 et 9/12, Google n'avait aucune raison de revenir).
+
 ## 2026-12-16
 ### Google Images : texte des photos encore commun (cause restante)
 - Capture de Tom (recherche « passeist 45rpm ») : une veste noire légendée « 45RPM Short vintage · passéist ». Vérifié sur le vrai site : la photo d'une fiche avait pour texte « 45RPM Short vintage, passéist — photo 1 », écrit par le code du navigateur (`altBase`, index.html) et commun à toutes les pièces du même type. Le nom unique du 9/12 avait été mis dans le titre et la fiche produit, pas dans le texte des photos, que Google Images utilise pour ses légendes.
