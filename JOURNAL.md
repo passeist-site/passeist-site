@@ -8,6 +8,7 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 ### Google Images : sacs sous « Y's Cardigan », « PLANTATION — Gilet long », « 45RPM Short vintage »
 - Captures de Tom : dans Google Images, des photos d'autres pièces (sacs Issey Miyake 70830198 et 69169528, veste, pulls) sous le nom d'une autre fiche. « PLANTATION — Gilet long » et « 45RPM Short vintage · passéist » sont des noms d'avant le 28/11 et le 16/12 : Google montre ce qu'il a vu lors d'un ancien passage.
 - Vérifié sur une copie construite du site : 1 615 fiches, aucune ne contient une photo indexable d'une autre pièce (pages construites et 40 fiches affichées comme par Google) ; carrousel, grilles et pièces similaires en sm/md « noindex ». Le site n'est plus en cause, c'est Google qui n'est pas repassé.
+- Search Console (19/12, fait par Claude dans le Chrome de Tom, propriété « https://passeist.com/ ») : la fiche du short 45RPM 57232969 n'avait pas été explorée depuis le 12 juin 2026 (encore vue en noindex) ; la fiche Plantation 66123041 indexée avec une ancienne fiche produit « en stock ». Indexation demandée pour les deux ; sitemap.xml et sitemap-sold.xml renvoyés après la mise en ligne des nouvelles dates.
 - Pour le faire repasser : date de mise à jour (lastmod) des plans du site passée au 2026-12-16, vraie date du dernier changement de toutes les fiches (avant : 28/11 et 9/12, Google n'avait aucune raison de revenir).
 
 ## 2026-12-16
