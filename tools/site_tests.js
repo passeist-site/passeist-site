@@ -128,9 +128,31 @@ function serverShipping() {
     for (const k in cnt) { const d = [...cnt[k]].filter(([, c]) => c > 1); ok(!d.length, `pages construites : ${d.length} ${k} en double (ex. « ${d[0] && d[0][0]} »)`); }
   }
 
+  // 9. Carrousels et vignettes (Tom, 26/12/2026) : les mauvais noms dans Google Images venaient
+  // des vignettes md/sm des carrousels, indexées avant le 23/11 sous le titre de la page qui
+  // les montrait. Garde-fous : vignettes en noindex, jamais bloquées par robots.txt (Google
+  // doit pouvoir lire le noindex), et une fiche ne montre en grand (xl) que SA pièce.
+  const hdr = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
+  for (const s of ['sm', 'md']) ok(new RegExp('/img/\\*-' + s + '\\.webp\\s*\\n\\s*X-Robots-Tag: noindex').test(hdr), `_headers : vignettes ${s} sans noindex`);
+  const rob = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
+  ok(!/^Disallow:\s*\/img/im.test(rob), 'robots.txt bloque /img : Google ne lirait plus le noindex des vignettes');
+  if (fs.existsSync(pdir)) {
+    const foreign = [];
+    for (const fn of fs.readdirSync(pdir).filter(x => x.endsWith('.html'))) {
+      const own = (fn.match(/-(\d{6,})\.html$/) || [])[1]; if (!own) continue;
+      const h = fs.readFileSync(path.join(pdir, fn), 'utf8');
+      for (const m of h.matchAll(/\/img\/(\d+)-\d+-xl\.webp/g)) if (m[1] !== own) { foreign.push(fn + ' : ' + m[0]); break; }
+    }
+    ok(!foreign.length, `${foreign.length} fiches montrent en grand la photo d'une autre pièce (ex. ${foreign[0]})`);
+  }
+  // Fiche rendue (comme Googlebot) : aucune grande photo d'une autre pièce, carrousels compris
+  await p.evaluate(i => openDetail(i), pid); await p.waitForTimeout(1500);
+  const xlOther = await p.evaluate(i => [...document.querySelectorAll('img')].map(x => x.currentSrc || x.src || '').filter(s => /-xl\.webp/.test(s) && !s.includes('/' + i + '-')), pid);
+  ok(!xlOther.length, `fiche ${pid} : grande photo d'une autre pièce affichée (${xlOther[0]})`);
+
   ok(!errs.length, 'erreurs JavaScript : ' + errs.slice(0, 3).join(' | '));
   await b.close();
 
   if (fails.length) { console.log('ÉCHECS :\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('Tests : pas d\'erreur (fonctions, port, prix de ' + prices.length + ' pièces, panier, tri, recherche, photos, noms uniques Google)');
+  console.log('Tests : pas d\'erreur (fonctions, port, prix de ' + prices.length + ' pièces, panier, tri, recherche, photos, noms uniques Google, vignettes hors Google)');
 })().catch(e => { console.log('ÉCHEC du test : ' + e.message); process.exit(1); });
