@@ -15,3 +15,5 @@ Crawl-delay: 1
 Sitemap: https://passeist.com/sitemap.xml
 # Fiches vendues (indexables, sans fiche produit) : pour que Google relie chaque photo à SA page
 Sitemap: https://passeist.com/sitemap-sold.xml
+# Vignettes des carrousels (noindex) rattachées à leur fiche : Google les relit et les oublie (26/12/2026)
+Sitemap: https://passeist.com/sitemap-vignettes.xml

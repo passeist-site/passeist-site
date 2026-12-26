@@ -493,6 +493,36 @@ ${urls.join('\n')}
 `;
 }
 
+// ── sitemap-vignettes.xml : faire relire à Google les vignettes des carrousels ──
+// Les mauvais noms de Google Images venaient des vignettes md/sm (grilles, carrousels,
+// pièces similaires), indexées avant le 23/11 sous le titre de la page qui les montrait.
+// Elles sont en « noindex » depuis (_headers), mais Google ne relit presque jamais une
+// image déjà connue. Ce plan les lui fait relire : il voit le noindex et les oublie.
+// Chacune est rattachée à SA fiche (jamais à une autre). Aucune fiche ni vraie photo (xl)
+// n'est touchée. À retirer quand Google Images ne montre plus de vignettes (Tom, 26/12/2026).
+function buildThumbSitemap(products, publishDir) {
+  const THUMBS_DATE = '2026-12-26';
+  const urls = [];
+  for (const p of products) {
+    if (!p.id || !p.type) continue;
+    const imgs = [];
+    for (let i = 0; i < Math.min(p.n || 0, 2); i++) for (const s of ['md', 'sm']) {
+      const f = `img/${p.id}-${i}-${s}.webp`;
+      if (fs.existsSync(path.join(publishDir, f))) imgs.push('https://passeist.com/' + f);
+    }
+    if (!imgs.length) continue;
+    urls.push(`  <url>
+    <loc>https://passeist.com/product/${productSlug(p)}</loc>
+    <lastmod>${THUMBS_DATE}</lastmod>${imgs.map(u => `\n    <image:image><image:loc>${xmlesc(u)}</image:loc></image:image>`).join('')}
+  </url>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.join('\n')}
+</urlset>
+`;
+}
+
 // ── Google Merchant Center feed (RSS 2.0 + g: namespace) ──────────────────
 
 // Zones et délais d'expédition : source de vérité = CGV (§6) et
@@ -1465,6 +1495,9 @@ module.exports = {
     const soldMap = buildSoldSitemap(products, soldIds, imgReorder, imgSuffix, validatedLocal, publishDir);
     fs.writeFileSync(path.join(publishDir, 'sitemap-sold.xml'), soldMap, 'utf8');
     console.log('[generate-product-pages] sitemap-sold.xml : ' + (soldMap.match(/<loc>/g) || []).length + ' fiches vendues');
+    const thumbMap = buildThumbSitemap(products, publishDir);
+    fs.writeFileSync(path.join(publishDir, 'sitemap-vignettes.xml'), thumbMap, 'utf8');
+    console.log('[generate-product-pages] sitemap-vignettes.xml : ' + (thumbMap.match(/<image:loc>/g) || []).length + ' vignettes à faire oublier');
     // Adresse canonique de chaque fiche (référence → nom de la page) : la fonction product-canon
     // redirige en 301 les anciennes adresses (autre nom, « / » final) au lieu de servir une copie
     // (Search Console, déc. 2026 : ~300 fiches en vente « explorées, non indexées » via d'anciennes adresses)

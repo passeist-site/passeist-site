@@ -4,6 +4,16 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-26
+### Google Images : la vraie cause des photos sous un mauvais nom = les vignettes des carrousels
+- Relevé fait dans Google Images (depuis le Chrome de Tom, 34 recherches : « passeist », auteurs, types ; Google a ensuite bloqué les recherches automatiques) : toutes les photos mal nommées sont des vignettes md (`/img/<pièce>-0-md.webp`), aucune n'est une grande photo xl. Les xl sont toutes sur la bonne fiche. 15 vignettes en tout : 71310483, 67288616, 58738164, 69169610, 70830198, 62101872, 69169528, 57239840, 66437685, 69348120, 69476547, 71310512, 68246167, 60063779, 71310158.
+- Pourquoi : ces vignettes apparaissent dans les carrousels et « pièces similaires » d'autres fiches ; Google les a indexées avant le 23/11 (avant le noindex des vignettes) avec le titre de la page qui les montrait. Il ne relit presque jamais une image déjà connue, donc le noindex n'a pas encore joué.
+- Compte du 26/12 par recherche (photos passéist / vignettes mal nommées), base pour mesurer la baisse : passeist 4/1, 45rpm 13/7, yohji yamamoto 7/5, issey miyake 7/5, comme des garcons 3/1, jun 5/1, junko koshino 12/2, pleats please 4/4, tsumori 4/1, y's 5/1, monitaly 7/2, kijima 8/6 ; plantation, kapital, zucca, blue blue japan, final home, kansai, yoshiki, limi feu : 0.
+- Search Console : suppression temporaire (6 mois, annulable) des 15 vignettes, par préfixe exact de chaque fichier. Aucune fiche, aucune grande photo touchée. Pas de demande unique possible : le seul préfixe commun (`/img/`) couvrirait aussi les vraies photos.
+- Search Console : 1 109 pages « exclues par noindex » = surtout des fiches de pièces vendues lues quand elles étaient en noindex (jusqu'au 9/12) ; « Valider la correction » lancé le 26/12 pour que Google les relise toutes. Indexation demandée pour l'ancienne adresse `/product/45rpm-gilet-69979006` (redirigée), encore indexée sous son ancien nom.
+- `sitemap-vignettes.xml` (build) : chaque fiche avec ses vignettes md/sm (photos 1 et 2), pour que Google relise toutes les vignettes, voie le noindex et les oublie, sans attendre qu'on les trouve une à une. À retirer quand Google Images ne montre plus de vignettes.
+- Garde-fous dans `tools/site_tests.js` (test 9) : noindex des vignettes dans `_headers`, robots.txt ne bloque pas /img, aucune fiche (construite ou affichée) ne montre en grand la photo d'une autre pièce, plan des vignettes rattaché à la bonne fiche. Vérifié : carrousels et pièces similaires des fiches n'utilisent que md/sm.
+
 ## 2026-12-19
 ### Google Images : sacs sous « Y's Cardigan », « PLANTATION — Gilet long », « 45RPM Short vintage »
 - Captures de Tom : dans Google Images, des photos d'autres pièces (sacs Issey Miyake 70830198 et 69169528, veste, pulls) sous le nom d'une autre fiche. « PLANTATION — Gilet long » et « 45RPM Short vintage · passéist » sont des noms d'avant le 28/11 et le 16/12 : Google montre ce qu'il a vu lors d'un ancien passage.
@@ -119,6 +129,7 @@ Chiffres relevés dans les exports Search Console (« Indexation des pages ») :
 | 2026-10-20 | 973 | ? | ? | ~280 |
 | 2026-11-04 (correctif « liens entre fiches ») | 763 | 1 118 | 688 | ~250 |
 | 2026-11-27 | 877 | 1 182 | 639 | ~250 |
+| 2026-12-21 (lu le 26/12) | 1 226 | 881 | 624 | ? |
 
 Bilan du correctif du 4/11 : index +15 % (763 → 877) mais toujours sous le niveau d'octobre (973) ; « explorées non indexées » stable ; impressions plates depuis fin octobre. Les 404 n'ont pas « disparu d'elles-mêmes » comme écrit le 4/11 : elles n'étaient pas redirigées (−7 % en un mois seulement).
 
@@ -128,6 +139,8 @@ Ce qui a été trouvé dans les exports du 2/12 (listes d'URL, pas une suppositi
 - Reste ~220 fiches en vente lues à la bonne adresse mais non gardées : jugement de contenu (ex. même paragraphe « JUN a été fondé en 1958… » sur toutes les fiches Jun), à traiter seulement si les chiffres ne bougent pas.
 
 Prochain contrôle : export Search Console vers le 23/12 (3 semaines). Attendu si les redirections font effet : 404 en forte baisse, « page avec redirection » en hausse, « explorées non indexées » en baisse, index en hausse. Ajouter une ligne au tableau ci-dessus, même si rien n'a bougé.
+
+Bilan au 21/12 (lu le 26/12) : index +40 % (877 → 1 226), au-dessus d'octobre (973) ; « explorées non indexées » −26 % (1 182 → 881) ; 404 quasi stables (639 → 624, Google relit lentement) ; « page avec redirection » 844 → 1 090 ; noindex 1 071 → 1 109 (pièces vendues lues avant le 9/12, validation lancée). Prochain contrôle vers le 15/1.
 
 ## 2026-11-06
 

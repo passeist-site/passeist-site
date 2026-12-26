@@ -145,6 +145,16 @@ function serverShipping() {
     }
     ok(!foreign.length, `${foreign.length} fiches montrent en grand la photo d'une autre pièce (ex. ${foreign[0]})`);
   }
+  // Plan des vignettes (si construit) : chaque vignette rattachée à SA fiche, jamais de xl
+  const tm = path.join(ROOT, 'sitemap-vignettes.xml');
+  if (fs.existsSync(tm)) {
+    const x = fs.readFileSync(tm, 'utf8'); const wrong = [];
+    for (const u of x.split('<url>').slice(1)) {
+      const pg = (u.match(/<loc>[^<]*-(\d{6,})<\/loc>/) || [])[1];
+      for (const m of u.matchAll(/<image:loc>[^<]*\/img\/(\d+)-\d+-(\w+)\.webp<\/image:loc>/g)) if (m[1] !== pg || !/^(md|sm)$/.test(m[2])) wrong.push(m[0]);
+    }
+    ok(!wrong.length && /<image:loc>/.test(x), `sitemap-vignettes.xml : ${wrong.length} vignettes mal rattachées (ex. ${wrong[0]})`);
+  }
   // Fiche rendue (comme Googlebot) : aucune grande photo d'une autre pièce, carrousels compris
   await p.evaluate(i => openDetail(i), pid); await p.waitForTimeout(1500);
   const xlOther = await p.evaluate(i => [...document.querySelectorAll('img')].map(x => x.currentSrc || x.src || '').filter(s => /-xl\.webp/.test(s) && !s.includes('/' + i + '-')), pid);
