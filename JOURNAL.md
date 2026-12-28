@@ -5,7 +5,7 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 ---
 
 ## 2026-12-28
-### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, sur branche, en attente du push)
+### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, mis en ligne le 28/12)
 - Tom : « Ça devrait pouvoir partir depuis l'appli ce genre de relance » (livraison ratée d'un colis). Bouton sur les ventes dont le colis est parti et pas encore livré : on choisit (livraison ratée, colis à retirer, retour à l'expéditeur), le mail s'affiche avec l'adresse et l'objet, Tom le corrige si besoin, puis « Envoyer le mail ». Rien ne part sans ce dernier appui.
 - Fonction `client-notice.js` ; textes FR/EN dedans, langue de la commande, même habillage que le mail d'expédition (`ship-email.js`). Trace de l'envoi dans Blobs `notice/<session>`, affichée sur la vente (« Client prévenu le… ») ; le même mail ne repart pas dans les 10 minutes.
 - Message proposé d'office seulement si l'état reçu est clair (`noticeKind`) : « Problème » mélange livraison ratée, retour et perte ; dans le doute, Tom choisit après avoir ouvert le suivi.
