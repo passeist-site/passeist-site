@@ -23,6 +23,18 @@ function testFunctions() {
   }
 }
 
+// Mails « Prévenir le client » : FR et EN complets, jamais de nom de transporteur, bon message selon l'état du colis
+function testNotices() {
+  const { TEXTS } = require(path.join(ROOT, 'netlify/functions/client-notice.js'));
+  for (const [k, t] of Object.entries(TEXTS)) for (const l of ['fr', 'en']) {
+    ok(t[l] && t[l].subject && t[l].text, `mail client ${k} : texte ${l} manquant`);
+    ok(!/colissimo|chronopost|mondial relay|la poste|bpost|\bups\b|\bdhl\b/i.test(JSON.stringify(t[l] || '')), `mail client ${k} (${l}) : nom de transporteur`);
+  }
+  const { noticeKind } = require(path.join(ROOT, 'netlify/lib/order-status.js'));
+  for (const [status, kind] of [['FAILED_ATTEMPT', 'missed'], ['RETURNED', 'return'], ['REACHED_DELIVERY_PICKUP_POINT', 'pickup'], ['LOST', ''], ['EXCEPTION', ''], ['DELIVERED', '']])
+    ok(noticeKind({ status }) === kind, `mail client : mauvais message proposé pour ${status}`);
+}
+
 // 2. Frais de port : mêmes zones et mêmes montants côté site (panier) et côté paiement (Stripe)
 function serverShipping() {
   const src = fs.readFileSync(path.join(ROOT, 'netlify/functions/create-checkout-session.js'), 'utf8');
@@ -33,6 +45,7 @@ function serverShipping() {
 
 (async () => {
   testFunctions();
+  testNotices();
   const srv = serverShipping();
   const serverProducts = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/products.json'), 'utf8'));
 

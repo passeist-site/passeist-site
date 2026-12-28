@@ -20,4 +20,15 @@ function step(st) {
   return { key: 'transit', text: st.label || st.status || 'Suivi reçu' };
 }
 
-module.exports = { step, trackUrl };
+// Message à proposer au client selon l'état du colis (messagerie, « Prévenir le client »).
+// Vide quand l'état ne dit pas clairement ce qui se passe : Tom choisit après avoir lu le suivi.
+function noticeKind(st) {
+  const s = (String((st && st.status) || '') + ' ' + String((st && st.label) || '')).toUpperCase();
+  if (/RETURN|RETOUR/.test(s)) return 'return';
+  const key = st ? step(st).key : '';
+  if (key === 'pickup') return 'pickup';
+  if (key === 'problem' && /FAILED_ATTEMPT|FAILED ATTEMPT/.test(s)) return 'missed';
+  return '';
+}
+
+module.exports = { step, trackUrl, noticeKind };

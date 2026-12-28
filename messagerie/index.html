@@ -161,6 +161,12 @@ header .pill { flex: 0 1 auto; white-space: nowrap; padding: 9px 10px; }
 .sale-panel[hidden] { display: none !important; }
 .sale a { color: var(--ink); }
 .nl-test select { min-height: 42px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(244,241,236,0.16); background: rgba(244,241,236,0.06); color: var(--ink); font-size: 15px; -webkit-appearance: none; appearance: none; }
+.nt select { width: 100%; min-height: 42px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(244,241,236,0.16); background: rgba(244,241,236,0.06); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.nt select option { color: #1C2230; }
+.nt .nl-msg { overflow-wrap: anywhere; }
+.nt .nl-area { display: block; line-height: 1.45; margin-bottom: 10px; }
+.nt-mail[hidden] { display: none; }
+.sa:disabled { opacity: .6; }
 .sale-panel input[name=number] { flex: 1 1 140px; }
 .sp-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(244,241,236,.08); }
 .sp-row a { color: var(--ink); margin-left: 12px; }
@@ -285,6 +291,8 @@ async function loadSales() {
   renderSales(); renderTodo();
 }
 const DOT = { delivered: '#7fbf8a', pickup: '#e0b85c', out: '#e0b85c', transit: '#5a7593', label: '#a8a6a1', todo: '#e07a5f', problem: '#e07a5f' };
+// Messages prêts pour le client (textes : netlify/functions/client-notice.js)
+const NOTICE = { missed: 'Livraison ratée', pickup: 'Colis à retirer', return: 'Retour à l\'expéditeur' };
 function renderSales() {
   const box = $('sales'); const j = window.__sales; if (!box || !j) return;
   const st = j.stats || { month: { total: 0, count: 0 } };
@@ -299,15 +307,22 @@ function renderSales() {
       <div class="ord-who">${esc(o.name)} · ${eur(o.amount)}</div>
       <div class="ord-what">${esc(o.what)}</div>
       <div class="ord-what">${esc(o.where)}${o.number ? ' · ' + esc(o.carrier) + ' ' + (o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.number)}</a>` : esc(o.number)) : ''}</div>
+      ${(o.notices || []).length ? `<div class="ord-what">Client prévenu le ${day(o.notices[o.notices.length - 1].at)} : ${esc((NOTICE[o.notices[o.notices.length - 1].kind] || '').toLowerCase())}</div>` : ''}
       <div class="sale-acts">
         ${o.link ? `<a class="sa sa-main" href="${esc(o.link)}">Créer le bordereau</a>` : ''}
         ${!o.number ? `<button class="sa" data-act="track">Envoyer un suivi</button>` : ''}
+        ${o.canNotify ? `<button class="sa ${o.state.key === 'problem' && !(o.notices || []).length ? 'sa-main' : ''}" data-act="notice">Prévenir le client</button>` : ''}
         ${o.delist.length ? `<button class="sa ${toDelist ? 'sa-warn' : ''}" data-act="delist">${toDelist ? 'Annonces à retirer' : 'Annonces retirées ✓'}</button>` : ''}
       </div>
       <div class="sale-panel" data-panel="delist" hidden>
         ${o.delist.map(l => `<div class="sp-row"><span>${esc(l.label)}</span><span>${l.vestiaire ? `<a href="${esc(l.vestiaire)}" target="_blank" rel="noopener">Vestiaire</a>` : ''}<a href="${esc(l.vinted)}" target="_blank" rel="noopener">${l.vintedExact ? 'Vinted' : 'Chercher sur Vinted'}</a></span></div>`).join('')}
         <label class="sp-done"><input type="checkbox" data-act="done" ${o.delisted ? 'checked' : ''}> Annonces retirées partout</label>
       </div>
+      ${o.canNotify ? `<form class="sale-panel nt" data-panel="notice" hidden>
+        <select name="kind" aria-label="Message à envoyer"><option value="">Que se passe-t-il ?</option>${Object.keys(NOTICE).map(k => `<option value="${k}">${NOTICE[k]}</option>`).join('')}</select>
+        <div class="nl-msg">${o.noticeKind ? '' : 'Regardez le suivi du colis avant de choisir.'}</div>
+        <div class="nt-mail" hidden><textarea class="nl-area" name="text" rows="9" aria-label="Texte du mail"></textarea><button class="sa sa-main" type="submit">Envoyer le mail</button></div>
+      </form>` : ''}
       <form class="sale-panel nl-test" data-panel="track" hidden style="flex-wrap:wrap">
         <select name="carrier"><option value="mondialrelay">Mondial Relay</option><option value="colissimo">Colissimo</option><option value="chronopost">Chronopost</option><option value="ups">UPS</option><option value="dhl">DHL</option></select>
         <input name="number" placeholder="Numéro de suivi" required><button type="submit">Vérifier</button>
@@ -320,7 +335,45 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.act === 'more') { salesAll = true; return renderSales(); }
   const card = b.closest('.sale'); if (!card) return;
   const pnl = card.querySelector('[data-panel="' + b.dataset.act + '"]');
-  if (pnl) { const open = pnl.hidden; card.querySelectorAll('.sale-panel').forEach(x => { x.hidden = true; }); pnl.hidden = !open; }
+  if (pnl) { const open = pnl.hidden; card.querySelectorAll('.sale-panel').forEach(x => { x.hidden = true; }); pnl.hidden = !open;
+    // Message proposé d'office quand l'état du colis est clair
+    const o = b.dataset.act === 'notice' && open && (window.__sales.orders || []).find(x => x.id === card.dataset.id);
+    if (o && o.noticeKind && !pnl.kind.value) { pnl.kind.value = o.noticeKind; loadNotice(pnl); } }
+});
+// ---------- Prévenir le client : on choisit, on relit (et corrige) le mail, puis on envoie ----------
+async function notice(f, body) {
+  const res = await fetch('/.netlify/functions/client-notice', { method: 'POST', headers: { 'x-admin-key': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session: f.closest('.sale').dataset.id, kind: f.kind.value, ...body }) });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || res.status);
+  return j;
+}
+async function loadNotice(f) {
+  const kind = f.kind.value, msg = f.querySelector('.nl-msg'), mail = f.querySelector('.nt-mail');
+  mail.hidden = true;
+  if (!kind) { msg.textContent = 'Regardez le suivi du colis avant de choisir.'; return; }
+  msg.textContent = 'Préparation du mail…';
+  try {
+    const j = await notice(f, {});
+    if (f.kind.value !== kind) return;
+    f.text.value = j.text; mail.hidden = false;
+    f.text.style.height = 'auto'; f.text.style.height = f.text.scrollHeight + 4 + 'px';
+    msg.innerHTML = 'À : ' + esc(j.email) + '<br>Objet : ' + esc(j.subject);
+  } catch (e) { if (f.kind.value === kind) msg.textContent = 'Échec : ' + e.message; }
+}
+document.addEventListener('change', (e) => { const s = e.target.closest('#sales form[data-panel="notice"] select'); if (s) loadNotice(s.form); });
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('#sales form[data-panel="notice"]'); if (!f) return;
+  e.preventDefault();
+  const msg = f.querySelector('.nl-msg'), btn = f.querySelector('button');
+  if (btn.disabled) return;
+  btn.disabled = true; f.kind.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const j = await notice(f, { text: f.text.value, confirm: true });
+    f.querySelector('.nt-mail').hidden = true;
+    msg.textContent = 'Mail envoyé à ' + j.email + '.';
+    setTimeout(loadSales, 2500);
+  } catch (err) { btn.disabled = false; f.kind.disabled = false; btn.textContent = 'Envoyer le mail'; msg.textContent = 'Échec : ' + err.message; }
 });
 document.addEventListener('change', async (e) => {
   const c = e.target.closest('#sales input[data-act="done"]'); if (!c) return;
@@ -594,7 +647,8 @@ $('reply').addEventListener('input', function () { this.style.height = 'auto'; t
 
 // Rafraîchissement : toutes les 4 s page visible, et dès qu'une notification arrive
 setInterval(() => { if (key && document.visibilityState === 'visible') route(); }, 4000);
-setInterval(() => { if (key && document.visibilityState === 'visible' && $('sales') && Date.now() - salesAt > 300000) loadSales(); }, 30000);
+// Pas de rafraîchissement pendant la relecture d'un mail au client : le texte corrigé serait perdu
+setInterval(() => { if (key && document.visibilityState === 'visible' && $('sales') && Date.now() - salesAt > 300000 && !document.querySelector('#sales [data-panel="notice"]:not([hidden])')) loadSales(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') route(); });
 
 // ---- Notifications (Web Push) ----

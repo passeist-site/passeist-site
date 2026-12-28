@@ -23,6 +23,7 @@ variables → Actions).
 | alerts / alerts-send | alertes « nouvelles pièces » ; envoi chaque heure |
 | chat | messagerie du site (clients ↔ Tom), e-mails de réponse |
 | orders, tracking-send, boxtal-order | messagerie de Tom : suivi des ventes, envoi d'un suivi, bordereau Boxtal |
+| client-notice | messagerie de Tom, « Prévenir le client » : mail au client (livraison ratée, colis à retirer, retour) |
 | boxtal-webhook, relay-points | Boxtal : notifications d'envoi, points relais du panier |
 | create-checkout-session | paiement Stripe du panier (frais de port, pays) |
 | stripe-webhook | après paiement : e-mail de commande, pièce passée en vendu (`GITHUB_TOKEN`) |

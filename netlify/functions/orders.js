@@ -12,7 +12,7 @@ function isAdmin(event) {
   return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(key));
 }
 
-const { step, trackUrl } = require('../lib/order-status');
+const { step, trackUrl, noticeKind } = require('../lib/order-status');
 
 let REFS = {}; try { REFS = require('./refs.json'); } catch (e) {}
 const VC = 'https://fr.vestiairecollective.com';
@@ -77,12 +77,15 @@ exports.handler = async (event) => {
     const carrier = (st && st.carrier) || ship.carrier || '';
     const ids = (md.passeist_ids || '').split(',').filter(Boolean);
     let delisted = null; try { delisted = await store.get('delisted/' + s.id, { type: 'json' }); } catch (e) {}
+    let notices = null; try { notices = await store.get('notice/' + s.id, { type: 'json' }); } catch (e) {}
     const boxtal = require('../lib/boxtal');
     const canLabel = boxtal.enabled() && boxtal.shippable(s) && !(bx && bx.id) && !ship.tracking_number;
     return {
       id: s.id, email: (s.customer_details || {}).email || '',
       link: canLabel ? require('../lib/boxtal-ship').validateUrl(s.id) : '',
       delist: delist(ids), delisted: !!delisted,
+      // « Prévenir le client » : colis parti et pas encore livré
+      canNotify: !!((st && st.url) || trackUrl(carrier, number)) && !['delivered', 'label'].includes(state.key), noticeKind: noticeKind(st), notices: notices || [],
       at: s.created * 1000, name: (s.customer_details || {}).name || sd.name || '', what,
       where: md.ship_mode === 'relay' ? 'Point relais' + (md.relay_name ? ' ' + md.relay_name : '') : [a.city, a.country].filter(Boolean).join(', '),
       amount: (s.amount_total || 0) / 100, state, carrier, number,

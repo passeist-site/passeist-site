@@ -4,6 +4,12 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-28
+### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, sur branche, en attente du push)
+- Tom : « Ça devrait pouvoir partir depuis l'appli ce genre de relance » (livraison ratée d'un colis). Bouton sur les ventes dont le colis est parti et pas encore livré : on choisit (livraison ratée, colis à retirer, retour à l'expéditeur), le mail s'affiche avec l'adresse et l'objet, Tom le corrige si besoin, puis « Envoyer le mail ». Rien ne part sans ce dernier appui.
+- Fonction `client-notice.js` ; textes FR/EN dedans, langue de la commande, même habillage que le mail d'expédition (`ship-email.js`). Trace de l'envoi dans Blobs `notice/<session>`, affichée sur la vente (« Client prévenu le… ») ; le même mail ne repart pas dans les 10 minutes.
+- Message proposé d'office seulement si l'état reçu est clair (`noticeKind`) : « Problème » mélange livraison ratée, retour et perte ; dans le doute, Tom choisit après avoir ouvert le suivi.
+
 ## 2026-12-26
 ### Google Images : la vraie cause des photos sous un mauvais nom = les vignettes des carrousels
 - Relevé fait dans Google Images (depuis le Chrome de Tom, 34 recherches : « passeist », auteurs, types ; Google a ensuite bloqué les recherches automatiques) : toutes les photos mal nommées sont des vignettes md (`/img/<pièce>-0-md.webp`), aucune n'est une grande photo xl. Les xl sont toutes sur la bonne fiche. 15 vignettes en tout : 71310483, 67288616, 58738164, 69169610, 70830198, 62101872, 69169528, 57239840, 66437685, 69348120, 69476547, 71310512, 68246167, 60063779, 71310158.

@@ -1,13 +1,14 @@
 // E-mail « Votre commande est en route » (Tom, 2026-11-15), même habillage que la
 // confirmation de commande (order-email.js) : logo, carte, photo des pièces, bouton de suivi.
 // Envoyé par tracking-send.js (colis expédié à la main) et boxtal-webhook.js (suivi Boxtal).
+// Sert aussi d'habillage aux messages de livraison (client-notice.js) : `text` remplace le texte de départ.
 const brevo = require('./brevo');
 
 const SITE = 'https://passeist.com';
 const esc = (s) => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const title = (s) => String(s || '').toLowerCase().replace(/(^|[\s'-])\p{L}/gu, m => m.toUpperCase());
 
-function buildShipHtml({ en, firstName, ref, carrier, number, url, items }) {
+function buildShipHtml({ en, firstName, ref, carrier, number, url, items, text }) {
   // Texte repris du modèle Pennylane de Tom (2026-11-15)
   const hello = firstName ? (en ? `Hello ${esc(firstName)},` : `Bonjour ${esc(firstName)},`) : (en ? 'Hello,' : 'Bonjour,');
   const rows = (items || []).map(it => `
@@ -25,7 +26,7 @@ function buildShipHtml({ en, firstName, ref, carrier, number, url, items }) {
     <a href="${SITE}/" style="color:#f4f1ec;text-decoration:none;">passéist<span style="color:#5a7593;">.</span></a></td></tr>
   <tr><td style="background:#262D3C;border-radius:12px;padding:24px 22px;">
     <div style="font-size:18px;margin-bottom:10px;">${hello}</div>
-    <div style="font-size:14px;line-height:1.6;color:#d6d2cc;">${en
+    <div style="font-size:14px;line-height:1.6;color:#d6d2cc;">${text ? esc(text).replace(/\n/g, '<br>') : en
       ? `Your order is on its way with ${esc(carrier)}. You can track your parcel in real time using the link below and your tracking number.`
       : `Votre commande est en route avec ${esc(carrier)}. Vous pouvez suivre votre colis en temps réel grâce au lien ci-dessous et à votre numéro de suivi.`}</div>
     ${rows ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;border-top:1px solid rgba(244,241,236,0.12);">${rows}</table>` : ''}
@@ -35,7 +36,7 @@ function buildShipHtml({ en, firstName, ref, carrier, number, url, items }) {
       <tr><td align="center"><a href="${esc(url)}" style="display:inline-block;background:#5a7593;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;padding:14px 26px;border-radius:8px;">${en ? 'Track my parcel' : 'Suivre mon colis'}</a></td></tr>
     </table>
     <div style="margin-top:18px;font-size:12px;line-height:1.6;color:#a8a6a1;">${en ? 'Order' : 'Commande'} <span style="color:#d6d2cc;">${esc(ref)}</span></div>
-    <div style="margin-top:18px;font-size:14px;line-height:1.6;color:#d6d2cc;">${en
+    <div style="margin-top:18px;font-size:14px;line-height:1.6;color:#d6d2cc;">${text ? (en ? 'Best regards,<br>passéist' : 'Bien cordialement,<br>passéist') : en
       ? 'Thank you for your purchase and for your trust in passéist. It’s a pleasure to have you as a customer.<br><br>Best regards,<br>passéist'
       : 'Merci pour votre achat et pour votre confiance en passéist. C’est un plaisir de vous compter parmi nos clients.<br><br>Bien cordialement,<br>passéist'}</div>
   </td></tr>
@@ -70,4 +71,4 @@ async function sendShipEmail({ stripe, session, carrier, number, url }) {
     html: buildShipHtml({ en, firstName, ref, carrier, number, url, items }) });
 }
 
-module.exports = { buildShipHtml, sendShipEmail };
+module.exports = { buildShipHtml, sendShipEmail, itemsFor };
