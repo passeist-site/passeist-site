@@ -4,6 +4,13 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-29
+### Messagerie : un seul e-mail pour plusieurs réponses à la suite (demande de Tom, accord le 29/12)
+- Tom : « J'ai peur que si j'envoie 5 messages le gars reçoive 5 mails » : c'était le cas dès que le client avait quitté le site depuis 90 secondes. « Si le gars est en ligne ou s'il voit les messages, pas utile d'envoyer un mail. »
+- La réponse s'affiche tout de suite dans la discussion, mais l'e-mail attend : `chat-mail.js` (chaque minute) en envoie un seul, 3 minutes après la dernière réponse (15 au plus après la première). Au moment d'envoyer : rien si le client a tout vu, sinon seulement les réponses pas encore vues. Panne de Brevo : nouvel essai à la minute suivante, jusqu'à 24 h.
+- « Vu » = réponse vraiment livrée à une discussion ouverte (Blobs `seen/<conv>`) ; un onglet en arrière-plan ne compte plus. Trace dans des clés à part (`mail/`, `seen/`, `mailed/`), donc la lecture du client ne réécrit plus la discussion (un message arrivé au même instant pouvait se perdre).
+- Test : `node tools/test_chat_mails.mjs`.
+
 ## 2026-12-28
 ### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, mis en ligne le 28/12)
 - Tom : « Ça devrait pouvoir partir depuis l'appli ce genre de relance » (livraison ratée d'un colis). Bouton sur les ventes dont le colis est parti et pas encore livré : on choisit (livraison ratée, colis à retirer, retour à l'expéditeur), le mail s'affiche avec l'adresse et l'objet, Tom le corrige si besoin, puis « Envoyer le mail ». Rien ne part sans ce dernier appui.

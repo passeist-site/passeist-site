@@ -10222,6 +10222,7 @@ function chatAdd(m) {
 function chatPoll() {
   let saved = ''; try { saved = localStorage.getItem('passeist_chat_conv') || ''; } catch (e) {}
   if (!saved) return Promise.resolve();  // pas encore de conversation
+  if (document.hidden) return Promise.resolve();  // onglet en arrière-plan : le client ne lit pas
   return fetch(CHAT_API + '?action=poll&conv=' + saved + '&since=' + chatSince, { headers: chatHeaders() })
     .then(r => r.json()).then(d => { chatAdopt(d.conv); (d.messages || []).forEach(chatAdd); }).catch(() => {});
 }

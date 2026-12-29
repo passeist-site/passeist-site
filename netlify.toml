@@ -28,6 +28,10 @@
 [functions."alerts-send"]
   schedule = "@hourly"
 
+# Messagerie : un seul e-mail pour plusieurs réponses rapprochées (chat-mail.js)
+[functions."chat-mail"]
+  schedule = "* * * * *"
+
 # Comptes clients : sessions et codes périmés, comptes sans connexion depuis 3 ans
 [functions."account-cleanup"]
   schedule = "@weekly"

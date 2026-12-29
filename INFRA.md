@@ -21,7 +21,8 @@ variables → Actions).
 | account | comptes clients (code par e-mail, Face ID, favoris, alertes, newsletter, données) |
 | account-cleanup | planifiée chaque semaine : ménage des sessions, codes et vieux comptes |
 | alerts / alerts-send | alertes « nouvelles pièces » ; envoi chaque heure |
-| chat | messagerie du site (clients ↔ Tom), e-mails de réponse |
+| chat | messagerie du site (clients ↔ Tom) |
+| chat-mail | chaque minute : un seul e-mail pour plusieurs réponses rapprochées de Tom (règles : lib/chat-mail.js) |
 | orders, tracking-send, boxtal-order | messagerie de Tom : suivi des ventes, envoi d'un suivi, bordereau Boxtal |
 | client-notice | messagerie de Tom, « Prévenir le client » : mail au client (livraison ratée, colis à retirer, retour) |
 | boxtal-webhook, relay-points | Boxtal : notifications d'envoi, points relais du panier |
