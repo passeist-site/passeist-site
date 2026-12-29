@@ -4,6 +4,11 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-29
+### Accueil : phrase « mode d'auteur japonaise » toute droite (PAS en ligne, en attente du choix de Tom)
+- Tom trouvait que la typo et l'italique font « preset IA ». Cause : mélange italique 300 + droit 200 dans la même phrase, et police Inter. Italique retiré (FR et EN), une seule épaisseur ; contrôle de mise en page complet sans problème.
+- Autres typos montrées avec le logo (Zen Kaku Gothic conseillée, Shippori Mincho, Klee One, Archivo Narrow, DotGothic16) : choix en attente. Le logo actuel est imprimé sur le packaging.
+
 ## 2026-12-28
 ### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, mis en ligne le 28/12)
 - Tom : « Ça devrait pouvoir partir depuis l'appli ce genre de relance » (livraison ratée d'un colis). Bouton sur les ventes dont le colis est parti et pas encore livré : on choisit (livraison ratée, colis à retirer, retour à l'expéditeur), le mail s'affiche avec l'adresse et l'objet, Tom le corrige si besoin, puis « Envoyer le mail ». Rien ne part sans ce dernier appui.
