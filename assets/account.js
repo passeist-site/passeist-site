@@ -46,7 +46,7 @@
     '.acct-grab{width:38px;height:4px;border-radius:2px;background:rgba(244,241,236,.3);margin:0 auto 20px}',
     '@media(min-width:701px){.acct-grab{display:none}}',
     '.acct-x{position:absolute;right:12px;top:10px;width:40px;height:40px;border:0;background:none;color:#a8a6a1;font-size:18px;cursor:pointer}',
-    '.acct-eb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a8a6a1}',
+    '.acct-eb{font-family:var(--font-mono,monospace);font-size:13px;letter-spacing:0;text-transform:none;color:#a8a6a1}',
     '.acct-sheet h2{font-style:italic;font-weight:300;font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 12px;color:#f4f1ec}',
     '.acct-sheet h2 i{font-weight:300}',
     '.acct-perks{display:grid;gap:9px;margin:0 0 20px}',
@@ -56,7 +56,7 @@
     '.acct-in:focus{border-color:#f4f1ec}',
     '.acct-in::placeholder{color:rgba(244,241,236,.45)}',
     '.acct-code{text-align:center;font-size:28px;letter-spacing:.5em;padding-left:.5em;height:62px;font-weight:300}',
-    '.acct-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:4px;border:0;font:inherit;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:4px;border:0;font:inherit;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer}',
     '.acct-btn.cream{background:#f4f1ec;color:#1C2230}',
     '.acct-btn.ghost{background:transparent;border:1px solid rgba(244,241,236,.35);color:#f4f1ec}',
     '.acct-btn[disabled]{opacity:.55;cursor:default}',
@@ -100,7 +100,7 @@
     '.acct-stepl b{color:#1C2230;font-weight:500}',
     '.acct-acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px}',
     '.acct-acts a,.acct-acts button{color:#5a7593;font-weight:500;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-size:12.5px;cursor:pointer}',
-    '.acct-acts .acct-btn2{background:#1C2230;color:#f4f1ec;height:38px;padding:0 20px;font-size:11px;font-weight:600;letter-spacing:.16em}',
+    '.acct-acts .acct-btn2{background:#1C2230;color:#f4f1ec;height:38px;padding:0 20px;font-size:13px;font-weight:500;letter-spacing:0}',
     '.acct-acts{align-items:center}',
     '.acct-list{background:#fff;border:1px solid rgba(28,34,48,.12);border-radius:8px;margin-bottom:14px}',
     '.acct-list details{border-bottom:1px solid rgba(28,34,48,.12)}',
@@ -116,7 +116,7 @@
     '.acct-row small{display:block;color:#5c6270;font-size:12px}',
     '.acct-sel{height:40px;border:1px solid rgba(28,34,48,.2);border-radius:4px;background:#fff;padding:0 10px;font:inherit;font-size:14px;color:#1C2230;min-width:96px}',
     '.acct-inl{height:40px;border:1px solid rgba(28,34,48,.2);border-radius:4px;background:#fff;padding:0 12px;font:inherit;font-size:14px;color:#1C2230;flex:1;min-width:0}',
-    '.acct-btn2{height:40px;padding:0 16px;border-radius:4px;border:0;background:#1C2230;color:#f4f1ec;font:inherit;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;flex:none}',
+    '.acct-btn2{height:40px;padding:0 16px;border-radius:4px;border:0;background:#1C2230;color:#f4f1ec;font:inherit;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer;flex:none}',
     '.acct-btn2.lite{background:transparent;color:#1C2230;border:1px solid rgba(28,34,48,.25)}',
     '.acct-sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;border:0;background:rgba(28,34,48,.18);cursor:pointer;padding:0;transition:background .2s}',
     '.acct-sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}',
@@ -160,7 +160,7 @@
     '.mobile-nav a.mnav-acct{display:flex;align-items:center;gap:10px}',
     /* Page compte : page du site, fond clair et boutons bleu nuit comme l'accueil (Tom, déc. 2026) */
     '.acct-page{background:var(--bg,#eeeeee)}',
-    '.acct-page .acct-btn2,.acct-page .acct-btn3{display:inline-flex;align-items:center;justify-content:center;min-width:140px;height:36px;padding:0 18px;border:0;border-radius:4px;background:#1C2230;color:#f4f1ec;font-family:var(--font-sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;flex:none;white-space:nowrap}',
+    '.acct-page .acct-btn2,.acct-page .acct-btn3{display:inline-flex;align-items:center;justify-content:center;min-width:140px;height:36px;padding:0 18px;border:0;border-radius:4px;background:#1C2230;color:#f4f1ec;font-family:var(--font-sans);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer;flex:none;white-space:nowrap}',
     '.acct-page .acct-btn2.lite,.acct-page .acct-btn3.lite{background:transparent;color:#1C2230;box-shadow:inset 0 0 0 1px rgba(28,34,48,.35)}',
     '.acct-page .acct-inl{height:36px}',
     '.acct-more{background:none;border:0;padding:10px 0 0;font:inherit;font-size:13px;color:#1C2230;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(28,34,48,.35);cursor:pointer}',
@@ -171,7 +171,7 @@
     'body[data-page="home"] .acct-band{display:flex}',
     '.acct-band .ttl{font-style:italic;font-weight:300;font-size:clamp(28px,2.9vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}',
     '.acct-band .sub{font-size:15px;line-height:1.6;color:#d6d2cc;max-width:400px;margin:0 auto 16px;text-wrap:balance;opacity:.75}',
-    '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}',
+    '.acct-band .cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 22px;border:0;border-radius:4px;background:#f4f1ec;color:#1C2230;font:inherit;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer}',
     '.acct-sec{margin-top:40px}',
     '.acct-page .acct-name{flex:0 0 170px;width:170px}',
     '.acct-sec h3+.acct-card{margin-top:12px}',
@@ -797,13 +797,13 @@
 
   var band = null;
   function paintHomeBand() {
-    // Entre Explorer et « les auteurs » : l'accueil alterne clair / bleu nuit (Tom, déc. 2026)
-    var hb = document.querySelector('.home-brands-strip');
+    // En bas de l'accueil, à côté de la newsletter : les auteurs passent avant le compte (2026-12-29)
+    var hb = document.getElementById('newsletter');
     if (!hb) return;
     if (!band) {
       band = document.createElement('section'); band.className = 'acct-band'; band.id = 'acct-band';
       band.setAttribute('aria-label', T('Compte client', 'Customer account'));
-      hb.parentNode.insertBefore(band, hb);
+      hb.appendChild(band);
       band.addEventListener('click', function (e) {
         var t = e.target.closest('[data-b]'); if (!t) return;
         if (t.getAttribute('data-b') === 'open') window.openAccount();

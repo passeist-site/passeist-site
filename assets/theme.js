@@ -126,7 +126,7 @@
     '@media (min-width:901px){.topbar .logo{position:relative;top:-4px}}' +
     /* Cartes vendues : étiquette « VENDU » droite en haut à droite au lieu du bandeau en biais,
        qui n'avait plus de coin où s'accrocher depuis que les pièces flottent (Tom, choix B) */
-    '.product-img .sold-stamp,#detail .detail-gallery .sold-stamp{transform:none!important;top:10px!important;right:10px!important;left:auto!important;padding:3px 6px!important;border-radius:3px!important;font-size:7.5px!important;font-weight:600!important;letter-spacing:.18em!important;line-height:1.2!important;width:auto!important}' +
+    '.product-img .sold-stamp,#detail .detail-gallery .sold-stamp{transform:none!important;top:10px!important;right:10px!important;left:auto!important;padding:3px 7px!important;border-radius:3px!important;font-size:10px!important;font-weight:500!important;letter-spacing:0!important;line-height:1.2!important;width:auto!important}' +
     /* Accueil, « les auteurs » : grandes marques plus serrées, moins de vide avant les autres (Tom) */
     '.hbs-headliners a{padding:4px 8px!important}.hbs-headliners{margin-bottom:16px!important}.hbs-eyebrow{margin-bottom:28px!important}' +
     /* Carrousel d'accueil mobile un peu plus grand (Tom, 2026-11-10) */
@@ -166,12 +166,12 @@
     /* Deux petits points SOUS la photo (téléphone), jamais sur l'image : lisibles même sur la vue zoomée (Tom, 2026-11-11) */
     '.cd2{display:none}@media (hover:none){.cd2{display:flex;justify-content:center;gap:5px;height:5px;margin:4px 0 0}.cd2 i{width:5px;height:5px;border-radius:50%;background:rgba(28,34,48,.2);transition:background .3s}.cd2 i:first-child,.product-img.show-2+.cd2 i:last-child{background:' + N + '}.product-img.show-2+.cd2 i:first-child{background:rgba(28,34,48,.2)}.grid .cd2+.product-body{padding-top:6px!important}}' +
     /* VENDU de la fiche : même taille relative que sur les cartes (facteur --vk calculé en JS) */
-    '#detail .detail-gallery .sold-stamp{top:calc(10px * var(--vk,1))!important;right:calc(10px * var(--vk,1))!important;font-size:calc(7.5px * var(--vk,1))!important;padding:calc(3px * var(--vk,1)) calc(6px * var(--vk,1))!important;border-radius:calc(3px * var(--vk,1))!important}' +
+    '#detail .detail-gallery .sold-stamp{top:calc(10px * var(--vk,1))!important;right:calc(10px * var(--vk,1))!important;font-size:calc(10px * var(--vk,1))!important;padding:calc(3px * var(--vk,1)) calc(6px * var(--vk,1))!important;border-radius:calc(3px * var(--vk,1))!important}' +
     /* Panier : choix point relais / domicile (France) */
     '.cart-ship-mode{margin:4px 0 14px;font-size:13px;color:' + C + '}.cart-ship-mode[hidden],.csm-relay[hidden],.csm-chosen[hidden],.csm-search[hidden]{display:none!important}' +
     '.csm-opts{display:flex;gap:18px;margin-bottom:10px}.csm-opts label{display:flex;align-items:center;gap:7px;cursor:pointer}.csm-opts input{accent-color:' + C + '}' +
     '.csm-search{display:flex;gap:8px}.csm-search input{flex:1;min-width:0;height:38px;padding:0 10px;border-radius:6px;border:1px solid rgba(244,241,236,.25);background:rgba(244,241,236,.06);color:' + C + ';font-size:16px}.csm-search input::placeholder{color:rgba(244,241,236,.45)}' +
-    '.cart-panel .csm-search button,.cart-panel .csm-chosen button{height:38px;padding:0 14px;border-radius:6px;border:0;background:' + C + '!important;color:' + N + '!important;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}' +
+    '.cart-panel .csm-search button,.cart-panel .csm-chosen button{height:38px;padding:0 14px;border-radius:6px;border:0;background:' + C + '!important;color:' + N + '!important;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer}' +
     '.csm-list{max-height:220px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}.csm-pt,.csm-chosen{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:9px 11px;border-radius:6px;border:1px solid rgba(244,241,236,.18);background:rgba(244,241,236,.04);color:' + C + ';font:inherit;cursor:pointer}' +
     '.csm-pt span,.csm-chosen span{font-size:12px;opacity:.75}.csm-pt em,.csm-chosen em{font-size:11px;font-style:normal;opacity:.55}.csm-chosen{cursor:default;border-color:rgba(244,241,236,.4)}.cart-panel .csm-chosen button{align-self:flex-start;margin-top:6px;height:28px;font-size:10px;background:transparent!important;color:' + C + '!important;border:1px solid rgba(244,241,236,.35)!important}.csm-msg{font-size:12px;opacity:.7;margin:6px 0}' +
     /* « Vus récemment » (téléphone) : bandeau moins haut (moins d'espaces vides ; photos à la taille de celles du carrousel du haut : 210 px de haut, 157,5 de large) et
@@ -183,7 +183,7 @@
     '.ha-title,body[data-page="home"] #recent .similar-title{font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-size:32px!important;font-weight:300!important;font-style:italic!important;letter-spacing:-.02em!important;text-transform:none!important;color:' + N + '!important;text-align:center!important;margin:0 0 18px!important}' +
     '.ha-track{overflow:hidden;padding:0 0 6px;margin-bottom:24px;touch-action:pan-y}.ha-belt{display:flex;gap:10px;width:max-content;will-change:transform}' +
     '.ha-card{flex:0 0 157.5px;display:block;text-decoration:none;color:inherit}.ha-img{width:157.5px;height:210px;background:#eeeeee;border-radius:6px;overflow:hidden}.ha-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}' +
-    '.ha-brand,body[data-page="home"] #recent .brand-name{display:block;margin-top:8px;font-size:9.5px!important;font-weight:600!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:' + N + '!important;text-align:center!important}' +
+    '.ha-brand,body[data-page="home"] #recent .brand-name{display:block;margin-top:8px;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:' + N + '!important;text-align:center!important}' +
     'body[data-page="home"] #recent{background:transparent!important;border:0!important;box-shadow:none!important;padding-top:4px!important;padding-bottom:28px!important}body[data-page="home"] #recent .recent-track{gap:10px!important}body[data-page="home"] #recent .product-img,body[data-page="home"] #recent .product-img::before{background:#eeeeee!important;box-shadow:none!important}' +
     'body[data-page="home"] #recent .product-price-wrap,body[data-page="home"] #recent .product-name-row,body[data-page="home"] #recent .product-meta{display:none!important}body[data-page="home"] #recent .product-brand{justify-content:center!important;border:0!important}body[data-page="home"] #recent .product-body{padding-top:0!important}' +
     'body[data-page="home"] .nl{display:flex!important}' +
@@ -192,8 +192,8 @@
     /* Retour tactile (téléphone) : la carte ou le bouton touché s'enfonce à peine (Tom, 2026-11-12) */
     '@media (hover:none){.product-card,.ha-card,.btn,.hero-cta,.hbs-cta,.cart-checkout,.filter-mobile-toggle,.filter-search-btn{transition:transform .15s ease}.product-card:active,.ha-card:active{transform:scale(.98)}.btn:active,.hero-cta:active,.hbs-cta:active,.cart-checkout:active,.filter-mobile-toggle:active,.filter-search-btn:active{transform:scale(.96)}}' +
     /* Compteur sous le slogan et étiquette « nouveau » (Tom, 2026-11-12) */
-    '.hero-tagline{margin-bottom:16px!important}.hero-count{margin:0 0 34px;min-height:14px;font-family:var(--font-mono),ui-monospace,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7a7e88;text-align:center}' +
-    '.product-img.show-2 .new-stamp,.product-img.dragging .new-stamp{opacity:0}.product-img .new-stamp{transition:opacity .2s;position:absolute;top:10px;right:10px;z-index:3;padding:3px 6px;border-radius:3px;background:#5a7593;color:#f5f2ed;font-size:7.5px;font-weight:600;letter-spacing:.18em;line-height:1.2;pointer-events:none}' +
+    '.hero-tagline{margin-bottom:16px!important}.hero-count{margin:0 0 34px;min-height:14px;font-family:var(--font-mono),ui-monospace,monospace;font-size:13px;letter-spacing:0;text-transform:none;color:#7a7e88;text-align:center}' +
+    '.product-img.show-2 .new-stamp,.product-img.dragging .new-stamp{opacity:0}.product-img .new-stamp{transition:opacity .2s;position:absolute;top:10px;right:10px;z-index:3;padding:3px 6px;border-radius:3px;background:#5a7593;color:#f5f2ed;font-size:10px;font-weight:500;letter-spacing:0;line-height:1.2;pointer-events:none}' +
     /* Points photo 1 / photo 2 des cartes : point actif bleu du logo, l'autre gris (Tom) */
     '.card-dots i{background:rgba(28,34,48,.22)!important}.card-dots i:first-child,.product-img.show-2 .card-dots i:last-child{background:#5a7593!important}.product-img.show-2 .card-dots i:first-child{background:rgba(28,34,48,.22)!important}' +
     /* Ordinateur : au survol, la photo 1 s'efface pendant que la photo 2 apparaît.
@@ -238,7 +238,7 @@
     '.hero-cta:hover,.hbs-cta:hover{background:#2c3446!important}' +
     /* Accueil moins chargé (Tom, 2026-11-17, version « unifiée ») : les trois boutons pareils, bleu nuit
        plein, sans ombre, plus compacts */
-    '.hero-cta,.hbs-cta{box-shadow:none!important;height:36px!important;padding:0 18px!important;min-width:140px!important;box-sizing:border-box!important;justify-content:center!important;font-size:11px!important;font-weight:500!important;letter-spacing:.2em!important;border-radius:4px!important;gap:12px!important;transform:none}' +
+    '.hero-cta,.hbs-cta{box-shadow:none!important;height:36px!important;padding:0 18px!important;min-width:140px!important;box-sizing:border-box!important;justify-content:center!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;border-radius:4px!important;gap:12px!important;transform:none}' +
     /* Grille boutique mobile : sans cadre autour des photos, 10 px entre colonnes
        collait les textes (prix de gauche contre la marque de droite). 24 px (Tom, 2026-11-09) */
     '@media (max-width:900px){.grid{column-gap:24px!important;row-gap:30px!important;margin-top:0!important}.grid .product-card:nth-child(5n) .product-img{aspect-ratio:1/1!important}.grid .product-card:nth-child(5n) .product-img-primary{padding-bottom:22px!important;box-sizing:border-box!important;object-fit:contain!important}body[data-page="favorites"] .grid .product-card:nth-child(5n) .product-img,body[data-page="archive"] .grid .product-card:nth-child(5n) .product-img{aspect-ratio:3/4!important}.grid .product-body{padding-top:10px!important}}' +
@@ -265,7 +265,7 @@
     '.filter-sheet .fchip-more{border-style:dashed!important}.filter-sheet .fchip[hidden]{display:none!important}.filter-sheet .fchip{padding:7px 11px!important;gap:6px!important}' +
     '.filter-sheet .filter-field{margin-bottom:18px!important}' +
     /* Titres de rubrique (Genre, Auteur…) plus lisibles : plus grands, plus clairs */
-    '.filter-sheet .filter-field>.filter-label{font-size:12px!important;letter-spacing:.16em!important;color:rgba(244,241,236,.88)!important;font-weight:500!important;margin-bottom:6px!important}';
+    '.filter-sheet .filter-field>.filter-label{font-size:13px!important;letter-spacing:0!important;color:rgba(244,241,236,.88)!important;font-weight:500!important;margin-bottom:6px!important}';
   document.head.appendChild(extra);
   document.documentElement.classList.add('theme-blanc');
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', N);

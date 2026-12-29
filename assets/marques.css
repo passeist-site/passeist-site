@@ -93,7 +93,7 @@ html[lang] .mobile-nav .mobile-nav-lang .lang-en { display: inline !important; }
     color: var(--ink); text-decoration: none;
     font-family: var(--font-sans);
     font-size: 13px; font-weight: 500;
-    text-transform: uppercase; letter-spacing: var(--tracking-wide);
+    text-transform: none; letter-spacing: 0;
     padding: 14px 0; align-self: flex-start;
   }
   .mobile-nav > a.active {
@@ -116,7 +116,7 @@ html[lang] .mobile-nav .mobile-nav-lang .lang-en { display: inline !important; }
     color: var(--ink); text-decoration: none;
     font-family: var(--font-sans);
     font-size: 13px; font-weight: 500;
-    text-transform: uppercase; letter-spacing: var(--tracking-wide);
+    text-transform: none; letter-spacing: 0;
     padding: 8px 0;
   }
 }
@@ -170,8 +170,8 @@ body.no-scroll { overflow: hidden; }
   border-top: 1px solid var(--line);
   padding-top: 6px;
   font-family: var(--font-mono);
-  font-size: 9px; color: var(--text-mute); font-weight: 500;
-  text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 13px; color: var(--text-mute); font-weight: 500;
+  text-transform: none; letter-spacing: 0;
 }
 @media (max-width: 600px) {
   .carousel .bc-card { flex-basis: 42vw; }
@@ -206,8 +206,8 @@ body.no-scroll { overflow: hidden; }
   background: #5a7593 !important; color: #f4f1ec !important;
   border: none !important; border-radius: 6px !important;
   font-family: var(--font-sans) !important;
-  font-size: 12px !important; font-weight: 500 !important;
-  text-transform: uppercase; letter-spacing: var(--tracking-wide) !important;
+  font-size: 13px !important; font-weight: 500 !important;
+  text-transform: none; letter-spacing: 0 !important;
   text-decoration: none !important; line-height: 1.4;
   max-width: 100%;
   transition: background 0.25s ease, transform 0.35s ease;
@@ -299,7 +299,7 @@ html, body { overscroll-behavior-y: auto !important; }
 .carousel-section { margin-top: 56px !important; padding-top: 0 !important; border-top: 0 !important; }
 .carousel-title { font-family: var(--font-sans) !important; font-style: italic !important; font-weight: 300 !important; font-size: 24px !important; letter-spacing: -0.01em !important; text-transform: none !important; color: var(--ink) !important; margin: 0 0 16px !important; }
 .cta-shop { text-align: center; margin: 40px 0 0 !important; }
-.cta-shop a { display: inline-flex !important; align-items: center; justify-content: center; min-width: 140px; height: 36px !important; padding: 0 18px !important; border-radius: 4px !important; font-family: var(--font-sans) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .2em !important; text-transform: uppercase !important; box-shadow: none !important; }
+.cta-shop a { display: inline-flex !important; align-items: center; justify-content: center; min-width: 140px; height: 36px !important; padding: 0 18px !important; border-radius: 4px !important; font-family: var(--font-sans) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
 .cta-shop a::after { content: none !important; display: none !important; }
 @media (max-width: 600px) {
   .brand-bio p { font-size: 15.5px !important; }
@@ -379,3 +379,7 @@ html, body { overscroll-behavior-y: auto !important; }
 .brand-head .portrait-caption { grid-column: 2; grid-row: 2; position: static !important; margin-top: 6px !important; }
 .brand-head:not(:has(.brand-portrait)) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 901px) { .brand-head { grid-template-columns: minmax(0, 1fr) 260px; gap: 0 40px !important; } }
+/* Même menu que le reste du site (2026-12-29) */
+.top-nav a { font-size: 15px !important; font-weight: 400 !important; }
+.top-nav a.active { font-weight: 500 !important; }
+@media (max-width: 900px) { .mobile-nav > a, .mobile-nav-contact { font-size: 17px !important; font-weight: 400 !important; } .mobile-nav > a.active { font-weight: 500 !important; } }

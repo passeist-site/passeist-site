@@ -5,9 +5,13 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 ---
 
 ## 2026-12-29
-### Accueil : phrase « mode d'auteur japonaise » toute droite (PAS en ligne, en attente du choix de Tom)
-- Tom trouvait que la typo et l'italique font « preset IA ». Cause : mélange italique 300 + droit 200 dans la même phrase, et police Inter. Italique retiré (FR et EN), une seule épaisseur ; contrôle de mise en page complet sans problème.
-- Autres typos montrées avec le logo (Zen Kaku Gothic conseillée, Shippori Mincho, Klee One, Archivo Narrow, DotGothic16) : choix en attente. Le logo actuel est imprimé sur le packaging.
+### Moins « preset IA » et plus lisible (PAS en ligne, attend le « push » de Tom)
+- Tom : « change ce que tu trouves gênant et impersonnel ». Logo (imprimé sur le packaging) et dégradé bleu du chat et du panier (idée de Tom) inchangés. Autres typos de logo essayées : « c'est moche », abandonnées.
+- Phrase d'accueil toute droite, une seule épaisseur (FR et EN). Plus aucune capitale espacée ni police machine (JetBrains Mono retirée) sur le site ; « Vendu » et « Nouveau » en casse normale ; menu plus grand.
+- Accueil : « les auteurs » juste après le carrousel ; compte et newsletter dans un seul bandeau en bas, calés à gauche, côte à côte sur ordinateur (`#acct-band` est maintenant dans `#newsletter`).
+- Chat : lien « Se connecter » lisible. Boutique (téléphone) : une seule cloche, le lien « Créer votre alerte ». Fiche : « Demander un renseignement » sur une ligne. À propos : texte 13,5 → 16 px (téléphone 11,5 → 15).
+- Types anglais de Vestiaire (« Jewellery », « Wool beret ») traduits à l'import (`type_from_desc.py`) ; 2 pièces corrigées, anciennes adresses redirigées dans `_redirects`.
+- Pas touché : e-mails et messagerie (encore des capitales espacées).
 
 ## 2026-12-28
 ### Messagerie : « Prévenir le client » sur chaque vente (demande de Tom, mis en ligne le 28/12)

@@ -135,9 +135,14 @@ def category_of(t):
 VAGUE = re.compile(r'/|&|petite maroquinerie|^haut$|^maille|^bijoux$', re.I)
 
 
+# Vestiaire renvoie parfois le type en anglais
+_FR = {'jewellery': 'Bijoux', 'jewelry': 'Bijoux', 'wool beret': 'Béret en laine'}
+
+
 def site_type(vestiaire_type, desc):
     """Type à afficher : celui de la description s'il change de rayon, sinon
     celui de Vestiaire (souvent plus précis : « Jupe mi-longue en laine »)."""
+    vestiaire_type = _FR.get((vestiaire_type or '').strip().lower(), vestiaire_type)
     dt = type_from_desc(desc)
     # Types flous de Vestiaire (« Chapeau / bonnet », « Pull / gilet / sweat »,
     # « Petite maroquinerie », « Haut »…) : toujours remplacés par la pièce
