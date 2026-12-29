@@ -17,6 +17,11 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 - Fonction `client-notice.js` ; textes FR/EN dedans, langue de la commande, même habillage que le mail d'expédition (`ship-email.js`). Trace de l'envoi dans Blobs `notice/<session>`, affichée sur la vente (« Client prévenu le… ») ; le même mail ne repart pas dans les 10 minutes.
 - Message proposé d'office seulement si l'état reçu est clair (`noticeKind`) : « Problème » mélange livraison ratée, retour et perte ; dans le doute, Tom choisit après avoir ouvert le suivi.
 
+## 2026-12-29
+### Google Images : recomptage après le retrait des vignettes
+- 105 recherches (passeist, auteurs, types ; 20 à 30 s entre chaque, Google n'a pas bloqué) : 53 photos passéist trouvées, **0 vignette**, et chaque grande photo renvoie vers SA fiche. Le 26/12 : 57 vignettes mal nommées sur 115 photos.
+- Search Console : les 15 suppressions sont actives ; sitemap-vignettes.xml lu le 27/12 (1 456 pages) ; validation « noindex » en cours (1 097) ; index 1 250 pages.
+
 ## 2026-12-26
 ### Google Images : la vraie cause des photos sous un mauvais nom = les vignettes des carrousels
 - Relevé fait dans Google Images (depuis le Chrome de Tom, 34 recherches : « passeist », auteurs, types ; Google a ensuite bloqué les recherches automatiques) : toutes les photos mal nommées sont des vignettes md (`/img/<pièce>-0-md.webp`), aucune n'est une grande photo xl. Les xl sont toutes sur la bonne fiche. 15 vignettes en tout : 71310483, 67288616, 58738164, 69169610, 70830198, 62101872, 69169528, 57239840, 66437685, 69348120, 69476547, 71310512, 68246167, 60063779, 71310158.
