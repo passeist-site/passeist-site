@@ -23,3 +23,8 @@
   X-Robots-Tag: noindex
 /img/*-md.webp
   X-Robots-Tag: noindex
+
+# Portraits du bandeau « Auteurs » (copies, voir le plugin) : jamais dans Google Images,
+# le portrait n'y est relié qu'à la page de son auteur (Tom, 31/12/2026).
+/img/a/*
+  X-Robots-Tag: noindex

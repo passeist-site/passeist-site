@@ -1262,6 +1262,17 @@ module.exports = {
 
     const baseHtml = fs.readFileSync(indexPath, 'utf8');
 
+    // Portraits des auteurs dans le bandeau « Auteurs » (accueil, fiches, pages) : copie à part
+    // en /img/a/ (noindex, _headers). Google rattachait le portrait de Kansai Yamamoto, Mihara…
+    // à l'accueil, sous le titre « … Comme des Garçons » (Tom, 31/12/2026). Le portrait d'origine
+    // (/img/portrait-*) ne reste que sur la page de SON auteur, seule page où Google le voit.
+    try {
+      const aDir = path.join(publishDir, 'img', 'a');
+      fs.mkdirSync(aDir, { recursive: true });
+      for (const f of fs.readdirSync(path.join(publishDir, 'img')).filter(f => /^portrait-.+\.(jpg|jpeg|png|webp)$/.test(f)))
+        fs.copyFileSync(path.join(publishDir, 'img', f), path.join(aDir, f));
+    } catch (e) { console.log('[generate-product-pages] copie des portraits /img/a/ impossible : ' + e.message); }
+
     // ── Extract PRODUCTS ──────────────────────────────────────────────
     const prodMatch = baseHtml.match(/const PRODUCTS = \[([\s\S]*?)\];\s*\n/);
     if (!prodMatch) return utils.build.failBuild('PRODUCTS array not found in index.html');

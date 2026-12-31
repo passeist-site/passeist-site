@@ -4,6 +4,12 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2026-12-31
+### « passeist comme des » : portraits sous le titre de l'accueil, recherche du site
+- Google Images (« passeist comme des », « … garcons », « … garçons ») : toutes les photos de pièces sont sur leur fiche. Erreurs trouvées : les portraits de Kansai Yamamoto, Mihara, Yohji, Junko Koshino… rattachés à l'accueil (titre « passéist · vintage Yohji Yamamoto, Issey Miyake, Comme des Garçons ») et à /marques ; une ancienne adresse `/product/comme-des-garcons-biker-jacket-67736655` encore indexée sous « Blouson motard » (pièce = parka).
+- Correctif : bandeau « Auteurs » (index.html) et page /marques affichent une copie des portraits en `/img/a/` (copiée au build par le plugin, `noindex` dans _headers, ignorée par git). Le portrait d'origine n'est plus que sur la page de son auteur. Aucun changement visible.
+- Recherche du site : « comme des » montrait aussi des pièces d'autres auteurs (descriptions contenant « comme » et « des »), « passeist comme des » et « cdg » ne trouvaient rien. Désormais un nom d'auteur (complet, ou début d'au moins deux mots, ou « cdg ») ne garde que cet auteur ; « passeist » est ignoré. Tests ajoutés (site_tests.js).
+
 ## 2026-12-29
 ### Messagerie : un seul e-mail pour plusieurs réponses à la suite (demande de Tom, accord le 29/12)
 - Tom : « J'ai peur que si j'envoie 5 messages le gars reçoive 5 mails » : c'était le cas dès que le client avait quitté le site depuis 90 secondes. « Si le gars est en ligne ou s'il voit les messages, pas utile d'envoyer un mail. »

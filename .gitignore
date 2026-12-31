@@ -8,3 +8,6 @@ preview_marques/
 # Generated at build time by the product-pages plugin
 product/
 __pycache__/
+
+# Copies des portraits faites au build (plugin generate-product-pages)
+img/a/

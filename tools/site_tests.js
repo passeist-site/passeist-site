@@ -103,6 +103,13 @@ function serverShipping() {
   await p.waitForTimeout(500);
   const first = await p.evaluate(() => { const a = document.querySelector('#grid .product-card'); return a ? a.dataset.id : ''; });
   ok(first === rid, `recherche « Réf. VC ${rid} » : première pièce ${first || 'aucune'}`);
+  // Recherche par auteur (Tom, 31/12/2026) : « passeist comme des » et « cdg » = Comme des Garçons seulement
+  for (const q of ['passeist comme des', 'cdg']) {
+    await p.evaluate(q => { const i = document.getElementById('search-input'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+    await p.waitForTimeout(500);
+    const br = await p.evaluate(() => [...document.querySelectorAll('#grid .product-card')].map(a => (PRODUCTS.find(x => String(x.id) === a.dataset.id) || {}).brand || ''));
+    ok(br.length && br.every(b => /^COMME DES GAR/i.test(b)), `recherche « ${q} » : ${br.length} pièces, dont ${br.filter(b => !/^COMME DES GAR/i.test(b)).length} d'un autre auteur`);
+  }
   await p.evaluate(() => { const i = document.getElementById('search-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
 
   // 7. Fiche : la photo suivante s'affiche (sans erreur)
@@ -167,6 +174,21 @@ function serverShipping() {
       for (const m of u.matchAll(/<image:loc>[^<]*\/img\/(\d+)-\d+-(\w+)\.webp<\/image:loc>/g)) if (m[1] !== pg || !/^(md|sm)$/.test(m[2])) wrong.push(m[0]);
     }
     ok(!wrong.length && /<image:loc>/.test(x), `sitemap-vignettes.xml : ${wrong.length} vignettes mal rattachées (ex. ${wrong[0]})`);
+  }
+  // Portraits des auteurs (Tom, 31/12/2026) : le portrait d'origine /img/portrait-* n'apparaît que
+  // sur la page de SON auteur ; partout ailleurs (bandeau, page Auteurs) la copie /img/a/ (noindex).
+  ok(/\/img\/a\/\*\s*\n\s*X-Robots-Tag: noindex/.test(hdr), '_headers : portraits /img/a/ sans noindex');
+  {
+    const stray = [];
+    const files = ['index.html', 'marques.html'].concat(fs.existsSync(pdir) ? fs.readdirSync(pdir).map(f => 'product/' + f) : []);
+    for (const f of files) { const fp = path.join(ROOT, f); if (fs.existsSync(fp) && /\/img\/portrait-/.test(fs.readFileSync(fp, 'utf8'))) stray.push(f); }
+    const mdir = path.join(ROOT, 'marques');
+    if (fs.existsSync(mdir)) for (const f of fs.readdirSync(mdir).filter(x => x.endsWith('.html'))) {
+      const h = fs.readFileSync(path.join(mdir, f), 'utf8');
+      const own = (h.match(/class="brand-portrait[^"]*"><img src="\/img\/(portrait-[^"]+)"/) || [])[1];
+      if ([...h.matchAll(/\/img\/(portrait-[\w.-]+)/g)].some(m => m[1] !== own)) stray.push('marques/' + f);
+    }
+    ok(!stray.length, `portrait d'auteur indexable hors de sa page : ${stray.slice(0, 3).join(', ')}`);
   }
   // Fiche rendue (comme Googlebot) : aucune grande photo d'une autre pièce, carrousels compris
   await p.evaluate(i => openDetail(i), pid); await p.waitForTimeout(1500);
