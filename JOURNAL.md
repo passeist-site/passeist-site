@@ -4,6 +4,11 @@ Tout changement, fix, idée ou décision important est tracé ici. À chaque mod
 
 ---
 
+## 2027-01-01
+### Pull Junko Koshino 64220703 : texte aligné sur la bonne annonce (demande de Tom)
+- Le texte disait « Produit par Geccu » ; l'étiquette dit Limnus Australia. Fiche FR et EN corrigée (Limnus, « côtes », paragraphe sur Geccu retiré). Photos, prix et mesures étaient déjà identiques.
+- Réf. V 11390084680 ajoutée à la main au registre et aux deux fichiers de fonctions (l'import du soir la confirme par la description).
+
 ## 2026-12-31
 ### « passeist comme des » : portraits sous le titre de l'accueil, recherche du site
 - Google Images (« passeist comme des », « … garcons », « … garçons ») : toutes les photos de pièces sont sur leur fiche. Erreurs trouvées : les portraits de Kansai Yamamoto, Mihara, Yohji, Junko Koshino… rattachés à l'accueil (titre « passéist · vintage Yohji Yamamoto, Issey Miyake, Comme des Garçons ») et à /marques ; une ancienne adresse `/product/comme-des-garcons-biker-jacket-67736655` encore indexée sous « Blouson motard » (pièce = parka).
