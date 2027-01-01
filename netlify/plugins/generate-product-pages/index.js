@@ -808,7 +808,7 @@ function enrichBrandSeo(products, soldIds, publishDir) {
     const many = avail.length > 1;
     const range = !prices.length ? '' : prices[0] === prices[prices.length - 1] ? `, ${prices[0]} €` : `, de ${prices[0]} à ${prices[prices.length - 1]} €`;
     const offer = avail.length
-      ? `${avail.length} pièce${many ? 's' : ''} ${name} vintage en vente${range}, choisie${many ? 's' : ''} et vérifiée${many ? 's' : ''} à Paris par passéist.`
+      ? `${avail.length} pièce${many ? 's' : ''} d'archive ${name} en vente${range}, choisie${many ? 's' : ''} et vérifiée${many ? 's' : ''} à Paris par passéist.`
       : `Pièces d'archive ${name} choisies et vérifiées à Paris par passéist.`;
     const title = `${name} vintage : pièces d'archive en vente · passéist`;
     // L'offre passe toujours en entier ; la phrase de biographie seulement si elle tient
