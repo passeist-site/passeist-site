@@ -13,6 +13,8 @@
 //   BOXTAL_OFFER_CHRP       offre relais Chronopost (défaut CHRP-Chrono2ShopDirect, à vérifier)
 //   BOXTAL_OFFER_HOME       offre domicile (défaut POFR-ColissimoAccess)
 //   BOXTAL_WEBHOOK_SECRET   secret des notifications Boxtal (étiquette créée, suivi)
+//   BOXTAL_V1_ACCESS_KEY / BOXTAL_V1_SECRET_KEY  clés d'une application « API v1 » : sert uniquement
+//                           à lire les prix (GET /cotation), l'API v3 ne donne pas encore de devis
 //   ORDER_NOTIFY_EMAIL      où envoyer les bordereaux (défaut info@passeist.com)
 
 const BASE = process.env.BOXTAL_SANDBOX === '1' ? 'https://api.boxtal.build' : 'https://api.boxtal.com';
@@ -58,8 +60,8 @@ function carriers(session) {
   ] : [
     { key: 'colissimo', label: 'Colissimo International', code: intlOffer() },
     { key: 'dhl', label: 'DHL Express', code: process.env.BOXTAL_OFFER_DHL_INTL || 'DHLE-EconomySelect' },
-    { key: 'ups', label: 'UPS', code: env('BOXTAL_OFFER_UPS_INTL') },
-    { key: 'chrono', label: 'Chronopost International', code: env('BOXTAL_OFFER_CHRP_INTL') },
+    { key: 'ups', label: 'UPS', code: process.env.BOXTAL_OFFER_UPS_INTL || 'UPSE-Standard' },
+    { key: 'chrono', label: 'Chronopost International', code: process.env.BOXTAL_OFFER_CHRP_INTL || 'CHRP-ChronoInternationalClassic' },
     { key: 'mondialrelay', label: 'Mondial Relay', code: env('BOXTAL_OFFER_MONR_INTL') },
   ];
   return list.filter(c => c.code);
@@ -174,7 +176,7 @@ function fmtPostal(pc, country) {
   return String(pc || '').trim();
 }
 
-function buildOrder({ session, types, valueEur, pieces, carrier }) {
+function buildOrder({ session, types, valueEur, pieces, carrier, insured = false }) {
   const md = session.metadata || {};
   const sender = JSON.parse(process.env.BOXTAL_SENDER || '{}');
   const ship = session.shipping_details || session.collected_information?.shipping_details || {};
@@ -215,7 +217,46 @@ function buildOrder({ session, types, valueEur, pieces, carrier }) {
     shipment.pickupPointCode = md.relay_code;
     if (net.dropoff()) shipment.dropOffPointCode = net.dropoff();
   }
-  return { shippingOfferCode: offer, labelType: 'PDF_A4', insured: false, shipment };
+  return { shippingOfferCode: offer, labelType: 'PDF_A4', insured: insured === true, shipment };
+}
+
+// Prix réels avant de payer (Tom, 2027-01-02) : devis API v1, lecture seule, rien n'est commandé.
+// Renvoie { 'POFR-ColissimoExpertInternational': { ht, insurance, delivery } } ; {} si clés absentes.
+const quotesEnabled = () => !!(process.env.BOXTAL_V1_ACCESS_KEY && process.env.BOXTAL_V1_SECRET_KEY);
+const V1 = process.env.BOXTAL_SANDBOX === '1' ? 'https://test.envoimoinscher.com/api/v1' : 'https://www.envoimoinscher.com/api/v1';
+const EEA = new Set([...EU27, 'NO', 'IS', 'LI']);
+// Grille publique de l'assurance Boxtal, marchandises ordinaires, € HT par colis (relevée le 2027-01-02)
+function insuranceHt(valueEur, country) {
+  const grid = country === 'FR' ? [0.85, 2.75, 6.35, 12.95] : EEA.has(country) ? [1.95, 3.85, 9.65, 20.65] : [2.75, 6.35, 12.65, 25.85];
+  const v = Math.max(1, Math.round(valueEur));
+  return v <= 150 ? grid[0] : v <= 300 ? grid[1] : v <= 600 ? grid[2] : v <= 1000 ? grid[3] : null;
+}
+function parseQuotes(xml) {
+  const out = {};
+  const tag = (s, t) => (s.match(new RegExp('<' + t + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + t + '>')) || [])[1] || '';
+  for (const m of String(xml).matchAll(/<offer(?:\s[^>]*)?>([\s\S]*?)<\/offer>/g)) {
+    const o = m[1];
+    const op = tag(tag(o, 'operator'), 'code').trim(), sv = tag(tag(o, 'service'), 'code').trim();
+    const ht = parseFloat(tag(tag(o, 'price'), 'tax-exclusive'));
+    const ins = parseFloat(tag(tag(o, 'insurance'), 'tax-exclusive'));
+    if (op && sv && ht > 0) out[op + '-' + sv] = { ht, insurance: ins > 0 ? ins : null, delivery: (tag(tag(o, 'delivery'), 'date').match(/\d{4}-\d{2}-\d{2}/) || [''])[0] };
+  }
+  return out;
+}
+async function quotes(order, codes) {
+  if (!quotesEnabled()) return {};
+  const p = order.shipment.packages[0], a = order.shipment.fromAddress.location, b = order.shipment.toAddress.location;
+  const url = new URL(V1 + '/cotation');
+  Object.entries({ 'colis_1.poids': p.weight, 'colis_1.longueur': p.length, 'colis_1.largeur': p.width, 'colis_1.hauteur': p.height,
+    code_contenu: p.content.id.split(':').pop(), 'colis.valeur': p.value.value, assurance: 'true',
+    'expediteur.pays': a.countryIsoCode, 'expediteur.code_postal': a.postalCode, 'expediteur.ville': a.city, 'expediteur.type': 'entreprise',
+    'destinataire.pays': b.countryIsoCode, 'destinataire.code_postal': b.postalCode, 'destinataire.ville': b.city, 'destinataire.type': 'particulier',
+  }).forEach(([k, v]) => url.searchParams.set(k, v === undefined || v === null ? '' : v));
+  codes.forEach((c, i) => url.searchParams.set('offers[' + i + ']', c.replace('-', '')));
+  const basic = Buffer.from(process.env.BOXTAL_V1_ACCESS_KEY + ':' + process.env.BOXTAL_V1_SECRET_KEY).toString('base64');
+  const r = await fetch(url, { headers: { Authorization: 'Basic ' + basic, Accept: 'application/xml' }, signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error('Boxtal devis ' + r.status);
+  return parseQuotes(await r.text());
 }
 
 async function createOrder(body) { return call('/shipping/v3.1/shipping-order', 'POST', body); }
@@ -233,4 +274,4 @@ function verify(rawBody, signature) {
   return got.length === exp.length && crypto.timingSafeEqual(got, exp);
 }
 
-module.exports = { enabled, live, RELAY_COUNTRIES, probeOffers, OFFER_CANDIDATES, carriers, shippable, destCountry, hsCode, EU27, NETWORKS, searchRelays, weightKg, buildOrder, createOrder, documents, subscriptions, subscribe, verify, BASE };
+module.exports = { quotes, quotesEnabled, parseQuotes, insuranceHt, enabled, live, RELAY_COUNTRIES, probeOffers, OFFER_CANDIDATES, carriers, shippable, destCountry, hsCode, EU27, NETWORKS, searchRelays, weightKg, buildOrder, createOrder, documents, subscriptions, subscribe, verify, BASE };

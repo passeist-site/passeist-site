@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { getStore, connectLambda } = require('@netlify/blobs');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const boxtal = require('../lib/boxtal');
-const { shipSession, signFor, delistLinks, validateUrl } = require('../lib/boxtal-ship');
+const { shipSession, orderFor, signFor, delistLinks, validateUrl } = require('../lib/boxtal-ship');
 const PRODUCTS = require('./products.json');
 
 const json = (code, body) => ({ statusCode: code, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
@@ -25,11 +25,34 @@ const page = (title, body) => ({ statusCode: 200, headers: { 'Content-Type': 'te
 <div style="font-size:28px;letter-spacing:-1px;margin-bottom:28px">passéist<span style="color:#5a7593">.</span></div>${body}</div></body></html>` });
 const escH = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
+// Choix du transporteur avec le prix réel, sans et avec assurance (Tom, 2027-01-02)
+const eur = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+async function choices(session, s, t) {
+  const relay = (session.metadata || {}).ship_mode === 'relay';
+  const base = orderFor({ session, PRODUCTS });
+  const list = (relay ? [] : boxtal.carriers(session)).map(c => ({ ...c }));
+  if (!list.length) list.push({ key: '', label: relay ? 'Point relais choisi par le client' : 'Livraison', code: base.shippingOfferCode });
+  let q = {}, failed = false;
+  try { q = await boxtal.quotes(base, list.map(c => c.code)); } catch (e) { failed = true; console.error('Devis Boxtal :', e.message); }
+  const pk = base.shipment.packages[0];
+  const grid = boxtal.insuranceHt(pk.value.value, base.shipment.toAddress.location.countryIsoCode);
+  const rows = list.map(c => { const o = q[c.code] || {}; const ins = o.insurance || grid; return { ...c, ht: o.ht || null, ins, delivery: o.delivery }; })
+    .sort((a, b) => (a.ht || 1e9) - (b.ht || 1e9));
+  const btn = (c, ins, top, price) => `<button name="o" value="${escH(c.key)}:${ins ? 'assure' : 'simple'}" style="flex:1;min-width:0;background:${ins ? '#5a7593' : 'transparent'};color:#fff;border:1px solid #5a7593;border-radius:10px;padding:13px 8px;font-family:inherit;font-size:14px;line-height:1.5">${top}<br><b style="font-size:17px">${price}</b></button>`;
+  const body = rows.map(c => `<div style="background:#262D3C;border-radius:12px;padding:16px;margin-bottom:12px">
+<div style="font-size:16px;font-weight:600">${escH(c.label)}</div>
+<div style="color:#a8a6a1;font-size:13px;margin:3px 0 12px">${c.delivery ? 'Livraison prévue ' + new Date(c.delivery + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : c.ht ? '' : 'Prix non reçu de Boxtal'}</div>
+<div style="display:flex;gap:10px">${btn(c, false, 'Sans assurance', c.ht ? eur(c.ht) : 'Choisir')}${c.ins ? btn(c, true, 'Avec assurance', c.ht ? eur(c.ht + c.ins) : '+ ' + eur(c.ins)) : ''}</div></div>`).join('');
+  return `<form method="post" onsubmit="if(this.dataset.ok)return false;this.dataset.ok=1"><input type="hidden" name="s" value="${escH(s)}"><input type="hidden" name="t" value="${escH(t)}">`
+    + (failed ? '<p style="font-size:14px;color:#e8c9a0">Boxtal n\'a pas donné ses prix. Rechargez la page pour réessayer.</p>' : '') + body + '</form>'
+    + `<p style="color:#a8a6a1;font-size:13px;line-height:1.6">Prix hors taxes, pour ${String(pk.weight).replace('.', ',')} kg et ${pk.length} × ${pk.width} × ${pk.height} cm. ${grid ? 'L\'assurance couvre ' + pk.value.value + ' €. ' : 'Au-delà de 1 000 €, l\'assurance se demande à Boxtal. '}Sans elle, le transporteur rembourse au poids, souvent bien moins que la valeur. Le bordereau est commandé dès que vous appuyez sur un prix.</p>`;
+}
+
 async function linkFlow(event) {
   const q = event.queryStringParameters || {};
   let s = q.s, t = q.t;
-  let carrier = '';
-  if (event.httpMethod === 'POST') { const f = new URLSearchParams(event.body || ''); s = f.get('s'); t = f.get('t'); carrier = f.get('o') || ''; }
+  let carrier = '', insured = false;
+  if (event.httpMethod === 'POST') { const f = new URLSearchParams(event.body || ''); s = f.get('s'); t = f.get('t'); [carrier, insured] = (f.get('o') || '').split(':'); insured = insured === 'assure'; }
   if (!s || !t || t.length !== 32 || !crypto.timingSafeEqual(Buffer.from(t), Buffer.from(signFor(s)))) return page('Lien invalide', '<p>Lien invalide ou expiré.</p>');
   let session;
   try { session = await stripe.checkout.sessions.retrieve(s); } catch (e) { return page('Commande introuvable', '<p>Commande introuvable.</p>'); }
@@ -47,16 +70,10 @@ async function linkFlow(event) {
     + delistLinks(ids, PRODUCTS).map(l => (l.vestiaire ? lk(l.vestiaire, 'Annonce Vestiaire' + (ids.length > 1 ? ' · ' + escH(l.label) : '')) : '')
       + lk(l.vinted || l.vintedSearch, (l.vinted ? 'Annonce Vinted' : 'Chercher sur Vinted') + (ids.length > 1 ? ' · ' + escH(l.label) : ''))).join('')
     + `<p style="margin:22px 0 10px;font-size:14px;color:#d6d2cc">2. Si elle était toujours disponible :</p>`;
-  if (event.httpMethod !== 'POST') return page('Créer le bordereau', card + delist
-    + `<form method="post"><input type="hidden" name="s" value="${escH(s)}"><input type="hidden" name="t" value="${escH(t)}">`
-    // Point relais : transporteur imposé par le relais choisi ; sinon, un bouton par transporteur
-    + (md.ship_mode === 'relay' || !boxtal.carriers(session).length
-      ? `<button style="width:100%;background:#5a7593;color:#fff;border:0;border-radius:10px;padding:16px;font-size:16px;font-weight:600">Créer le bordereau</button>`
-      : boxtal.carriers(session).map((c, i) => `<button name="o" value="${escH(c.key)}" style="width:100%;margin-bottom:10px;background:${i ? 'transparent' : '#5a7593'};color:#fff;border:${i ? '1px solid #5a7593' : '0'};border-radius:10px;padding:15px;font-size:16px;font-weight:600">Créer avec ${escH(c.label)}</button>`).join(''))
-    + `</form>`
+  if (event.httpMethod !== 'POST') return page('Créer le bordereau', card + delist + await choices(session, s, t)
     + `<p style="color:#a8a6a1;font-size:13px;line-height:1.6;margin-top:18px">Pièce plus disponible ? N'appuyez pas : remboursez le client dans Stripe. Rien n'est payé chez Boxtal.</p>`);
   if (!boxtal.live()) return page('Mode réel inactif', card + '<p>Le mode réel Boxtal n\'est pas activé (BOXTAL_LIVE=1).</p>');
-  const r = await shipSession({ session, store, PRODUCTS, force: true, carrier });
+  const r = await shipSession({ session, store, PRODUCTS, force: true, carrier, insured });
   if (r.error) return page('Refusé par Boxtal', card + '<p>Boxtal a refusé l\'envoi :</p><p style="color:#a8a6a1">' + escH(r.error) + '</p><p>Envoyez-moi ce message pour corriger.</p>');
   return page('Bordereau créé', card + '<p>✓ Envoi créé chez Boxtal. Le bordereau arrive dans vos e-mails dans quelques minutes.</p>');
 }

@@ -561,3 +561,7 @@ Maquettes et scripts de capture : docs/maquettes/bijoux/ (les photos ne sont pas
 - Check global du site planifié le 1er et le 15 de chaque mois (session automatique, propositions sur branche, rien sur main).
 - Newsletter depuis le compte : case « Recevoir les nouvelles pièces chaque semaine » décochée par défaut à la connexion, interrupteur dans « Mon compte » (Mes alertes). Même liste Brevo que l'inscription du site ; coupure = retrait des listes Brevo. Tom : « je préfère toujours que ce soit le client qui décide ».
 - Accueil : bandeau Compte entre « les auteurs » et « nouveautés » ; client connecté : ses favoris, son panier et ses commandes en route. Icône compte dans la barre du haut sur iPhone.
+
+## 2027-01-02 · Page « Créer le bordereau » : prix réels et assurance au choix
+- Avant : `insured: false` écrit en dur, aucun colis n'était assuré. Maintenant : pour chaque transporteur, un bouton « Sans assurance » et un bouton « Avec assurance » (valeur = sous-total de la commande). Chronopost International et UPS ajoutés hors de France (codes de la liste officielle Boxtal).
+- Prix : devis API v1 (GET /cotation, lecture seule), l'API v3 n'en donne pas. Clés Netlify à créer par Tom : `BOXTAL_V1_ACCESS_KEY` et `BOXTAL_V1_SECRET_KEY`. Sans elles, la page affiche seulement le prix de l'assurance (grille publique Boxtal, `insuranceHt` dans lib/boxtal.js).

@@ -9,19 +9,24 @@ const brevo = require('./brevo');
 
 const esc = t => String(t || '').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
 
+// Commande Boxtal d'une session payée (sert à l'envoi et au devis affiché avant)
+function orderFor({ session, PRODUCTS, carrier = '', insured = false }) {
+  const ids = ((session.metadata || {}).passeist_ids || '').split(',').filter(Boolean);
+  const types = ids.map(id => (PRODUCTS[id] || {}).type || '');
+  const pieces = ids.map(id => ({ type: (PRODUCTS[id] || {}).type || '', type_en: (PRODUCTS[id] || {}).type_en || '', price: (PRODUCTS[id] || {}).price || 0 }));
+  return boxtal.buildOrder({ session, types, pieces, carrier, insured, valueEur: (session.amount_subtotal || 0) / 100 });
+}
+
 // force : recrée l'envoi même si un passage « à blanc » a déjà eu lieu (jamais si un vrai envoi existe)
-async function shipSession({ session, store, PRODUCTS, force = false, carrier = '' }) {
+async function shipSession({ session, store, PRODUCTS, force = false, carrier = '', insured = false }) {
   const md = session.metadata || {};
   const notify = process.env.ORDER_NOTIFY_EMAIL || 'info@passeist.com';
   try {
     const prev = await store.get('boxtal/' + session.id, { type: 'json' });
     if (prev && prev.id) return { already: true, id: prev.id };
     if (prev && !force) return { skipped: true };
-    const ids = (md.passeist_ids || '').split(',').filter(Boolean);
-    const types = ids.map(id => (PRODUCTS[id] || {}).type || '');
-    const pieces = ids.map(id => ({ type: (PRODUCTS[id] || {}).type || '', type_en: (PRODUCTS[id] || {}).type_en || '', price: (PRODUCTS[id] || {}).price || 0 }));
-    const order = boxtal.buildOrder({ session, types, pieces, carrier, valueEur: (session.amount_subtotal || 0) / 100 });
-    const resume = `${whereText(session)}<br>Poids déclaré : ${order.shipment.packages[0].weight} kg<br>Offre : ${esc(order.shippingOfferCode)}`;
+    const order = orderFor({ session, PRODUCTS, carrier, insured });
+    const resume = `${whereText(session)}<br>Poids déclaré : ${order.shipment.packages[0].weight} kg<br>Offre : ${esc(order.shippingOfferCode)}<br>Assurance : ${order.insured ? 'oui, ' + order.shipment.packages[0].value.value + ' €' : 'non'}`;
     if (session.livemode === true && boxtal.live()) {
       const res = await boxtal.createOrder(order);
       const c = res.content || {};
@@ -116,4 +121,4 @@ function delistHtml(ids, PRODUCTS) {
       + btn(l.vinted || l.vintedSearch, (l.vinted ? 'Annonce Vinted' : 'Chercher sur Vinted') + (many ? ' · ' + esc(l.label) : ''))).join('');
 }
 
-module.exports = { whereText, shipSession, requestValidation, validateUrl, signFor, delistLinks, delistHtml, VINTED_URL };
+module.exports = { orderFor, whereText, shipSession, requestValidation, validateUrl, signFor, delistLinks, delistHtml, VINTED_URL };
